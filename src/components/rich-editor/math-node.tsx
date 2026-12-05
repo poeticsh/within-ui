@@ -43,16 +43,9 @@ export interface MathDelimiters {
   display: readonly [string, string]
 }
 
-export const DEFAULT_MATH_DELIMITERS: MathDelimiters = {
-  inline: ['$', '$'],
-  display: ['$$', '$$'],
-}
+export const DEFAULT_MATH_DELIMITERS: MathDelimiters = { inline: ['$', '$'], display: ['$$', '$$'] }
 
-export type MathOpenOptions = {
-  caret?: 'start' | 'end' | 'select'
-  closeTrigger?: string
-  isNew?: boolean
-}
+export type MathOpenOptions = { caret?: 'start' | 'end' | 'select'; closeTrigger?: string; isNew?: boolean }
 
 export interface MathEditorContextValue {
   activeKey: NodeKey | null
@@ -70,89 +63,37 @@ export const MathEditorContext = createContext<MathEditorContextValue>({
   delimiters: DEFAULT_MATH_DELIMITERS,
 })
 
-export type SerializedMathNode = Spread<
-  {
-    tex: string
-    display: boolean
-  },
-  SerializedLexicalNode
->
-
-export interface TexRenderResult {
-  html: string
-  error: string
-}
+export type SerializedMathNode = Spread<{ tex: string; display: boolean }, SerializedLexicalNode>
+export interface TexRenderResult { html: string; error: string }
 
 export function renderTex(tex: string, display: boolean): TexRenderResult {
   const trimmed = tex.trim()
   if (!trimmed) return { html: '', error: '' }
   try {
-    const html = katex.renderToString(trimmed, {
-      displayMode: display,
-      output: 'mathml',
-      throwOnError: true,
-      strict: 'ignore',
-    })
-    return { html, error: '' }
+    return { html: katex.renderToString(trimmed, { displayMode: display, output: 'mathml', throwOnError: true, strict: 'ignore' }), error: '' }
   } catch (err) {
-    const raw = err instanceof Error ? err.message : String(err)
-    return { html: '', error: raw.replace(/^KaTeX parse error:\s*/i, '') }
+    return { html: '', error: (err instanceof Error ? err.message : String(err)).replace(/^KaTeX parse error:\s*/i, '') }
   }
 }
 
 export function renderTexToMathML(tex: string, display: boolean): string {
   const res = renderTex(tex, display)
   if (res.html) return res.html
-  try {
-    return katex.renderToString(tex, {
-      displayMode: display,
-      output: 'mathml',
-      throwOnError: false,
-      strict: 'ignore',
-    })
-  } catch {
-    return tex
-  }
-}
-
-function stripTrailingTriggerPreview(draft: string, closeTrigger?: string): string {
-  if (closeTrigger === '$$' && draft.endsWith('$') && !draft.endsWith('\\$') && !draft.endsWith('$$')) {
-    return draft.slice(0, -1)
-  }
-  return draft
+  try { return katex.renderToString(tex, { displayMode: display, output: 'mathml', throwOnError: false, strict: 'ignore' }) } catch { return tex }
 }
 
 function placeCaretAroundMath(editor: LexicalEditor, nodeKey: NodeKey, side: 'before' | 'after') {
   editor.update(() => {
     const node = $getNodeByKey(nodeKey)
     if (!node) return
-    if (side === 'before') {
-      node.selectPrevious()
-    } else {
-      node.selectNext(0, 0)
-    }
+    if (side === 'before') node.selectPrevious()
+    else node.selectNext(0, 0)
   })
   editor.focus()
 }
 
-function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-    ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    : false
-}
-
 function MathEditPopover({
-  anchorRef,
-  draft,
-  display,
-  error,
-  caret,
-  onDraftChange,
-  onToggleDisplay,
-  onCommit,
-  onCancel,
-  onDeleteEmpty,
-  onExitEdge,
+  anchorRef, draft, display, error, caret, onDraftChange, onToggleDisplay, onCommit, onCancel, onDeleteEmpty, onExitEdge,
 }: {
   anchorRef: RefObject<HTMLSpanElement | null>
   draft: string
@@ -170,73 +111,43 @@ function MathEditPopover({
   const cardRef = useRef<HTMLDivElement | null>(null)
   const inputRef = useRef<HTMLTextAreaElement | null>(null)
 
-  const position = useCallback((): 'bottom' | 'top' => {
-    const pop = popRef.current
-    const anchorEl = anchorRef.current
-    if (!pop || !anchorEl) return 'bottom'
-    const r = anchorEl.getBoundingClientRect()
-    if (r.width === 0 && r.height === 0) return 'bottom'
-    const offset = 6
-    const padding = 8
-    const popW = pop.offsetWidth
-    const popH = pop.offsetHeight
-    const vw = window.innerWidth
-    const vh = window.innerHeight
-    const below = r.bottom + offset
-    const above = r.top - offset - popH
-    const fitsBelow = below + popH <= vh - padding
-    const fitsAbove = above >= padding
-    const side: 'bottom' | 'top' = fitsBelow || !fitsAbove ? 'bottom' : 'top'
-    const y = side === 'bottom' ? below : above
-    const maxX = Math.max(padding, vw - padding - popW)
-    const x = Math.min(Math.max(r.left, padding), maxX)
+  const position = useCallback(() => {
+    const pop = popRef.current, anchor = anchorRef.current
+    if (!pop || !anchor) return
+    const r = anchor.getBoundingClientRect()
+    if (!r.width && !r.height) return
+    const below = r.bottom + 6, above = r.top - 6 - pop.offsetHeight
+    const side = below + pop.offsetHeight <= window.innerHeight - 8 || above < 8 ? 'bottom' : 'top'
+    const x = Math.min(Math.max(r.left, 8), Math.max(8, window.innerWidth - 8 - pop.offsetWidth))
     pop.dataset.side = side
-    pop.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`
+    pop.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(side === 'bottom' ? below : above)}px, 0)`
     pop.style.visibility = 'visible'
-    return side
   }, [anchorRef])
 
   useLayoutEffect(() => {
     const pop = popRef.current
     if (!pop) return
-    if (typeof pop.showPopover === 'function' && !pop.matches(':popover-open')) {
-      try {
-        pop.showPopover()
-      } catch {}
-    }
+    if (typeof pop.showPopover === 'function' && !pop.matches(':popover-open')) { try { pop.showPopover() } catch {} }
     position()
     const card = cardRef.current
     if (card && typeof card.animate === 'function') {
-      if (prefersReducedMotion()) {
-        card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 100, easing: 'ease-out', fill: 'both' })
-      } else {
-        card.animate(
-          [
-            { opacity: 0, transform: 'translateY(12px) scale(0.96)', filter: 'blur(3px)' },
-            { opacity: 1, transform: 'translateY(0px) scale(1)', filter: 'blur(0px)' },
-          ],
-          { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' },
-        )
-      }
+      const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      card.animate(
+        reduced
+          ? [{ opacity: 0 }, { opacity: 1 }]
+          : [{ opacity: 0, transform: 'translateY(12px) scale(0.96)', filter: 'blur(3px)' }, { opacity: 1, transform: 'translateY(0px) scale(1)', filter: 'blur(0px)' }],
+        { duration: reduced ? 100 : 240, easing: reduced ? 'ease-out' : 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' },
+      )
     }
-    const ro = new ResizeObserver(() => {
-      position()
-    })
+    const ro = new ResizeObserver(position)
     ro.observe(pop)
-    const anchorEl = anchorRef.current
-    if (anchorEl) ro.observe(anchorEl)
+    if (anchorRef.current) ro.observe(anchorRef.current)
     window.addEventListener('scroll', position, true)
     window.addEventListener('resize', position)
-    return () => {
-      ro.disconnect()
-      window.removeEventListener('scroll', position, true)
-      window.removeEventListener('resize', position)
-    }
+    return () => { ro.disconnect(); window.removeEventListener('scroll', position, true); window.removeEventListener('resize', position) }
   }, [anchorRef, position])
 
-  useEffect(() => {
-    position()
-  }, [draft, display, error, position])
+  useEffect(() => { position() }, [draft, display, error, position])
 
   useEffect(() => {
     const el = inputRef.current
@@ -262,21 +173,8 @@ function MathEditPopover({
       popover="manual"
       data-testid="math-popover"
       className="poetic-math-popover"
-      style={{
-        position: 'fixed',
-        inset: '0 auto auto 0',
-        margin: 0,
-        border: 'none',
-        padding: 0,
-        background: 'transparent',
-        overflow: 'visible',
-        zIndex: 70,
-        minWidth: 260,
-        maxWidth: 'min(460px, calc(100vw - 16px))',
-      }}
-      onMouseDown={(e) => {
-        if (e.target !== inputRef.current) e.preventDefault()
-      }}
+      style={{ position: 'fixed', inset: '0 auto auto 0', margin: 0, border: 'none', padding: 0, background: 'transparent', overflow: 'visible', zIndex: 70, minWidth: 260, maxWidth: 'min(460px, calc(100vw - 16px))' }}
+      onMouseDown={(e) => { if (e.target !== inputRef.current) e.preventDefault() }}
     >
       <div
         ref={cardRef}
@@ -285,8 +183,7 @@ function MathEditPopover({
           borderRadius: 12,
           padding: '10px 12px',
           background: 'var(--poetic-overlay, var(--poetic-surface, #ffffff))',
-          boxShadow:
-            'var(--poetic-shadow-overlay, 0 12px 32px rgba(0, 0, 0, 0.14)), 0 0 0 var(--poetic-overlay-edge-width, 1px) var(--poetic-overlay-edge, rgba(0, 0, 0, 0.08))',
+          boxShadow: 'var(--poetic-shadow-overlay, 0 12px 32px rgba(0, 0, 0, 0.14)), 0 0 0 var(--poetic-overlay-edge-width, 1px) var(--poetic-overlay-edge, rgba(0, 0, 0, 0.08))',
           color: 'var(--poetic-ink, #111111)',
         }}
       >
@@ -302,57 +199,19 @@ function MathEditPopover({
           aria-label="Edit math expression"
           data-testid="math-input"
           onChange={(e) => onDraftChange(e.target.value)}
-          onBlur={(e) => {
-            if (popRef.current?.contains(e.relatedTarget as Node | null)) return
-            onCommit('after')
-          }}
+          onBlur={(e) => { if (!popRef.current?.contains(e.relatedTarget as Node | null)) onCommit('after') }}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-              e.preventDefault()
-              e.stopPropagation()
-              onCommit('after')
-            } else if (e.key === 'Escape') {
-              e.preventDefault()
-              e.stopPropagation()
-              onCancel()
-            } else if (e.key === 'Backspace' && draft === '') {
-              e.preventDefault()
-              e.stopPropagation()
-              onDeleteEmpty()
-            } else if (
-              e.key === 'ArrowLeft' &&
-              e.currentTarget.selectionStart === 0 &&
-              e.currentTarget.selectionEnd === 0
-            ) {
-              e.preventDefault()
-              e.stopPropagation()
-              onExitEdge('before')
-            } else if (
-              e.key === 'ArrowRight' &&
-              e.currentTarget.selectionStart === draft.length &&
-              e.currentTarget.selectionEnd === draft.length
-            ) {
-              e.preventDefault()
-              e.stopPropagation()
-              onExitEdge('after')
-            } else if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'e') {
-              e.preventDefault()
-              e.stopPropagation()
-              onToggleDisplay()
-            }
+            const stop = () => { e.preventDefault(); e.stopPropagation() }
+            if (e.key === 'Enter' && !e.shiftKey) { stop(); onCommit('after') }
+            else if (e.key === 'Escape') { stop(); onCancel() }
+            else if (e.key === 'Backspace' && draft === '') { stop(); onDeleteEmpty() }
+            else if (e.key === 'ArrowLeft' && e.currentTarget.selectionStart === 0 && e.currentTarget.selectionEnd === 0) { stop(); onExitEdge('before') }
+            else if (e.key === 'ArrowRight' && e.currentTarget.selectionStart === draft.length && e.currentTarget.selectionEnd === draft.length) { stop(); onExitEdge('after') }
+            else if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'e') { stop(); onToggleDisplay() }
           }}
           className="block w-full resize-none bg-transparent font-mono text-[13px] leading-[1.45] text-ink outline-none placeholder:text-ink-subtle"
         />
-        {error && (
-          <div
-            role="status"
-            aria-live="polite"
-            data-testid="math-error"
-            className="mt-1.5 text-[11.5px] leading-snug text-danger-ink"
-          >
-            {error}
-          </div>
-        )}
+        {error && <div role="status" aria-live="polite" data-testid="math-error" className="mt-1.5 text-[11.5px] leading-snug text-danger-ink">{error}</div>}
         <div className="poetic-math-popover-footer mt-2 flex items-center justify-between gap-2 border-t border-border pt-1.5">
           <button
             type="button"
@@ -382,37 +241,22 @@ function MathEditPopover({
   )
 }
 
-function MathComponent({
-  tex,
-  display,
-  nodeKey,
-}: {
-  tex: string
-  display: boolean
-  nodeKey: NodeKey
-}) {
+function MathComponent({ tex, display, nodeKey }: { tex: string; display: boolean; nodeKey: NodeKey }) {
   const [editor] = useLexicalComposerContext()
   const { activeKey, openOpts, openMath, closeMath, delimiters } = useContext(MathEditorContext)
   const editing = activeKey === nodeKey
   const [draft, setDraft] = useState(tex)
   const [draftDisplay, setDraftDisplay] = useState(display)
   const nodeRef = useRef<HTMLSpanElement | null>(null)
-  const initialTexRef = useRef(tex)
-  const initialDisplayRef = useRef(display)
+  const initialRef = useRef({ tex, display })
   const committedRef = useRef(false)
 
   useEffect(() => {
-    if (!editing) {
-      setDraft(tex)
-      setDraftDisplay(display)
-    } else {
-      initialTexRef.current = tex
-      initialDisplayRef.current = display
-      committedRef.current = false
-    }
+    if (!editing) { setDraft(tex); setDraftDisplay(display) }
+    else { initialRef.current = { tex, display }; committedRef.current = false }
   }, [editing, tex, display])
 
-  const previewTex = editing ? stripTrailingTriggerPreview(draft, openOpts.closeTrigger) : tex
+  const previewTex = editing && openOpts.closeTrigger === '$$' && draft.endsWith('$') && !draft.endsWith('\\$') && !draft.endsWith('$$') ? draft.slice(0, -1) : editing ? draft : tex
   const activeDisplay = editing ? draftDisplay : display
   const rendered = useMemo(() => renderTex(previewTex, activeDisplay), [previewTex, activeDisplay])
   const lastGoodRef = useRef(rendered.html)
@@ -422,57 +266,7 @@ function MathComponent({
   const displayHtml = rendered.html || lastGoodRef.current
   const isStale = Boolean(editing && rendered.error && displayHtml)
 
-  const commit = useCallback(
-    (nextTex: string, nextDisplay: boolean, side: 'before' | 'after' = 'after') => {
-      if (committedRef.current) return
-      committedRef.current = true
-      const trimmed = nextTex.trim()
-      closeMath(nodeKey)
-      editor.update(() => {
-        const node = $getNodeByKey(nodeKey)
-        if (!node || !$isMathNode(node)) return
-        if (!trimmed) {
-          node.selectPrevious()
-          node.remove()
-          return
-        }
-        if (trimmed !== node.getTex()) node.setTex(trimmed)
-        if (nextDisplay !== node.isDisplay()) node.setDisplay(nextDisplay)
-      })
-      if (trimmed) {
-        placeCaretAroundMath(editor, nodeKey, side)
-      } else {
-        editor.focus()
-      }
-    },
-    [closeMath, editor, nodeKey],
-  )
-
-  const cancel = useCallback(() => {
-    if (committedRef.current) return
-    committedRef.current = true
-    closeMath(nodeKey)
-    const origTex = initialTexRef.current.trim()
-    const origDisplay = initialDisplayRef.current
-    if (openOpts.isNew && !origTex) {
-      editor.update(() => {
-        const node = $getNodeByKey(nodeKey)
-        if (!node || !$isMathNode(node)) return
-        node.selectPrevious()
-        node.remove()
-      })
-      editor.focus()
-      return
-    }
-    setDraft(origTex)
-    setDraftDisplay(origDisplay)
-    placeCaretAroundMath(editor, nodeKey, 'after')
-  }, [closeMath, editor, nodeKey, openOpts.isNew])
-
-  const deleteEmpty = useCallback(() => {
-    if (committedRef.current) return
-    committedRef.current = true
-    closeMath(nodeKey)
+  const removeNode = useCallback(() => {
     editor.update(() => {
       const node = $getNodeByKey(nodeKey)
       if (!node || !$isMathNode(node)) return
@@ -480,18 +274,50 @@ function MathComponent({
       node.remove()
     })
     editor.focus()
-  }, [closeMath, editor, nodeKey])
+  }, [editor, nodeKey])
+
+  const commit = useCallback(
+    (nextTex: string, nextDisplay: boolean, side: 'before' | 'after' = 'after') => {
+      if (committedRef.current) return
+      committedRef.current = true
+      const trimmed = nextTex.trim()
+      closeMath(nodeKey)
+      if (!trimmed) { removeNode(); return }
+      editor.update(() => {
+        const node = $getNodeByKey(nodeKey)
+        if (!node || !$isMathNode(node)) return
+        if (trimmed !== node.getTex()) node.setTex(trimmed)
+        if (nextDisplay !== node.isDisplay()) node.setDisplay(nextDisplay)
+      })
+      placeCaretAroundMath(editor, nodeKey, side)
+    },
+    [closeMath, editor, nodeKey, removeNode],
+  )
+
+  const cancel = useCallback(() => {
+    if (committedRef.current) return
+    committedRef.current = true
+    closeMath(nodeKey)
+    const { tex: origTex, display: origDisplay } = initialRef.current
+    if (openOpts.isNew && !origTex.trim()) { removeNode(); return }
+    setDraft(origTex.trim())
+    setDraftDisplay(origDisplay)
+    placeCaretAroundMath(editor, nodeKey, 'after')
+  }, [closeMath, editor, nodeKey, openOpts.isNew, removeNode])
+
+  const deleteEmpty = useCallback(() => {
+    if (committedRef.current) return
+    committedRef.current = true
+    closeMath(nodeKey)
+    removeNode()
+  }, [closeMath, nodeKey, removeNode])
 
   const handleDraftChange = useCallback(
     (next: string) => {
       const trig = openOpts.closeTrigger
       if (trig && next.endsWith(trig)) {
         const before = next.slice(0, -trig.length)
-        const escaped = trig === '$$' && before.endsWith('\\')
-        if (!escaped && before.trim()) {
-          commit(before, draftDisplay, 'after')
-          return
-        }
+        if (!(trig === '$$' && before.endsWith('\\')) && before.trim()) { commit(before, draftDisplay, 'after'); return }
       }
       setDraft(next)
     },
@@ -500,7 +326,6 @@ function MathComponent({
 
   const [openDelim, closeDelim] = activeDisplay ? delimiters.display : delimiters.inline
   const trimmedPreview = previewTex.trim()
-  const serializedLen = trimmedPreview ? openDelim.length + trimmedPreview.length + closeDelim.length : 0
 
   return (
     <>
@@ -512,34 +337,14 @@ function MathComponent({
         data-editing={editing ? 'true' : undefined}
         data-stale={isStale ? 'true' : undefined}
         data-tex={previewTex}
-        data-poetic-math-len={serializedLen}
+        data-poetic-math-len={trimmedPreview ? openDelim.length + trimmedPreview.length + closeDelim.length : 0}
         title={previewTex ? `${openDelim}${previewTex}${closeDelim} (click to edit)` : 'Empty equation (click to edit)'}
-        onClick={(e) => {
-          e.stopPropagation()
-          if (editor.isEditable() && !editing) openMath(nodeKey, { caret: 'end' })
-        }}
-        onKeyDown={(e) => {
-          if ((e.key === 'Enter' || e.key === ' ') && editor.isEditable() && !editing) {
-            e.preventDefault()
-            openMath(nodeKey, { caret: 'end' })
-          }
-        }}
-        className={
-          activeDisplay
-            ? `poetic-math-display my-1.5 block cursor-pointer rounded-md px-2.5 py-2 text-center transition-colors ${
-                editing ? 'bg-surface-subtle ring-1 ring-border-strong' : 'hover:bg-surface-subtle'
-              }`
-            : `poetic-math-inline inline-block cursor-pointer rounded px-1 align-baseline transition-colors ${
-                editing ? 'bg-surface-subtle ring-1 ring-border-strong' : 'hover:bg-surface-subtle'
-              }`
-        }
+        onClick={(e) => { e.stopPropagation(); if (editor.isEditable() && !editing) openMath(nodeKey, { caret: 'end' }) }}
+        onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && editor.isEditable() && !editing) { e.preventDefault(); openMath(nodeKey, { caret: 'end' }) } }}
+        className={`${activeDisplay ? 'poetic-math-display my-1.5 block rounded-md px-2.5 py-2 text-center' : 'poetic-math-inline inline-block rounded px-1 align-baseline'} cursor-pointer transition-colors ${editing ? 'bg-surface-subtle ring-1 ring-border-strong' : 'hover:bg-surface-subtle'}`}
       >
         {displayHtml ? (
-          <span
-            className={isStale ? 'opacity-45' : undefined}
-            // biome-ignore lint/security/noDangerouslySetInnerHtml: KaTeX MathML output
-            dangerouslySetInnerHTML={{ __html: displayHtml }}
-          />
+          <span className={isStale ? 'opacity-45' : undefined} dangerouslySetInnerHTML={{ __html: displayHtml }} />
         ) : (
           <span className="italic text-[0.92em] text-ink-subtle">New equation</span>
         )}
@@ -567,51 +372,16 @@ export class MathNode extends DecoratorNode<ReactElement> {
   __tex: string
   __display: boolean
 
-  static getType(): string {
-    return 'math'
-  }
-
-  static clone(node: MathNode): MathNode {
-    return new MathNode(node.__tex, node.__display, node.__key)
-  }
-
-  static importJSON(serialized: SerializedMathNode): MathNode {
-    return $createMathNode(serialized.tex, serialized.display)
-  }
-
-  exportJSON(): SerializedMathNode {
-    return {
-      ...super.exportJSON(),
-      type: 'math',
-      version: 1,
-      tex: this.__tex,
-      display: this.__display,
-    }
-  }
-
+  static getType() { return 'math' }
+  static clone(node: MathNode) { return new MathNode(node.__tex, node.__display, node.__key) }
+  static importJSON(s: SerializedMathNode) { return $createMathNode(s.tex, s.display) }
   static importDOM(): DOMConversionMap | null {
     return {
-      span: (el: HTMLElement) => {
-        if (!el.hasAttribute('data-poetic-math')) return null
-        return {
-          conversion: (node: HTMLElement) => ({
-            node: $createMathNode(
-              node.getAttribute('data-poetic-math') ?? '',
-              node.getAttribute('data-poetic-math-display') === 'true',
-            ),
-          }),
-          priority: 2,
-        }
-      },
+      span: (el: HTMLElement) =>
+        el.hasAttribute('data-poetic-math')
+          ? { conversion: (n: HTMLElement) => ({ node: $createMathNode(n.getAttribute('data-poetic-math') ?? '', n.getAttribute('data-poetic-math-display') === 'true') }), priority: 2 }
+          : null,
     }
-  }
-
-  exportDOM(): DOMExportOutput {
-    const el = document.createElement('span')
-    el.setAttribute('data-poetic-math', this.__tex)
-    el.setAttribute('data-poetic-math-display', String(this.__display))
-    el.textContent = this.__display ? `$$${this.__tex}$$` : `$${this.__tex}$`
-    return { element: el }
   }
 
   constructor(tex: string, display = false, key?: NodeKey) {
@@ -620,226 +390,142 @@ export class MathNode extends DecoratorNode<ReactElement> {
     this.__display = display
   }
 
-  getTex(): string {
-    return this.getLatest().__tex
+  exportJSON(): SerializedMathNode { return { ...super.exportJSON(), type: 'math', version: 1, tex: this.__tex, display: this.__display } }
+  exportDOM(): DOMExportOutput {
+    const el = document.createElement('span')
+    el.setAttribute('data-poetic-math', this.__tex)
+    el.setAttribute('data-poetic-math-display', String(this.__display))
+    el.textContent = this.__display ? `$$${this.__tex}$$` : `$${this.__tex}$`
+    return { element: el }
   }
-
-  isDisplay(): boolean {
-    return this.getLatest().__display
-  }
-
-  setTex(tex: string): void {
-    const writable = this.getWritable()
-    writable.__tex = tex
-  }
-
-  setDisplay(display: boolean): void {
-    const writable = this.getWritable()
-    writable.__display = display
-  }
-
+  getTex() { return this.getLatest().__tex }
+  isDisplay() { return this.getLatest().__display }
+  setTex(tex: string) { this.getWritable().__tex = tex }
+  setDisplay(display: boolean) { this.getWritable().__display = display }
   createDOM(_config: EditorConfig): HTMLElement {
     const el = document.createElement(this.__display ? 'div' : 'span')
     el.className = this.__display ? 'poetic-math-block-wrap' : 'poetic-math-inline-wrap'
     return el
   }
-
-  updateDOM(prevNode: MathNode): boolean {
-    return prevNode.__display !== this.__display
-  }
-
-  getTextContent(): string {
-    return this.__display ? `$$${this.__tex}$$` : `$${this.__tex}$`
-  }
-
-  isInline(): boolean {
-    return !this.__display
-  }
-
-  decorate(): ReactElement {
-    return <MathComponent tex={this.__tex} display={this.__display} nodeKey={this.__key} />
-  }
+  updateDOM(prev: MathNode) { return prev.__display !== this.__display }
+  getTextContent() { return this.__display ? `$$${this.__tex}$$` : `$${this.__tex}$` }
+  isInline() { return !this.__display }
+  decorate(): ReactElement { return <MathComponent tex={this.__tex} display={this.__display} nodeKey={this.__key} /> }
 }
 
-export function $createMathNode(tex: string, display = false): MathNode {
-  return new MathNode(tex, display)
-}
+export const $createMathNode = (tex: string, display = false) => new MathNode(tex, display)
+export const $isMathNode = (node: LexicalNode | null | undefined): node is MathNode => node instanceof MathNode
 
-export function $isMathNode(node: LexicalNode | null | undefined): node is MathNode {
-  return node instanceof MathNode
-}
-
-function findAdjacentMathNode(direction: 'before' | 'after'): MathNode | null {
+function findAdjacentMathNode(dir: 'before' | 'after'): MathNode | null {
   const sel = $getSelection()
   if (!$isRangeSelection(sel) || !sel.isCollapsed()) return null
-  const anchor = sel.anchor
+  const { anchor } = sel
   const node = anchor.getNode()
-  if (direction === 'before') {
-    if ($isTextNode(node)) {
-      if (anchor.offset > 0) return null
-      const prev = node.getPreviousSibling()
-      return $isMathNode(prev) ? prev : null
-    }
-    if ($isElementNode(node) && anchor.offset > 0) {
-      const child = node.getChildAtIndex(anchor.offset - 1)
-      return $isMathNode(child) ? child : null
-    }
-    return null
-  }
   if ($isTextNode(node)) {
-    if (anchor.offset < node.getTextContentSize()) return null
-    const next = node.getNextSibling()
-    return $isMathNode(next) ? next : null
+    if (dir === 'before' ? anchor.offset > 0 : anchor.offset < node.getTextContentSize()) return null
+    const sib = dir === 'before' ? node.getPreviousSibling() : node.getNextSibling()
+    return $isMathNode(sib) ? sib : null
   }
   if ($isElementNode(node)) {
-    const child = node.getChildAtIndex(anchor.offset)
+    const idx = dir === 'before' ? anchor.offset - 1 : anchor.offset
+    if (idx < 0) return null
+    const child = node.getChildAtIndex(idx)
     return $isMathNode(child) ? child : null
   }
   return null
 }
 
-export function MathPlugin({
-  enabled,
-}: {
-  enabled: boolean
-}) {
+export function MathPlugin({ enabled }: { enabled: boolean }) {
   const [editor] = useLexicalComposerContext()
   const { openMath, delimiters } = useContext(MathEditorContext)
 
   useEffect(() => {
     if (!enabled) return
-    const openAdjacent = (dir: 'before' | 'after', caret: 'start' | 'end') => (event: KeyboardEvent | null) => {
+    const openAdj = (dir: 'before' | 'after', caret: 'start' | 'end') => (e: KeyboardEvent | null) => {
       if (!editor.isEditable()) return false
       const target = findAdjacentMathNode(dir)
       if (!target) return false
-      event?.preventDefault()
+      e?.preventDefault()
       openMath(target.getKey(), { caret })
       return true
     }
-    const unregLeft = editor.registerCommand(KEY_ARROW_LEFT_COMMAND, openAdjacent('before', 'end'), COMMAND_PRIORITY_HIGH)
-    const unregRight = editor.registerCommand(KEY_ARROW_RIGHT_COMMAND, openAdjacent('after', 'start'), COMMAND_PRIORITY_HIGH)
-    const unregBackspace = editor.registerCommand(KEY_BACKSPACE_COMMAND, openAdjacent('before', 'end'), COMMAND_PRIORITY_HIGH)
+    const cleanups = [
+      editor.registerCommand(KEY_ARROW_LEFT_COMMAND, openAdj('before', 'end'), COMMAND_PRIORITY_HIGH),
+      editor.registerCommand(KEY_ARROW_RIGHT_COMMAND, openAdj('after', 'start'), COMMAND_PRIORITY_HIGH),
+      editor.registerCommand(KEY_BACKSPACE_COMMAND, openAdj('before', 'end'), COMMAND_PRIORITY_HIGH),
+      editor.registerNodeTransform(TextNode, (textNode) => {
+        if (!editor.isEditable() || !textNode.isSimpleText()) return
+        const sel = $getSelection()
+        if (!$isRangeSelection(sel) || !sel.isCollapsed() || sel.anchor.key !== textNode.getKey() || sel.anchor.offset < 2) return
+        const offset = sel.anchor.offset, text = textNode.getTextContent(), pair = text.slice(offset - 2, offset)
+        if (pair !== '$$' && pair !== '\\[' && pair !== '\\(') return
+        if (pair === '$$' && offset >= 3 && text[offset - 3] === '\\') return
+        const after = text.slice(offset)
+        const closeTrigger = pair === '\\[' ? '\\]' : pair === '\\(' ? '\\)' : '$$'
+        if (after.includes(closeTrigger)) return
 
-    const unregTrigger = editor.registerNodeTransform(TextNode, (textNode) => {
-      if (!editor.isEditable() || !textNode.isSimpleText()) return
-      const sel = $getSelection()
-      if (!$isRangeSelection(sel) || !sel.isCollapsed()) return
-      if (sel.anchor.key !== textNode.getKey()) return
-      const offset = sel.anchor.offset
-      if (offset < 2) return
-      const text = textNode.getTextContent()
-      const pair = text.slice(offset - 2, offset)
-      if (pair !== '$$' && pair !== '\\[' && pair !== '\\(') return
-      if (pair === '$$' && offset >= 3 && text[offset - 3] === '\\') return
-      const after = text.slice(offset)
-      if (pair === '$$' && after.includes('$$')) return
-      if (pair === '\\[' && after.includes('\\]')) return
-      if (pair === '\\(' && after.includes('\\)')) return
-
-      const display = pair === '\\[' || (pair === '$$' && delimiters.inline[0] !== '$$')
-      const closeTrigger = pair === '\\[' ? '\\]' : pair === '\\(' ? '\\)' : '$$'
-
-      const before = text.slice(0, offset - 2)
-      const mathNode = $createMathNode('', display)
-      const nodeKey = mathNode.getKey()
-
-      if (before && after) {
-        const [, mid] = textNode.splitText(offset - 2, offset)
-        mid?.replace(mathNode)
-      } else if (before) {
-        const [, tail] = textNode.splitText(offset - 2)
-        tail?.replace(mathNode)
-      } else if (after) {
-        const [head] = textNode.splitText(offset)
-        head?.replace(mathNode)
-      } else {
-        textNode.replace(mathNode)
-      }
-
-      queueMicrotask(() => {
-        openMath(nodeKey, { caret: 'end', closeTrigger, isNew: true })
-      })
-    })
-
-    return () => {
-      unregLeft()
-      unregRight()
-      unregBackspace()
-      unregTrigger()
-    }
+        const mathNode = $createMathNode('', pair === '\\[' || (pair === '$$' && delimiters.inline[0] !== '$$'))
+        const nodeKey = mathNode.getKey(), before = text.slice(0, offset - 2)
+        if (before && after) textNode.splitText(offset - 2, offset)[1]?.replace(mathNode)
+        else if (before) textNode.splitText(offset - 2)[1]?.replace(mathNode)
+        else if (after) textNode.splitText(offset)[0]?.replace(mathNode)
+        else textNode.replace(mathNode)
+        queueMicrotask(() => openMath(nodeKey, { caret: 'end', closeTrigger, isNew: true }))
+      }),
+    ]
+    return () => cleanups.forEach((fn) => fn())
   }, [editor, enabled, openMath, delimiters])
 
   return null
 }
 
+const mathMatcher = (
+  importRegExp: RegExp,
+  regExp: RegExp,
+  trigger: string,
+  display: boolean,
+  exporter: TextMatchTransformer['export'] = () => null,
+  skipNumeric = false,
+): TextMatchTransformer => ({
+  dependencies: [MathNode],
+  export: exporter,
+  importRegExp,
+  regExp,
+  replace: (textNode, match) => {
+    const tex = match[1]?.trim()
+    if (!tex || (skipNumeric && /^\d[\d,.]*$/.test(tex))) return
+    textNode.replace($createMathNode(tex, display))
+  },
+  trigger,
+  type: 'text-match',
+})
+
 export function createMathTransformers(delimiters: MathDelimiters = DEFAULT_MATH_DELIMITERS): TextMatchTransformer[] {
   const doubleIsInline = delimiters.inline[0] === '$$'
-
-  const bracketDisplay: TextMatchTransformer = {
-    dependencies: [MathNode],
-    export: (node) => {
-      if (!$isMathNode(node) || !node.isDisplay()) return null
-      const tex = node.getTex().trim()
-      return tex ? `${delimiters.display[0]}${tex}${delimiters.display[1]}` : ''
-    },
-    importRegExp: /\\\[([\s\S]+?)\\\]/,
-    regExp: /\\\[([^\n]+?)\\\]$/,
-    replace: (textNode, match) => {
-      const tex = match[1]?.trim()
-      if (!tex) return
-      textNode.replace($createMathNode(tex, true))
-    },
-    trigger: ']',
-    type: 'text-match',
+  const list: TextMatchTransformer[] = [
+    mathMatcher(/\\\[([\s\S]+?)\\\]/, /\\\[([^\n]+?)\\\]$/, ']', true, (n) => {
+      if (!$isMathNode(n) || !n.isDisplay()) return null
+      const t = n.getTex().trim()
+      return t ? `${delimiters.display[0]}${t}${delimiters.display[1]}` : ''
+    }),
+    mathMatcher(/\\\(([\s\S]+?)\\\)/, /\\\(([^\n]+?)\\\)$/, ')', false, (n) => {
+      if (!$isMathNode(n) || n.isDisplay()) return null
+      const t = n.getTex().trim()
+      return t ? `${delimiters.inline[0]}${t}${delimiters.inline[1]}` : ''
+    }),
+    mathMatcher(/(?<!\\)\$\$([^$\n]+?)\$\$/, /(?<!\\)\$\$([^$\n]+?)\$\$$/, '$', !doubleIsInline),
+  ]
+  if (!doubleIsInline) {
+    list.push(
+      mathMatcher(
+        /(?<!\\)(?<!\$)\$(?!\$)(?!\s)([^$\n]+?)(?<!\s)(?<!\\)(?<!\$)\$(?!\$)/,
+        /(?<!\\)(?<!\$)\$(?!\$)(?!\s)([^$\n]+?)(?<!\s)(?<!\\)(?<!\$)\$(?!\$)$/,
+        '$',
+        false,
+        () => null,
+        true,
+      ),
+    )
   }
-
-  const parenInline: TextMatchTransformer = {
-    dependencies: [MathNode],
-    export: (node) => {
-      if (!$isMathNode(node) || node.isDisplay()) return null
-      const tex = node.getTex().trim()
-      return tex ? `${delimiters.inline[0]}${tex}${delimiters.inline[1]}` : ''
-    },
-    importRegExp: /\\\(([\s\S]+?)\\\)/,
-    regExp: /\\\(([^\n]+?)\\\)$/,
-    replace: (textNode, match) => {
-      const tex = match[1]?.trim()
-      if (!tex) return
-      textNode.replace($createMathNode(tex, false))
-    },
-    trigger: ')',
-    type: 'text-match',
-  }
-
-  const doubleDollar: TextMatchTransformer = {
-    dependencies: [MathNode],
-    export: () => null,
-    importRegExp: /(?<!\\)\$\$([^$\n]+?)\$\$/,
-    regExp: /(?<!\\)\$\$([^$\n]+?)\$\$$/,
-    replace: (textNode, match) => {
-      const tex = match[1]?.trim()
-      if (!tex) return
-      textNode.replace($createMathNode(tex, !doubleIsInline))
-    },
-    trigger: '$',
-    type: 'text-match',
-  }
-
-  const singleDollar: TextMatchTransformer = {
-    dependencies: [MathNode],
-    export: () => null,
-    importRegExp: /(?<!\\)(?<!\$)\$(?!\$)(?!\s)([^$\n]+?)(?<!\s)(?<!\\)(?<!\$)\$(?!\$)/,
-    regExp: /(?<!\\)(?<!\$)\$(?!\$)(?!\s)([^$\n]+?)(?<!\s)(?<!\\)(?<!\$)\$(?!\$)$/,
-    replace: (textNode, match) => {
-      const tex = match[1]?.trim()
-      if (!tex || /^\d[\d,.]*$/.test(tex)) return
-      textNode.replace($createMathNode(tex, false))
-    },
-    trigger: '$',
-    type: 'text-match',
-  }
-
-  return doubleIsInline
-    ? [bracketDisplay, parenInline, doubleDollar]
-    : [bracketDisplay, parenInline, doubleDollar, singleDollar]
+  return list
 }

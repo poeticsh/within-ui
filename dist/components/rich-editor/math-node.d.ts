@@ -34,24 +34,24 @@ export declare class MathNode extends DecoratorNode<ReactElement> {
     __display: boolean;
     static getType(): string;
     static clone(node: MathNode): MathNode;
-    static importJSON(serialized: SerializedMathNode): MathNode;
-    exportJSON(): SerializedMathNode;
+    static importJSON(s: SerializedMathNode): MathNode;
     static importDOM(): DOMConversionMap | null;
-    exportDOM(): DOMExportOutput;
     constructor(tex: string, display?: boolean, key?: NodeKey);
+    exportJSON(): SerializedMathNode;
+    exportDOM(): DOMExportOutput;
     getTex(): string;
     isDisplay(): boolean;
     setTex(tex: string): void;
     setDisplay(display: boolean): void;
     createDOM(_config: EditorConfig): HTMLElement;
-    updateDOM(prevNode: MathNode): boolean;
+    updateDOM(prev: MathNode): boolean;
     getTextContent(): string;
     isInline(): boolean;
     decorate(): ReactElement;
 }
-export declare function $createMathNode(tex: string, display?: boolean): MathNode;
-export declare function $isMathNode(node: LexicalNode | null | undefined): node is MathNode;
-export declare function MathPlugin({ enabled, }: {
+export declare const $createMathNode: (tex: string, display?: boolean) => MathNode;
+export declare const $isMathNode: (node: LexicalNode | null | undefined) => node is MathNode;
+export declare function MathPlugin({ enabled }: {
     enabled: boolean;
 }): null;
 export declare function createMathTransformers(delimiters?: MathDelimiters): TextMatchTransformer[];

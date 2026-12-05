@@ -36,4 +36,4 @@ export interface AccountMenuProps {
     className?: string | undefined;
     contentClassName?: string | undefined;
 }
-export declare function AccountMenu({ initial, trigger, triggerTestId, userLabel, sections, workspace: controlledWorkspace, defaultWorkspace, onWorkspaceChange, onAction, open: controlledOpen, defaultOpen, onOpenChange, side, align, disabled, className, contentClassName, }: AccountMenuProps): import("react").JSX.Element;
+export declare function AccountMenu({ initial, trigger, triggerTestId, userLabel, sections, workspace: controlledWs, defaultWorkspace, onWorkspaceChange, onAction, open: controlledOpen, defaultOpen, onOpenChange, side, align, disabled, className, contentClassName, }: AccountMenuProps): import("react").JSX.Element;

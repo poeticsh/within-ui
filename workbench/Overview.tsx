@@ -1,4 +1,5 @@
-import { Card, TideField, Toggle } from '@poetic/ui'
+import { Card, Toggle } from '@poetic/ui'
+import { TideField } from '@poetic/ui/dither'
 import { useState } from 'react'
 import { entries, GROUPS } from './registry'
 

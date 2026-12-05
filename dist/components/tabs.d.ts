@@ -9,7 +9,7 @@ export interface TabsListProps extends Omit<ComponentProps<typeof SdkTabsList>, 
     className?: string | undefined;
     children?: ReactNode | undefined;
 }
-export declare function TabsList({ className, children, ref: forwardedRef, onPointerOver, onPointerLeave, onFocus, onBlur, ...props }: TabsListProps): import("react").JSX.Element;
+export declare function TabsList({ className, children, ref: fwdRef, onPointerOver, onPointerLeave, onFocus, onBlur, ...props }: TabsListProps): import("react").JSX.Element;
 export interface TabsIndicatorProps extends Omit<ComponentProps<typeof SdkTabsIndicator>, 'className'> {
     className?: string | undefined;
 }

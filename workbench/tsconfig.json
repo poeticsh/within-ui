@@ -2,7 +2,15 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "types": ["vite/client", "bun"],
-    "paths": { "@poetic/ui": ["../src/index.ts"] }
+    "paths": {
+      "@poetic/ui": ["../src/index.ts"],
+      "@poetic/ui/editor": ["../src/editor.ts"],
+      "@poetic/ui/charts": ["../src/charts.ts"],
+      "@poetic/ui/tree": ["../src/tree.ts"],
+      "@poetic/ui/dither": ["../src/lib/dither/index.ts"],
+      "@poetic/ui/icons": ["../src/icons.ts"],
+      "@poetic/ui/agent": ["../src/agent.ts"]
+    }
   },
   "include": [".", "../src"]
 }

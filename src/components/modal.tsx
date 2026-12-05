@@ -69,10 +69,12 @@ export function Modal({
                 type="button"
                 aria-label="Close"
                 data-testid={closeTestId}
+                variant="outline"
+                shape="round"
                 className="-mr-1 text-ink-muted hover:text-ink"
                 onClick={onClose}
               >
-                <Icon name="close" size={14} />
+                <Icon name="close" size={15} />
               </IconButton>
             </div>
           </div>

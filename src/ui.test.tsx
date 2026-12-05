@@ -81,8 +81,11 @@ dom.window.document.head.append(
 const { act, cleanup, fireEvent, render, screen } = await import('@testing-library/react')
 const { default: userEvent } = await import('@testing-library/user-event')
 const { createAgent } = await import('./agent')
+const { BarChart, Heatmap } = await import('./charts')
+const { reorderTreeItems, SortableTree } = await import('./tree')
 const {
   AccountMenu,
+  applyPoeticSeed,
   Avatar,
   Breadcrumb,
   BreadcrumbItem,
@@ -107,7 +110,9 @@ const {
   DialogDescription,
   DialogTitle,
   DialogTrigger,
+  EmptyState,
   Field,
+  Flow,
   FieldDescription,
   FieldLabel,
   FileUpload,
@@ -135,7 +140,6 @@ const {
   PopoverTrigger,
   ProgressBar,
   ProgressRing,
-  reorderTreeItems,
   ResizableSidebar,
   SearchInput,
   SegmentedControl,
@@ -152,8 +156,9 @@ const {
   SettingsSidebarItem,
   SettingsSidebarNav,
   SettingsSidebarPanel,
-  SortableTree,
   StackedProgressBar,
+  StatBar,
+  StatCard,
   StatusBanner,
   Switch,
   Tabs,
@@ -161,13 +166,17 @@ const {
   TabsPanel,
   TabsTab,
   Textarea,
+  readPoeticSeed,
   ThemeToggle,
   Toast,
   ToastRegion,
   ToastTitle,
   Toggle,
   ToggleGroup,
+  Toolbar,
+  ToolbarAction,
   ToolbarButton,
+  ToolbarHandle,
   ToolbarSeparator,
   Tooltip,
   TooltipContent,
@@ -403,6 +412,35 @@ describe('@poetic/ui', () => {
     ).toBe('linear')
     expect(screen.getByRole('radio', { name: 'Dark' }).getAttribute('aria-checked')).toBe('true')
     expect(published).toBe(true)
+  })
+
+  test('applyPoeticSeed re-tints, caps chroma, persists across a reload and resets', () => {
+    const style = document.documentElement.style
+    applyPoeticSeed(555, { chroma: 0.4 })
+    expect(style.getPropertyValue('--poetic-hue-accent')).toBe('195')
+    expect(style.getPropertyValue('--poetic-seed-chroma')).toBe('0.4')
+    expect(Number(style.getPropertyValue('--poetic-seed-max-clay-solid'))).toBeLessThan(0.1)
+    expect(readPoeticSeed()).toEqual({ hue: 195, hue2: 345, chroma: 0.4 })
+    expect(document.documentElement.hasAttribute('data-poetic-seed')).toBe(true)
+
+    applyPoeticSeed(40, { hue2: 200 })
+    expect(style.getPropertyValue('--poetic-hue-accent-2')).toBe('200')
+
+    style.cssText = ''
+    render(<ThemeToggle />)
+    expect(style.getPropertyValue('--poetic-hue-stock')).toBe('40')
+    expect(style.getPropertyValue('--poetic-hue-accent-2')).toBe('200')
+
+    applyPoeticSeed(null)
+    expect(style.getPropertyValue('--poetic-hue-accent')).toBe('')
+    expect(style.getPropertyValue('--poetic-hue-accent-2')).toBe('')
+    expect(document.documentElement.hasAttribute('data-poetic-seed')).toBe(false)
+    expect(style.getPropertyValue('--poetic-seed-max-ink-clay-solid')).toBe('')
+    expect(readPoeticSeed()).toBeNull()
+
+    window.localStorage.setItem('poetic-seed', '{"hue":"red"}')
+    expect(readPoeticSeed()).toBeNull()
+    window.localStorage.removeItem('poetic-seed')
   })
 
   test('Switch, ToggleGroup, Popover, Separator, and ThemeToggle work interactively and via agent bridge', async () => {
@@ -1324,5 +1362,145 @@ describe('@poetic/ui', () => {
     expect(defaultLayer.getAttribute('aria-hidden')).toBe('true')
     expect(scrolledLayer.hasAttribute('inert')).toBe(false)
     expect(scrolledLayer.getAttribute('aria-hidden')).toBeNull()
+  })
+
+  test('BarChart gives screen readers every value and Heatmap renders its level scale', () => {
+    render(
+      <div>
+        <BarChart
+          data={[{ day: 'Mon', n: 3 }, { day: 'Today', n: 7 }]}
+          x="day"
+          series={[{ label: 'Reviews', value: 'n' }]}
+          guide={{ value: 20, label: 'Goal' }}
+        />
+        <Heatmap data={[{ date: '2026-12-04', value: 2 }, { date: '2026-12-05', value: 5 }]} weeks={2} />
+      </div>,
+    )
+    const table = screen.getByRole('table')
+    expect(table.textContent).toContain('Today')
+    expect(table.textContent).toContain('7')
+    expect(screen.getByRole('group', { name: 'Levels' })).toBeTruthy()
+  })
+
+  test('Flow rolls digits in the direction of change and keeps accessible text intact', () => {
+    const { container, rerender } = render(<Flow value={140} format={(n) => `${n} ms`} />)
+    expect(screen.getByText('140 ms')).toBeTruthy()
+    expect(container.querySelector('[data-dir]')).toBeNull()
+
+    rerender(<Flow value={152} format={(n) => `${n} ms`} />)
+    expect(screen.getByText('152 ms')).toBeTruthy()
+    expect(container.querySelectorAll('.poetic-flow-digit[data-dir="up"]').length).toBeGreaterThan(0)
+
+    rerender(<Flow value={98} format={(n) => `${n} ms`} />)
+    expect(screen.getByText('98 ms')).toBeTruthy()
+    expect(container.querySelectorAll('.poetic-flow-digit[data-dir="down"]').length).toBeGreaterThan(0)
+  })
+
+  test('Toplight Toolbar supports cap/open ends, dashed zone separators, selected chip, action pill, and unlit handle', async () => {
+    const user = userEvent.setup({ document: dom.window.document })
+    let committed = 0
+    const { container } = render(
+      <div>
+        <ToolbarHandle size="lg" />
+        <Toolbar aria-label="Studio dock" size="lg" start="cap" end="open">
+          <ToolbarButton icon selected aria-label="Draw">
+            D
+          </ToolbarButton>
+          <ToolbarSeparator dashed />
+          <ToolbarAction onClick={() => { committed += 1 }}>Record</ToolbarAction>
+        </Toolbar>
+      </div>,
+    )
+
+    expect(container.querySelector('[data-slot="toolbar-handle"]')?.className).toContain('poetic-tl-handle')
+    const toolbar = screen.getByRole('toolbar', { name: 'Studio dock' })
+    expect(toolbar.className).toContain('rounded-s-[16px]')
+    expect(toolbar.className).toContain('rounded-e-[24px]')
+    expect(screen.getByRole('button', { name: 'Draw' }).className).toContain('poetic-tl-selected')
+    expect(container.querySelector('.poetic-tl-divider-dashed')).toBeTruthy()
+
+    const action = screen.getByRole('button', { name: 'Record' })
+    expect(action.className).toContain('poetic-tl-well')
+    await user.click(action)
+    expect(committed).toBe(1)
+  })
+
+  test('Dew controls render 5-layer beads, StatBar renders flush metrics with Flow, and EmptyState has no dashed border', () => {
+    const { container } = render(
+      <div>
+        <Button variant="accent">Ship</Button>
+        <Button variant="primary">Primary</Button>
+        <EmptyState>Start your first deck</EmptyState>
+        <StatCard label="Latency" value={140} format={(n) => `${n} ms`} delta="-62%" deltaTone="good" />
+        <StatBar
+          caption="This week against last week"
+          items={[
+            { label: 'Reviewed', value: 418, delta: '+14%', deltaTone: 'good' },
+            { label: 'Retention', value: 93, format: (n) => `${n}%` },
+          ]}
+        />
+      </div>,
+    )
+
+    const ship = screen.getByRole('button', { name: 'Ship' })
+    expect(ship.getAttribute('data-dew-tone')).toBe('accent')
+    expect(ship.querySelectorAll('.poetic-dew-l').length).toBe(4)
+
+    const primary = screen.getByRole('button', { name: 'Primary' })
+    expect(primary.className).toContain('poetic-tl-primary')
+
+    const empty = screen.getByText('Start your first deck')
+    expect(empty.className).not.toContain('border-dashed')
+
+    expect(screen.getByText('140 ms')).toBeTruthy()
+    expect(screen.getByText('-62%')).toBeTruthy()
+    expect(screen.getByText('This week against last week')).toBeTruthy()
+    expect(screen.getByText('418')).toBeTruthy()
+    expect(container.querySelectorAll('.poetic-dew-face').length).toBeGreaterThan(2)
+  })
+
+  test('ProgressBar surges with a single SVG Bayer mask, StatusBanner uses Poetic banner motion without dither, and ToastRegion stacks and expands on hover', async () => {
+    const toaster = createToaster()
+    const { container, rerender } = render(
+      <div>
+        <ProgressBar label="Importing deck" value={20} />
+        <StatusBanner floating={false}>Card undone</StatusBanner>
+        <ToastRegion toaster={toaster} />
+      </div>,
+    )
+
+    const banner = screen.getByText('Card undone').closest('[role="status"]') as HTMLElement
+    expect(banner.className).toContain('poetic-banner-enter')
+    expect(banner.className).not.toContain('poetic-enter')
+    expect(banner.className).toContain('shadow-banner-neutral')
+    expect(banner.className).not.toContain('shadow-overlay')
+
+    rerender(
+      <div>
+        <ProgressBar label="Importing deck" value={45} />
+        <StatusBanner floating={false}>Card undone</StatusBanner>
+        <ToastRegion toaster={toaster} />
+      </div>,
+    )
+
+    const indicator = container.querySelector('[data-slot="progress-indicator"]') as HTMLElement
+    expect(indicator.querySelector('canvas')).toBeNull()
+    expect(indicator.querySelector('mask')).toBeTruthy()
+    expect(indicator.querySelector('[data-surging]')).toBeTruthy()
+
+    act(() => {
+      toaster('First toast', { description: 'Older item' })
+      toaster.success('Second toast')
+    })
+    const region = container.querySelector('[data-slot="toast-region"]') as HTMLElement
+    expect(region.querySelectorAll('[data-slot="toast"]').length).toBe(2)
+    expect(region.hasAttribute('data-expanded')).toBe(false)
+
+    fireEvent.pointerEnter(region)
+    expect(region.hasAttribute('data-expanded')).toBe(true)
+
+    act(() => {
+      toaster.dismiss()
+    })
   })
 })

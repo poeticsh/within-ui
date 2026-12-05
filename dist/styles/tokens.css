@@ -9,30 +9,53 @@
   }
 }
 
+/* Seed hues: every neutral and accent below derives from these, so the whole theme re-tints by
+   setting them (applyPoeticSeed). Declared on :root alone so nested [data-theme] subtrees inherit
+   a seed instead of resetting it. accent-2 is a picture's second colour, for charts and counts. */
+:root {
+  --poetic-hue-accent: 218;
+  --poetic-hue-accent-2: 56;
+  --poetic-hue-ink: 212;
+  --poetic-hue-stock: 73;
+  --poetic-tint: var(--poetic-seed-chroma, 1);
+}
+
+/* A seed makes the page someone's own: surfaces carry three times the house tint (lightness, and so
+   contrast, stays put) and the primary action takes the accent. */
+:root[data-poetic-seed] {
+  --poetic-tint: calc(3 * var(--poetic-seed-chroma, 1));
+}
+:root[data-poetic-seed],
+:root[data-poetic-seed] [data-theme] {
+  --poetic-primary-bg: var(--poetic-accent);
+  --poetic-primary-hover: var(--poetic-accent-hover);
+  --poetic-primary-fg: var(--poetic-accent-fg);
+}
+
 :root,
 [data-theme="paper"] {
   color-scheme: light;
 
-  /* Crisp Monochrome primitives — off-white paper & deep black ink */
-  --poetic-sand-1: oklch(1 0 0);
-  --poetic-sand-2: oklch(0.985 0 0);
-  --poetic-sand-3: oklch(0.955 0 0);
-  --poetic-sand-4: oklch(0.925 0 0);
-  --poetic-sand-5: oklch(0.885 0 0);
-  --poetic-sand-6: oklch(0.830 0 0);
-  --poetic-sand-7: oklch(0.750 0 0);
-  --poetic-sand-8: oklch(0.640 0 0);
-  --poetic-sand-9: oklch(0.525 0 0);
-  --poetic-sand-10: oklch(0.470 0 0);
-  --poetic-sand-11: oklch(0.435 0 0);
-  --poetic-sand-12: oklch(0.145 0 0);
+  /* Paper primitives: warm bone stock (1-8) under deep petrol-slate ink (9-12) */
+  --poetic-sand-1: oklch(0.968 calc(0.007 * var(--poetic-tint)) calc(var(--poetic-hue-stock) + 2));
+  --poetic-sand-2: oklch(0.936 calc(0.010 * var(--poetic-tint)) var(--poetic-hue-stock));
+  --poetic-sand-3: oklch(0.906 calc(0.010 * var(--poetic-tint)) calc(var(--poetic-hue-stock) - 1));
+  --poetic-sand-4: oklch(0.874 calc(0.011 * var(--poetic-tint)) calc(var(--poetic-hue-stock) - 2));
+  --poetic-sand-5: oklch(0.836 calc(0.012 * var(--poetic-tint)) calc(var(--poetic-hue-stock) - 3));
+  --poetic-sand-6: oklch(0.785 calc(0.012 * var(--poetic-tint)) calc(var(--poetic-hue-stock) - 4));
+  --poetic-sand-7: oklch(0.715 calc(0.012 * var(--poetic-tint)) calc(var(--poetic-hue-stock) - 5));
+  --poetic-sand-8: oklch(0.625 calc(0.011 * var(--poetic-tint)) calc(var(--poetic-hue-stock) - 6));
+  --poetic-sand-9: oklch(0.515 calc(0.013 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink));
+  --poetic-sand-10: oklch(0.490 calc(0.015 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink));
+  --poetic-sand-11: oklch(0.445 calc(0.016 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink));
+  --poetic-sand-12: oklch(0.305 calc(0.020 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink));
 
-  /* Monochrome graphite accent */
-  --poetic-clay-soft: oklch(0.945 0 0);
-  --poetic-clay-edge: oklch(0.820 0 0);
-  --poetic-clay-solid: oklch(0.220 0 0);
-  --poetic-clay-hover: oklch(0.300 0 0);
-  --poetic-clay-ink: oklch(0.200 0 0);
+  /* House ink: riso ultramarine. Sectors override --poetic-clay-* only. */
+  --poetic-clay-soft: oklch(0.948 min(0.032 * var(--poetic-seed-chroma, 1), var(--poetic-seed-max-clay-soft, 1)) calc(var(--poetic-hue-accent) + 2));
+  --poetic-clay-edge: oklch(0.820 min(0.075 * var(--poetic-seed-chroma, 1), var(--poetic-seed-max-clay-edge, 1)) calc(var(--poetic-hue-accent) + 2));
+  --poetic-clay-solid: oklch(0.470 min(0.200 * var(--poetic-seed-chroma, 1), var(--poetic-seed-max-clay-solid, 1)) var(--poetic-hue-accent));
+  --poetic-clay-hover: oklch(0.420 min(0.200 * var(--poetic-seed-chroma, 1), var(--poetic-seed-max-clay-hover, 1)) var(--poetic-hue-accent));
+  --poetic-clay-ink: oklch(0.440 min(0.180 * var(--poetic-seed-chroma, 1), var(--poetic-seed-max-clay-ink, 1)) var(--poetic-hue-accent));
 
   /* Semantic status primitives */
   --poetic-moss-soft: oklch(0.955 0.024 152);
@@ -53,11 +76,30 @@
   --poetic-slate-edge: oklch(0.825 0.052 250);
   --poetic-slate-ink: oklch(0.430 0.105 250);
 
+  /* Playground tier: toy-box solids for brand fields, stickers and pixel icons, never for controls or text. Same in both themes. One hue per surface; shade/base/light feed the block-dither ramps; outline rims the colour pixel icons and the pixel icon ramps (workbench/demos/icon/build.cjs). */
+  --poetic-play-clay-shade: oklch(0.420 min(0.190 * var(--poetic-seed-chroma, 1), var(--poetic-seed-max-play-clay-shade, 1)) var(--poetic-hue-accent));
+  --poetic-play-clay-base: oklch(0.530 min(0.215 * var(--poetic-seed-chroma, 1), var(--poetic-seed-max-play-clay-base, 1)) calc(var(--poetic-hue-accent) - 3));
+  --poetic-play-clay-light: oklch(0.680 min(0.150 * var(--poetic-seed-chroma, 1), var(--poetic-seed-max-play-clay-light, 1)) calc(var(--poetic-hue-accent) - 8));
+  --poetic-play-clay-outline: oklch(0.320 min(0.150 * var(--poetic-seed-chroma, 1), var(--poetic-seed-max-play-clay-outline, 1)) var(--poetic-hue-accent));
+  --poetic-accent-2-ink: oklch(0.460 min(0.150 * var(--poetic-seed-chroma, 1), var(--poetic-seed-max-accent-2-ink, 1)) var(--poetic-hue-accent-2));
+  --poetic-play-vermilion-shade: oklch(0.600 0.195 36);
+  --poetic-play-vermilion-base: oklch(0.680 0.190 44);
+  --poetic-play-vermilion-light: oklch(0.770 0.150 56);
+  --poetic-play-vermilion-outline: oklch(0.420 0.140 38);
+  --poetic-play-moss-shade: oklch(0.480 0.120 160);
+  --poetic-play-moss-base: oklch(0.620 0.150 158);
+  --poetic-play-moss-light: oklch(0.800 0.120 166);
+  --poetic-play-moss-outline: oklch(0.360 0.090 160);
+  --poetic-play-ochre-shade: oklch(0.730 0.155 66);
+  --poetic-play-ochre-base: oklch(0.830 0.160 84);
+  --poetic-play-ochre-light: oklch(0.920 0.110 96);
+  --poetic-play-ochre-outline: oklch(0.500 0.120 60);
+
   /* Semantic surfaces & inks — Paper */
   --poetic-canvas: var(--poetic-sand-2);
   --poetic-surface: var(--poetic-sand-1);
   --poetic-surface-raised: var(--poetic-sand-1);
-  --poetic-surface-subtle: oklch(0.972 0 0);
+  --poetic-surface-subtle: oklch(0.952 calc(0.009 * var(--poetic-tint)) calc(var(--poetic-hue-stock) + 1));
   --poetic-well: var(--poetic-sand-3);
   --poetic-well-focus: var(--poetic-sand-4);
   --poetic-overlay: var(--poetic-sand-1);
@@ -66,19 +108,16 @@
   --poetic-ink-muted: var(--poetic-sand-11);
   --poetic-ink-subtle: var(--poetic-sand-9);
 
-  --poetic-border: oklch(0 0 0 / 0.09);
-  --poetic-border-strong: oklch(0 0 0 / 0.16);
-  --poetic-overlay-edge: oklch(0 0 0 / 0.11);
+  --poetic-border: oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.09);
+  --poetic-border-strong: oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.16);
+  --poetic-overlay-edge: oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.11);
   --poetic-overlay-edge-width: 0.5px;
-  --poetic-bubble-shadow-overlay:
-    drop-shadow(0 3px 6px oklch(0 0 0 / 0.06))
-    drop-shadow(0 12px 22px oklch(0 0 0 / 0.10));
-  --poetic-bubble-shadow-tooltip:
-    drop-shadow(0 2px 5px oklch(0 0 0 / 0.18));
+  --poetic-bubble-shadow-overlay: drop-shadow(0 3px 6px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.06)) drop-shadow(0 12px 22px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.10));
+  --poetic-bubble-shadow-tooltip: drop-shadow(0 2px 5px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.18));
   --poetic-focus: var(--poetic-sand-10);
 
   --poetic-primary-bg: var(--poetic-sand-12);
-  --poetic-primary-hover: oklch(0.240 0 0);
+  --poetic-primary-hover: oklch(0.355 calc(0.022 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink));
   --poetic-primary-fg: var(--poetic-sand-1);
 
   --poetic-accent: var(--poetic-clay-solid);
@@ -107,63 +146,43 @@
   --poetic-info-edge: var(--poetic-slate-edge);
   --poetic-info-ink: var(--poetic-slate-ink);
 
-  --poetic-backdrop: oklch(0 0 0 / 0.36);
+  --poetic-backdrop: oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.36);
 
   /* Tactile elevation — Paper (crisp hairline ring + specular top + tight drop) */
-  --poetic-shadow-control:
-    0 0 0 0.5px oklch(0 0 0 / 0.10),
-    0 1px 2px 0 oklch(0 0 0 / 0.06);
-  --poetic-shadow-control-hover:
-    0 0 0 0.5px oklch(0 0 0 / 0.18),
-    0 2px 4px -1px oklch(0 0 0 / 0.09);
-  --poetic-shadow-primary:
-    0 0 0 0.5px oklch(0 0 0 / 0.24),
-    0 1px 2px 0 oklch(0 0 0 / 0.16);
-  --poetic-shadow-well:
-    inset 0 1px 2px oklch(0 0 0 / 0.08),
-    0 0 0 0.5px oklch(0 0 0 / 0.10);
-  --poetic-shadow-well-checked:
-    inset 0 1.5px 3px oklch(0 0 0 / 0.72),
-    inset 0 0 0 0.5px oklch(0 0 0 / 0.55),
-    inset 0 -1px 1.5px oklch(1 0 0 / 0.11),
-    0 0 0 0.5px oklch(0 0 0 / 0.55),
-    0 1px 2px oklch(0 0 0 / 0.12);
-  --poetic-shadow-checkbox-checked:
-    inset 0 1px 1px oklch(1 0 0 / 0.22),
-    inset 0 0 0 0.5px oklch(1 0 0 / 0.08),
-    inset 0 -1px 1.5px oklch(0 0 0 / 0.42),
-    0 0 0 0.5px oklch(0 0 0 / 0.85),
-    0 1px 2px 0 oklch(0 0 0 / 0.22),
-    0 2px 4px -1px oklch(0 0 0 / 0.14);
-  --poetic-shadow-thumb:
-    0 0 0 0.5px oklch(0 0 0 / 0.10),
-    0 1px 2px 0 oklch(0 0 0 / 0.06);
-  --poetic-shadow-thumb-checked:
-    inset 0 1px 0 oklch(1 0 0 / 0.95),
-    inset 0 -1px 0 oklch(0 0 0 / 0.12),
-    0 0 0 0.5px oklch(0 0 0 / 0.30),
-    0 1px 2px 0 oklch(0 0 0 / 0.48),
-    0 2px 4px -1px oklch(0 0 0 / 0.30);
-  --poetic-shadow-card:
-    inset 0 1px 0 oklch(1 0 0 / 0.9),
-    0 0 0 0.5px oklch(0 0 0 / 0.08),
-    0 1px 2px 0 oklch(0 0 0 / 0.04),
-    0 3px 6px -2px oklch(0 0 0 / 0.03);
-  --poetic-shadow-card-hover:
-    inset 0 1px 0 oklch(1 0 0 / 0.95),
-    0 0 0 0.5px oklch(0 0 0 / 0.14),
-    0 2px 4px 0 oklch(0 0 0 / 0.06),
-    0 6px 14px -4px oklch(0 0 0 / 0.07);
-  --poetic-shadow-overlay:
-    inset 0 1px 0 oklch(1 0 0 / 0.9),
-    0 0 0 0.5px oklch(0 0 0 / 0.11),
-    0 4px 8px -2px oklch(0 0 0 / 0.07),
-    0 14px 28px -8px oklch(0 0 0 / 0.11);
-  --poetic-shadow-frame:
-    0 0 0 0.5px oklch(0 0 0 / 0.10),
-    0 2px 6px oklch(0 0 0 / 0.04),
-    0 14px 36px -6px oklch(0 0 0 / 0.08),
-    0 32px 72px -12px oklch(0 0 0 / 0.09);
+  --poetic-shadow-control: 0 0 0 0.5px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.10), 0 1px 2px 0 oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.06);
+  --poetic-shadow-control-hover: 0 0 0 0.5px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.18), 0 2px 4px -1px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.09);
+  --poetic-shadow-primary: 0 0 0 0.5px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.24), 0 1px 2px 0 oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.16);
+  --poetic-shadow-well: inset 0 1px 2px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.08), 0 0 0 0.5px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.10);
+  --poetic-shadow-well-checked: inset 0 1.5px 3px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.72), inset 0 0 0 0.5px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.55), inset 0 -1px 1.5px oklch(1 0 0 / 0.11), 0 0 0 0.5px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.55), 0 1px 2px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.12);
+  --poetic-shadow-checkbox-checked: inset 0 1px 1px oklch(1 0 0 / 0.22), inset 0 0 0 0.5px oklch(1 0 0 / 0.08), inset 0 -1px 1.5px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.42), 0 0 0 0.5px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.85), 0 1px 2px 0 oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.22), 0 2px 4px -1px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.14);
+  --poetic-shadow-thumb: 0 0 0 0.5px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.10), 0 1px 2px 0 oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.06);
+  --poetic-shadow-thumb-checked: inset 0 1px 0 oklch(1 0 0 / 0.95), inset 0 -1px 0 oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.12), 0 0 0 0.5px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.30), 0 1px 2px 0 oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.48), 0 2px 4px -1px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.30);
+  --poetic-shadow-card: inset 0 1px 0 oklch(1 0 0 / 0.92), 0 0 0 0.5px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.08), 0 1px 2px 0 oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.04), 0 14px 30px -16px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.16);
+  --poetic-shadow-card-hover: inset 0 1px 0 oklch(1 0 0 / 0.96), 0 0 0 0.5px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.13), 0 2px 4px 0 oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.06), 0 16px 34px -14px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.20);
+  --poetic-shadow-overlay: inset 0 1px 0 oklch(1 0 0 / 0.94), inset 0 0 0 0.5px oklch(1 0 0 / 0.72), 0 0 0 0.5px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.10), 0 2px 4px 0 oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.04), 0 16px 36px -10px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.20);
+  --poetic-shadow-banner: inset 0 1px 0 oklch(1 0 0 / 0.55), 0 2px 4px 0 oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.05), 0 12px 28px -10px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.15);
+  --poetic-shadow-banner-neutral: inset 0 1px 0 oklch(1 0 0 / 0.16), 0 0 0 0.5px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.34), 0 2px 5px 0 oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.16), 0 14px 30px -10px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.28);
+  --poetic-shadow-frame: inset 0 1px 0 oklch(1 0 0 / 0.92), 0 0 0 0.5px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.09), 0 2px 6px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.05), 0 24px 60px -18px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.22);
+
+  /* Toplight materials — Paper (one light source from above: top hairline + bottom inner shade + soft drop) */
+  --poetic-tl-primary-stroke: oklch(1 0 0 / 0.22);
+  --poetic-tl-primary-shadow: 0 3px 6px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.20), 0 1px 1px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.12), inset 0 0 6px 2px oklch(1 0 0 / 0.07);
+  --poetic-tl-secondary-stroke-top: oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.06);
+  --poetic-tl-secondary-stroke-bottom: oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.13);
+  --poetic-tl-secondary-ring: transparent;
+  --poetic-tl-secondary-shadow: 0 3px 6px -1px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.07), 0 1px 1px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.04), inset 0 -2px 4px -2px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.05);
+  --poetic-tl-bar-fill: var(--poetic-surface-raised);
+  --poetic-tl-bar-edge-top: oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.05);
+  --poetic-tl-bar-edge-mid: oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.07);
+  --poetic-tl-bar-edge-bottom: oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.13);
+  --poetic-tl-bar-shadow: 0 12px 28px -10px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.15), 0 2px 4px -1px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.07), inset 0 -8px 12px -8px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.04);
+  --poetic-tl-dash: oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.20);
+  --poetic-tl-well-rim-top: oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.09);
+  --poetic-tl-well-rim-bottom: oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.03);
+  --poetic-tl-well-shadow: inset 0 2px 3px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.07), inset 0 -1px 0 oklch(1 0 0 / 0.88);
+  --poetic-tl-selected-shadow: 0 1px 2px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.16), inset 0 -4px 8px -4px oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.14);
+  --poetic-tl-handle-bg: var(--poetic-sand-4);
+  --poetic-tl-handle-dot: oklch(0.2 calc(0.04 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.34);
 
   /* Typography */
   --poetic-font-display: 'Recoleta', Georgia, 'Times New Roman', serif;
@@ -177,31 +196,40 @@
   --poetic-radius-lg: 0.75rem;
   --poetic-radius-xl: 1rem;
   --poetic-ease: cubic-bezier(0.23, 1, 0.32, 1);
-  --poetic-press-scale: 0.985;
+  --poetic-liquid-ease: cubic-bezier(0.32, 0.72, 0.2, 1);
+  --poetic-spring-snappy: linear(0.0000, 0.0398, 0.1302, 0.2413, 0.3554, 0.4629, 0.5591, 0.6424, 0.7127, 0.7710, 0.8188, 0.8574, 0.8883, 0.9129, 0.9323, 0.9476, 0.9596, 0.9689, 0.9761, 0.9817, 0.9860, 0.9893, 0.9919, 0.9938, 0.9953, 0.9964, 0.9973, 0.9980, 0.9985, 0.9988, 0.9991, 0.9993, 1);
+  --poetic-press-scale: 0.97;
+  /* Tide rhythm: every move shares one ease and one of three beats, on the vertical axis */
+  --poetic-beat-1: 160ms;
+  --poetic-beat-2: 240ms;
+  --poetic-beat-3: 360ms;
+  --poetic-rise: 6px;
+
+  --poetic-grain-opacity: 0.05;
 }
 
 [data-theme="ink"] {
   color-scheme: dark;
 
-  /* Crisp Neutral Dark primitives — deep black ground & clearly elevated gray surfaces */
-  --poetic-sand-1: oklch(0.135 0 0);
-  --poetic-sand-2: oklch(0.195 0 0);
-  --poetic-sand-3: oklch(0.265 0 0);
-  --poetic-sand-4: oklch(0.305 0 0);
-  --poetic-sand-5: oklch(0.335 0 0);
-  --poetic-sand-6: oklch(0.410 0 0);
-  --poetic-sand-7: oklch(0.480 0 0);
-  --poetic-sand-8: oklch(0.560 0 0);
-  --poetic-sand-9: oklch(0.675 0 0);
-  --poetic-sand-10: oklch(0.760 0 0);
-  --poetic-sand-11: oklch(0.785 0 0);
-  --poetic-sand-12: oklch(0.980 0 0);
+  /* Ink primitives: deep petrol-slate ground, warm bone text */
+  --poetic-sand-1: oklch(0.268 calc(0.014 * var(--poetic-tint)) var(--poetic-hue-ink));
+  --poetic-sand-2: oklch(0.298 calc(0.014 * var(--poetic-tint)) var(--poetic-hue-ink));
+  --poetic-sand-3: oklch(0.352 calc(0.014 * var(--poetic-tint)) var(--poetic-hue-ink));
+  --poetic-sand-4: oklch(0.388 calc(0.014 * var(--poetic-tint)) var(--poetic-hue-ink));
+  --poetic-sand-5: oklch(0.425 calc(0.014 * var(--poetic-tint)) var(--poetic-hue-ink));
+  --poetic-sand-6: oklch(0.480 calc(0.013 * var(--poetic-tint)) var(--poetic-hue-ink));
+  --poetic-sand-7: oklch(0.545 calc(0.012 * var(--poetic-tint)) var(--poetic-hue-ink));
+  --poetic-sand-8: oklch(0.610 calc(0.012 * var(--poetic-tint)) var(--poetic-hue-ink));
+  --poetic-sand-9: oklch(0.675 calc(0.011 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink));
+  --poetic-sand-10: oklch(0.760 calc(0.010 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink));
+  --poetic-sand-11: oklch(0.835 calc(0.009 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink));
+  --poetic-sand-12: oklch(0.922 calc(0.010 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-stock));
 
-  --poetic-clay-soft: oklch(0.245 0 0);
-  --poetic-clay-edge: oklch(0.420 0 0);
-  --poetic-clay-solid: oklch(0.900 0 0);
-  --poetic-clay-hover: oklch(0.955 0 0);
-  --poetic-clay-ink: oklch(0.930 0 0);
+  --poetic-clay-soft: oklch(0.265 min(0.060 * var(--poetic-seed-chroma, 1), var(--poetic-seed-max-ink-clay-soft, 1)) var(--poetic-hue-accent));
+  --poetic-clay-edge: oklch(0.440 min(0.110 * var(--poetic-seed-chroma, 1), var(--poetic-seed-max-ink-clay-edge, 1)) var(--poetic-hue-accent));
+  --poetic-clay-solid: oklch(0.680 min(0.150 * var(--poetic-seed-chroma, 1), var(--poetic-seed-max-ink-clay-solid, 1)) var(--poetic-hue-accent));
+  --poetic-clay-hover: oklch(0.730 min(0.140 * var(--poetic-seed-chroma, 1), var(--poetic-seed-max-ink-clay-hover, 1)) var(--poetic-hue-accent));
+  --poetic-clay-ink: oklch(0.790 min(0.110 * var(--poetic-seed-chroma, 1), var(--poetic-seed-max-ink-clay-ink, 1)) var(--poetic-hue-accent));
 
   --poetic-moss-soft: oklch(0.235 0.032 152);
   --poetic-moss-edge: oklch(0.410 0.055 152);
@@ -221,14 +249,21 @@
   --poetic-slate-edge: oklch(0.410 0.060 250);
   --poetic-slate-ink: oklch(0.805 0.095 250);
 
+  /* Playground outlines flip to light rims so colour pixel icons keep their edge on Ink. */
+  --poetic-play-clay-outline: oklch(0.800 min(0.100 * var(--poetic-seed-chroma, 1), var(--poetic-seed-max-ink-play-clay-outline, 1)) calc(var(--poetic-hue-accent) - 4));
+  --poetic-accent-2-ink: oklch(0.790 min(0.110 * var(--poetic-seed-chroma, 1), var(--poetic-seed-max-ink-accent-2-ink, 1)) var(--poetic-hue-accent-2));
+  --poetic-play-vermilion-outline: oklch(0.820 0.100 50);
+  --poetic-play-moss-outline: oklch(0.840 0.090 162);
+  --poetic-play-ochre-outline: oklch(0.880 0.100 85);
+
   /* Semantic surfaces & inks — Ink */
   --poetic-canvas: var(--poetic-sand-1);
   --poetic-surface: var(--poetic-sand-2);
   --poetic-surface-raised: var(--poetic-sand-3);
-  --poetic-surface-subtle: oklch(0.168 0 0);
-  --poetic-well: oklch(0.220 0 0);
-  --poetic-well-focus: oklch(0.250 0 0);
-  --poetic-overlay: oklch(0.215 0 0);
+  --poetic-surface-subtle: oklch(0.284 calc(0.014 * var(--poetic-tint)) var(--poetic-hue-ink));
+  --poetic-well: oklch(0.322 calc(0.014 * var(--poetic-tint)) var(--poetic-hue-ink));
+  --poetic-well-focus: oklch(0.348 calc(0.014 * var(--poetic-tint)) var(--poetic-hue-ink));
+  --poetic-overlay: oklch(0.312 calc(0.014 * var(--poetic-tint)) var(--poetic-hue-ink));
 
   --poetic-ink: var(--poetic-sand-12);
   --poetic-ink-muted: var(--poetic-sand-11);
@@ -238,15 +273,12 @@
   --poetic-border-strong: oklch(1 0 0 / 0.18);
   --poetic-overlay-edge: oklch(1 0 0 / 0.13);
   --poetic-overlay-edge-width: 1px;
-  --poetic-bubble-shadow-overlay:
-    drop-shadow(0 6px 16px oklch(0 0 0 / 0.50))
-    drop-shadow(0 16px 32px oklch(0 0 0 / 0.55));
-  --poetic-bubble-shadow-tooltip:
-    drop-shadow(0 2px 6px oklch(0 0 0 / 0.45));
+  --poetic-bubble-shadow-overlay: drop-shadow(0 6px 16px oklch(0 0 0 / 0.50)) drop-shadow(0 16px 32px oklch(0 0 0 / 0.55));
+  --poetic-bubble-shadow-tooltip: drop-shadow(0 2px 6px oklch(0 0 0 / 0.45));
   --poetic-focus: var(--poetic-sand-10);
 
   --poetic-primary-bg: var(--poetic-sand-12);
-  --poetic-primary-hover: oklch(0.910 0 0);
+  --poetic-primary-hover: oklch(0.955 calc(0.009 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-stock));
   --poetic-primary-fg: var(--poetic-sand-1);
 
   --poetic-accent: var(--poetic-clay-solid);
@@ -258,64 +290,80 @@
 
   --poetic-danger-fg: var(--poetic-sand-12);
 
-  --poetic-backdrop: oklch(0 0 0 / 0.72);
+  --poetic-backdrop: oklch(0.08 calc(0.02 * var(--poetic-seed-chroma, 1)) var(--poetic-hue-ink) / 0.72);
+  --poetic-grain-opacity: 0.07;
 
   /* Tactile elevation — Ink (crisp white-alpha hairlines + clean depth) */
-  --poetic-shadow-control:
-    0 0 0 0.5px oklch(1 0 0 / 0.14),
-    0 1px 2px 0 oklch(0 0 0 / 0.40);
-  --poetic-shadow-control-hover:
-    0 0 0 0.5px oklch(1 0 0 / 0.22),
-    0 2px 4px 0 oklch(0 0 0 / 0.48);
-  --poetic-shadow-primary:
-    0 0 0 0.5px oklch(1 0 0 / 0.35),
-    0 1px 2px 0 oklch(0 0 0 / 0.45);
-  --poetic-shadow-well:
-    inset 0 1px 2px oklch(0 0 0 / 0.45),
-    0 0 0 0.5px oklch(1 0 0 / 0.12);
-  --poetic-shadow-well-checked:
-    inset 0 1.5px 2.5px oklch(0 0 0 / 0.22),
-    inset 0 0 0 0.5px oklch(0 0 0 / 0.14),
-    0 0 0 0.5px oklch(1 0 0 / 0.20),
-    0 1px 2px oklch(0 0 0 / 0.35);
-  --poetic-shadow-checkbox-checked:
-    inset 0 1px 0.5px oklch(1 0 0 / 0.95),
-    inset 0 0 0 0.5px oklch(0 0 0 / 0.05),
-    inset 0 -1px 1.5px oklch(0 0 0 / 0.12),
-    0 0 0 0.5px oklch(0 0 0 / 0.55),
-    0 1px 2px 0 oklch(0 0 0 / 0.48),
-    0 2px 4px -1px oklch(0 0 0 / 0.28);
-  --poetic-shadow-thumb:
-    inset 0 -1px 0 oklch(0 0 0 / 0.35),
-    0 0 0 0.5px oklch(1 0 0 / 0.14),
-    0 1px 2px 0 oklch(0 0 0 / 0.50);
-  --poetic-shadow-thumb-checked:
-    inset 0 1px 0 oklch(1 0 0 / 0.16),
-    inset 0 -1px 0 oklch(0 0 0 / 0.45),
-    0 0 0 0.5px oklch(0 0 0 / 0.50),
-    0 1px 2px 0 oklch(0 0 0 / 0.42),
-    0 2px 4px -1px oklch(0 0 0 / 0.24);
-  --poetic-shadow-card:
-    inset 0 1px 0 oklch(1 0 0 / 0.05),
-    0 0 0 1px oklch(1 0 0 / 0.08),
-    0 2px 6px -1px oklch(0 0 0 / 0.35);
-  --poetic-shadow-card-hover:
-    inset 0 1px 0 oklch(1 0 0 / 0.08),
-    0 0 0 1px oklch(1 0 0 / 0.14),
-    0 6px 16px -4px oklch(0 0 0 / 0.45);
-  --poetic-shadow-overlay:
-    inset 0 1px 0 oklch(1 0 0 / 0.07),
-    0 0 0 1px oklch(1 0 0 / 0.12),
-    0 8px 24px -4px oklch(0 0 0 / 0.55),
-    0 20px 44px -10px oklch(0 0 0 / 0.65);
-  --poetic-shadow-frame:
-    inset 0 1px 0 oklch(1 0 0 / 0.06),
-    0 0 0 1px oklch(1 0 0 / 0.10),
-    0 8px 24px oklch(0 0 0 / 0.45),
-    0 24px 56px -12px oklch(0 0 0 / 0.65);
+  --poetic-shadow-control: 0 0 0 0.5px oklch(1 0 0 / 0.14), 0 1px 2px 0 oklch(0 0 0 / 0.40);
+  --poetic-shadow-control-hover: 0 0 0 0.5px oklch(1 0 0 / 0.22), 0 2px 4px 0 oklch(0 0 0 / 0.48);
+  --poetic-shadow-primary: 0 0 0 0.5px oklch(1 0 0 / 0.35), 0 1px 2px 0 oklch(0 0 0 / 0.45);
+  --poetic-shadow-well: inset 0 1px 2px oklch(0 0 0 / 0.45), 0 0 0 0.5px oklch(1 0 0 / 0.12);
+  --poetic-shadow-well-checked: inset 0 1.5px 2.5px oklch(0 0 0 / 0.22), inset 0 0 0 0.5px oklch(0 0 0 / 0.14), 0 0 0 0.5px oklch(1 0 0 / 0.20), 0 1px 2px oklch(0 0 0 / 0.35);
+  --poetic-shadow-checkbox-checked: inset 0 1px 0.5px oklch(1 0 0 / 0.95), inset 0 0 0 0.5px oklch(0 0 0 / 0.05), inset 0 -1px 1.5px oklch(0 0 0 / 0.12), 0 0 0 0.5px oklch(0 0 0 / 0.55), 0 1px 2px 0 oklch(0 0 0 / 0.48), 0 2px 4px -1px oklch(0 0 0 / 0.28);
+  --poetic-shadow-thumb: inset 0 -1px 0 oklch(0 0 0 / 0.35), 0 0 0 0.5px oklch(1 0 0 / 0.14), 0 1px 2px 0 oklch(0 0 0 / 0.50);
+  --poetic-shadow-thumb-checked: inset 0 1px 0 oklch(1 0 0 / 0.16), inset 0 -1px 0 oklch(0 0 0 / 0.45), 0 0 0 0.5px oklch(0 0 0 / 0.50), 0 1px 2px 0 oklch(0 0 0 / 0.42), 0 2px 4px -1px oklch(0 0 0 / 0.24);
+  --poetic-shadow-card: inset 0 1px 0 oklch(1 0 0 / 0.05), 0 0 0 0.5px oklch(1 0 0 / 0.08), 0 1px 2px 0 oklch(0 0 0 / 0.40), 0 14px 30px -16px oklch(0 0 0 / 0.78);
+  --poetic-shadow-card-hover: inset 0 1px 0 oklch(1 0 0 / 0.08), 0 0 0 0.5px oklch(1 0 0 / 0.14), 0 2px 4px 0 oklch(0 0 0 / 0.48), 0 16px 34px -14px oklch(0 0 0 / 0.84);
+  --poetic-shadow-overlay: inset 0 1px 0 oklch(1 0 0 / 0.07), inset 0 0 0 0.5px oklch(1 0 0 / 0.05), 0 0 0 0.5px oklch(0 0 0 / 0.60), 0 2px 6px 0 oklch(0 0 0 / 0.35), 0 18px 40px -10px oklch(0 0 0 / 0.75);
+  --poetic-shadow-banner: inset 0 1px 0 oklch(1 0 0 / 0.08), 0 2px 6px 0 oklch(0 0 0 / 0.35), 0 14px 32px -10px oklch(0 0 0 / 0.65);
+  --poetic-shadow-banner-neutral: inset 0 1px 0 oklch(1 0 0 / 0.92), inset 0 -1px 0 oklch(0 0 0 / 0.08), 0 2px 6px 0 oklch(0 0 0 / 0.35), 0 14px 32px -8px oklch(0 0 0 / 0.70);
+  --poetic-shadow-frame: inset 0 1px 0 oklch(1 0 0 / 0.06), 0 0 0 0.5px oklch(1 0 0 / 0.09), 0 4px 12px oklch(0 0 0 / 0.45), 0 28px 64px -16px oklch(0 0 0 / 0.80);
+
+  /* Toplight materials — Ink (lit top hairline fading out by mid-height, deep neutral drop) */
+  --poetic-tl-primary-stroke: oklch(1 0 0 / 0.88);
+  --poetic-tl-primary-shadow: 0 3px 6px oklch(0 0 0 / 0.45), 0 1px 1px oklch(0 0 0 / 0.30), inset 0 -2px 6px -1px oklch(0 0 0 / 0.10);
+  --poetic-tl-secondary-stroke-top: oklch(1 0 0 / 0.12);
+  --poetic-tl-secondary-stroke-bottom: oklch(1 0 0 / 0.04);
+  --poetic-tl-secondary-ring: oklch(0 0 0 / 0.55);
+  --poetic-tl-secondary-shadow: 0 3px 6px oklch(0 0 0 / 0.40), 0 1px 1px oklch(0 0 0 / 0.25), inset 0 0 6px 1px oklch(1 0 0 / 0.025);
+  --poetic-tl-bar-fill: var(--poetic-surface-raised);
+  --poetic-tl-bar-edge-top: oklch(1 0 0 / 0.16);
+  --poetic-tl-bar-edge-mid: transparent;
+  --poetic-tl-bar-edge-bottom: transparent;
+  --poetic-tl-bar-shadow: 0 14px 32px -10px oklch(0 0 0 / 0.75), 0 2px 4px -1px oklch(0 0 0 / 0.50), inset 0 -8px 12px -8px oklch(0 0 0 / 0.30);
+  --poetic-tl-dash: oklch(1 0 0 / 0.24);
+  --poetic-tl-well-rim-top: oklch(1 0 0 / 0.14);
+  --poetic-tl-well-rim-bottom: oklch(1 0 0 / 0.04);
+  --poetic-tl-well-shadow: inset 0 2px 4px oklch(0 0 0 / 0.38), inset 0 -1px 0 oklch(1 0 0 / 0.06);
+  --poetic-tl-selected-shadow: 0 1px 2px oklch(0 0 0 / 0.32), inset 0 -4px 8px -4px oklch(0 0 0 / 0.20);
+  --poetic-tl-handle-bg: var(--poetic-surface-subtle);
+  --poetic-tl-handle-dot: oklch(1 0 0 / 0.42);
+}
+
+/* Dither material (dithercn engine reads these). Declared on every themed element, not only
+   :root, so a scoped Paper or Ink section resolves its own inks instead of inheriting the page's. */
+:root,
+[data-theme] {
+  --dither-ink: var(--poetic-accent);
+  --dither-paper: var(--poetic-canvas);
+  --dither-cell: 2px;
+  --dither-bloom: 0;
+  --dither-color-blue: var(--poetic-slate-ink);
+  --dither-color-purple: var(--poetic-clay-ink);
+  --dither-color-green: var(--poetic-moss-ink);
+  --dither-color-pink: oklch(from var(--poetic-vermilion-ink) l c 352);
+  --dither-color-orange: var(--poetic-ochre-ink);
+  --dither-color-red: var(--poetic-vermilion-ink);
+  --dither-color-grey: var(--poetic-ink-subtle);
 }
 
 @theme inline {
+  --color-play-clay-shade: var(--poetic-play-clay-shade);
+  --color-play-clay-base: var(--poetic-play-clay-base);
+  --color-play-clay-light: var(--poetic-play-clay-light);
+  --color-play-clay-outline: var(--poetic-play-clay-outline);
+  --color-play-vermilion-shade: var(--poetic-play-vermilion-shade);
+  --color-play-vermilion-base: var(--poetic-play-vermilion-base);
+  --color-play-vermilion-light: var(--poetic-play-vermilion-light);
+  --color-play-vermilion-outline: var(--poetic-play-vermilion-outline);
+  --color-play-moss-shade: var(--poetic-play-moss-shade);
+  --color-play-moss-base: var(--poetic-play-moss-base);
+  --color-play-moss-light: var(--poetic-play-moss-light);
+  --color-play-moss-outline: var(--poetic-play-moss-outline);
+  --color-play-ochre-shade: var(--poetic-play-ochre-shade);
+  --color-play-ochre-base: var(--poetic-play-ochre-base);
+  --color-play-ochre-light: var(--poetic-play-ochre-light);
+  --color-play-ochre-outline: var(--poetic-play-ochre-outline);
   --color-canvas: var(--poetic-canvas);
   --color-surface: var(--poetic-surface);
   --color-surface-raised: var(--poetic-surface-raised);
@@ -338,6 +386,7 @@
   --color-accent-edge: var(--poetic-accent-edge);
   --color-accent-ink: var(--poetic-accent-ink);
   --color-accent-fg: var(--poetic-accent-fg);
+  --color-accent-2-ink: var(--poetic-accent-2-ink);
   --color-success-soft: var(--poetic-success-soft);
   --color-success-edge: var(--poetic-success-edge);
   --color-success-ink: var(--poetic-success-ink);
@@ -370,438 +419,393 @@
   --shadow-card: var(--poetic-shadow-card);
   --shadow-card-hover: var(--poetic-shadow-card-hover);
   --shadow-overlay: var(--poetic-shadow-overlay);
+  --shadow-banner: var(--poetic-shadow-banner);
+  --shadow-banner-neutral: var(--poetic-shadow-banner-neutral);
   --shadow-frame: var(--poetic-shadow-frame);
 }
 
 /* Suppress color transitions for a single frame during theme swap so surfaces don't smear. */
-[data-theme-switching],
-[data-theme-switching] * {
-  transition: none !important;
-}
+[data-theme-switching], [data-theme-switching] * { transition: none !important; }
 
-body {
-  font-family: var(--poetic-font-sans);
-  font-variation-settings: "ROND" 8;
-  text-rendering: optimizeLegibility;
-}
+body { font-family: var(--poetic-font-sans); font-variation-settings: "ROND" 8; text-rendering: optimizeLegibility; }
 
-:where(a, button, [role="slider"], [role="tab"], [role="radio"], [role="switch"], [role="checkbox"], [role="combobox"], [role="separator"], select, summary):focus-visible {
-  outline: 2px solid var(--poetic-focus);
-  outline-offset: 2px;
-}
+:where(a, button, [role="slider"], [role="tab"], [role="radio"], [role="switch"], [role="checkbox"], [role="combobox"], [role="separator"], select, summary):focus-visible { outline: 2px solid var(--poetic-focus); outline-offset: 2px; }
 
-[data-poetic-dragging],
-[data-poetic-dragging] * {
-  cursor: grabbing !important;
-}
+[data-poetic-dragging], [data-poetic-dragging] * { cursor: grabbing !important; }
 
 /* Editorial typography & surface helpers */
-.poetic-display {
-  font-family: var(--poetic-font-display);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
+.poetic-display { font-family: var(--poetic-font-display); font-weight: 500; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
 
-.poetic-heading {
-  font-family: var(--poetic-font-sans);
-  font-weight: 600;
-  font-variation-settings: "ROND" 12;
-  line-height: 1.25;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-}
+.poetic-heading { font-family: var(--poetic-font-sans); font-weight: 600; font-variation-settings: "ROND" 12; line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
 
-.poetic-playful {
-  font-family: var(--poetic-font-sans);
-  font-variation-settings: "ROND" 80;
-}
+.poetic-playful { font-family: var(--poetic-font-sans); font-variation-settings: "ROND" 80; }
 
-.poetic-data {
-  font-family: var(--poetic-font-sans);
-  font-variant-numeric: tabular-nums;
-  font-variation-settings: "ROND" 8;
-}
+.poetic-data { font-family: var(--poetic-font-sans); font-variant-numeric: tabular-nums; font-variation-settings: "ROND" 8; }
 
-.poetic-header-mask {
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
-}
+.poetic-header-mask { -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%); }
 
 /* Poetic Layered Soft icon system: warm stationery depth on Paper, pewter/silver lift on Ink */
-.poetic-icon,
-.kubai-icon {
-  display: inline-block;
-  flex-shrink: 0;
-  vertical-align: middle;
+.poetic-icon, .kubai-icon { display: inline-block; flex-shrink: 0; vertical-align: middle; }
+
+.poetic-icon-layered { scale: 1.18; --ki-c: color-mix(in srgb, currentColor 82%, var(--poetic-surface)); --ki-e: color-mix(in srgb, currentColor 86%, #000); --ki-w: color-mix(in srgb, currentColor 58%, #000); --ki-l: 72%; }
+
+[data-theme="ink"] .poetic-icon-layered { --ki-c: color-mix(in srgb, currentColor 58%, var(--poetic-canvas)); --ki-e: color-mix(in srgb, currentColor 88%, var(--poetic-canvas)); --ki-w: color-mix(in srgb, var(--poetic-canvas) 82%, currentColor); --ki-l: 64%; }
+
+.kubai-duotone { --kd-b: var(--poetic-icon-secondary, color-mix(in srgb, currentColor 36%, transparent)); }
+
+/* Tide motion: things rise in on one vertical axis and resolve from ordered square pixels
+   (4x4 Bayer, 3px cells) to solid, stepping through the levels like an 8-bit fade. */
+@property --poetic-tide {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
 }
 
-.poetic-icon-layered {
-  scale: 1.18;
-  --ki-c: color-mix(in srgb, currentColor 82%, var(--poetic-surface));
-  --ki-e: color-mix(in srgb, currentColor 86%, #000);
-  --ki-w: color-mix(in srgb, currentColor 58%, #000);
-  --ki-l: 72%;
+@keyframes poetic-pixels-in {
+  0% { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M0%200h1v1h-1z%22%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M0%200h1v1h-1z%22%2F%3E%3C%2Fsvg%3E"); }
+  13% { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M0%200h1v1h-1zM2%202h1v1h-1z%22%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M0%200h1v1h-1zM2%202h1v1h-1z%22%2F%3E%3C%2Fsvg%3E"); }
+  25% { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M0%200h1v1h-1zM2%200h1v1h-1zM0%202h1v1h-1zM2%202h1v1h-1z%22%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M0%200h1v1h-1zM2%200h1v1h-1zM0%202h1v1h-1zM2%202h1v1h-1z%22%2F%3E%3C%2Fsvg%3E"); }
+  38% { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M0%200h1v1h-1zM2%200h1v1h-1zM1%201h1v1h-1zM0%202h1v1h-1zM2%202h1v1h-1zM3%203h1v1h-1z%22%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M0%200h1v1h-1zM2%200h1v1h-1zM1%201h1v1h-1zM0%202h1v1h-1zM2%202h1v1h-1zM3%203h1v1h-1z%22%2F%3E%3C%2Fsvg%3E"); }
+  50% { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M0%200h1v1h-1zM2%200h1v1h-1zM1%201h1v1h-1zM3%201h1v1h-1zM0%202h1v1h-1zM2%202h1v1h-1zM1%203h1v1h-1zM3%203h1v1h-1z%22%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M0%200h1v1h-1zM2%200h1v1h-1zM1%201h1v1h-1zM3%201h1v1h-1zM0%202h1v1h-1zM2%202h1v1h-1zM1%203h1v1h-1zM3%203h1v1h-1z%22%2F%3E%3C%2Fsvg%3E"); }
+  63% { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M0%200h3v1h-3zM1%201h1v1h-1zM3%201h1v1h-1zM0%202h1v1h-1zM2%202h2v1h-2zM1%203h1v1h-1zM3%203h1v1h-1z%22%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M0%200h3v1h-3zM1%201h1v1h-1zM3%201h1v1h-1zM0%202h1v1h-1zM2%202h2v1h-2zM1%203h1v1h-1zM3%203h1v1h-1z%22%2F%3E%3C%2Fsvg%3E"); }
+  75% { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M0%200h4v1h-4zM1%201h1v1h-1zM3%201h1v1h-1zM0%202h4v1h-4zM1%203h1v1h-1zM3%203h1v1h-1z%22%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M0%200h4v1h-4zM1%201h1v1h-1zM3%201h1v1h-1zM0%202h4v1h-4zM1%203h1v1h-1zM3%203h1v1h-1z%22%2F%3E%3C%2Fsvg%3E"); }
+  88% { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M0%200h4v1h-4zM0%201h2v1h-2zM3%201h1v1h-1zM0%202h4v1h-4zM1%203h3v1h-3z%22%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M0%200h4v1h-4zM0%201h2v1h-2zM3%201h1v1h-1zM0%202h4v1h-4zM1%203h3v1h-3z%22%2F%3E%3C%2Fsvg%3E"); }
+  100% { -webkit-mask-image: none; mask-image: none; }
 }
 
-[data-theme="ink"] .poetic-icon-layered {
-  --ki-c: color-mix(in srgb, currentColor 58%, var(--poetic-canvas));
-  --ki-e: color-mix(in srgb, currentColor 88%, var(--poetic-canvas));
-  --ki-w: color-mix(in srgb, var(--poetic-canvas) 82%, currentColor);
-  --ki-l: 64%;
+@keyframes poetic-settle {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.kubai-duotone {
-  --kd-b: var(--poetic-icon-secondary, color-mix(in srgb, currentColor 36%, transparent));
+@keyframes poetic-enter-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); filter: blur(4px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
 }
 
-@keyframes poetic-blur-fade-in {
+@keyframes poetic-pop {
+  from { opacity: 0; transform: scale(0.88) translateY(4px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes poetic-banner-in {
+  from { opacity: 0; transform: translateY(var(--poetic-rise)) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.poetic-arrive { -webkit-mask-size: 12px 12px; mask-size: 12px 12px; animation: poetic-pixels-in var(--poetic-beat-3) linear both, poetic-settle var(--poetic-beat-2) var(--poetic-ease) both; }
+.poetic-stage-enter, .poetic-stagger > * { animation: poetic-settle 280ms var(--poetic-ease) both; }
+.poetic-enter { animation: poetic-enter-in 320ms var(--poetic-spring-snappy) both; will-change: transform, opacity, filter; }
+.poetic-pop-in { transform-origin: center; animation: poetic-pop 240ms var(--poetic-spring-snappy) both; will-change: transform, opacity; }
+.poetic-banner-enter { animation: poetic-banner-in var(--poetic-beat-2) var(--poetic-liquid-ease) both; }
+/* Lists come in as one wave, 36ms apart. */
+.poetic-stagger > *:nth-child(2) { animation-delay: 36ms; }
+.poetic-stagger > *:nth-child(3) { animation-delay: 72ms; }
+.poetic-stagger > *:nth-child(4) { animation-delay: 108ms; }
+.poetic-stagger > *:nth-child(5) { animation-delay: 144ms; }
+.poetic-stagger > *:nth-child(n + 6) { animation-delay: 180ms; }
+
+/* Paper grain: a faint noise laid over the canvas so Paper reads as stock, not a screen. */
+.poetic-paper { position: relative; isolation: isolate; background-color: var(--poetic-canvas); }
+
+.poetic-paper::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: var(--poetic-grain-opacity); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.13 0 0 0 0 0.2 0 0 0 1.4 -0.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+[data-theme="ink"] .poetic-paper::before { mix-blend-mode: screen; filter: invert(1); }
+
+/* Tide loader: solid ink below the waterline, a band of checker pixels above it, paper beyond.
+   The tide comes in and goes out, never faster than one beat per step. */
+@keyframes poetic-tide {
+  from { --poetic-tide: -10%; }
+  to { --poetic-tide: 100%; }
+}
+
+.poetic-tide { --poetic-tide-band: 38%; -webkit-mask-image: linear-gradient(to top, #000 var(--poetic-tide), transparent var(--poetic-tide)), url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M0%200h1v1h-1zM2%200h1v1h-1zM1%201h1v1h-1zM3%201h1v1h-1zM0%202h1v1h-1zM2%202h1v1h-1zM1%203h1v1h-1zM3%203h1v1h-1z%22%2F%3E%3C%2Fsvg%3E"), linear-gradient(to top, transparent var(--poetic-tide), #000 var(--poetic-tide), #000 calc(var(--poetic-tide) + var(--poetic-tide-band)), transparent calc(var(--poetic-tide) + var(--poetic-tide-band))); mask-image: linear-gradient(to top, #000 var(--poetic-tide), transparent var(--poetic-tide)), url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M0%200h1v1h-1zM2%200h1v1h-1zM1%201h1v1h-1zM3%201h1v1h-1zM0%202h1v1h-1zM2%202h1v1h-1zM1%203h1v1h-1zM3%203h1v1h-1z%22%2F%3E%3C%2Fsvg%3E"), linear-gradient(to top, transparent var(--poetic-tide), #000 var(--poetic-tide), #000 calc(var(--poetic-tide) + var(--poetic-tide-band)), transparent calc(var(--poetic-tide) + var(--poetic-tide-band))); -webkit-mask-size: 100% 100%, 4px 4px, 100% 100%; mask-size: 100% 100%, 4px 4px, 100% 100%; mask-composite: add, intersect; animation: poetic-tide 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+
+/* Shoreline foam: frames of scattered pixels flick one after another; the first is the calm edge. */
+/* Each of the 6 frames (FOAM_FRAMES in tide.tsx) shows for one sixth of the loop. */
+@keyframes poetic-foam {
+  0% { opacity: 1; }
+  16.667%, 100% { opacity: 0; }
+}
+
+.poetic-foam > path:not(:first-child) { opacity: 0; }
+
+.poetic-foam > path { animation: poetic-foam 660ms steps(1, end) infinite; animation-delay: calc(var(--poetic-foam-i) * -110ms); }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Keep the state change, drop the movement: arrivals appear solid at once, the tide holds at half. */
+  .poetic-enter,
+  .poetic-pop-in,
+  .poetic-arrive,
+  .poetic-banner-enter,
+  .poetic-stage-enter,
+  .poetic-stagger > * {
+    animation: none;
+  }
+  .poetic-tide {
+    animation: none;
+    --poetic-tide: 45%;
+  }
+  .poetic-foam > path {
+    animation: none;
+  }
+}
+
+/* ui-sdk slot behaviors & animations */
+[data-slot="button"]:not([data-pending]) [data-show="pending"], [data-slot="button"][data-pending] [data-show="idle"] { display: none; }
+
+[data-slot="segmented-control"] { position: relative; isolation: isolate; }
+
+[data-slot="segmented-control-indicator"] { position: absolute; z-index: -1; top: var(--segmented-control-indicator-top); left: var(--segmented-control-indicator-left); width: var(--segmented-control-indicator-width); height: var(--segmented-control-indicator-height); transition: top 360ms var(--poetic-liquid-ease), left 360ms var(--poetic-liquid-ease), width 360ms var(--poetic-liquid-ease), height 360ms var(--poetic-liquid-ease); }
+
+[data-slot="segmented-control-indicator"][data-activation-direction="none"] { transition: none; }
+
+[data-slot="tabs-list"] { position: relative; isolation: isolate; }
+
+[data-slot="tabs-indicator"] { position: absolute; z-index: -1; top: var(--active-tab-top); left: var(--active-tab-left); width: var(--active-tab-width); height: var(--active-tab-height); transition: top 360ms var(--poetic-liquid-ease), left 360ms var(--poetic-liquid-ease), width 360ms var(--poetic-liquid-ease), height 360ms var(--poetic-liquid-ease); }
+
+[data-slot="tabs-indicator"][data-activation-direction="none"] { transition: none; }
+
+[data-slot="collapsible-panel"] { height: var(--collapsible-panel-height); overflow: hidden; transition: height 280ms var(--poetic-liquid-ease); }
+
+[data-slot="collapsible-panel"]:is([data-starting-style], [data-ending-style]) { height: 0; }
+
+[data-slot="dialog-backdrop"], [data-slot="alert-dialog-backdrop"] { transition: opacity 200ms ease-out; }
+
+[data-slot="dialog-backdrop"]:is([data-starting-style], [data-ending-style], [data-closed]), [data-slot="alert-dialog-backdrop"]:is([data-starting-style], [data-ending-style], [data-closed]) { opacity: 0; }
+
+[data-slot="dialog-backdrop"][data-ending-style], [data-slot="alert-dialog-backdrop"][data-ending-style] { transition-duration: 140ms; }
+
+[data-slot="dialog-content"], [data-slot="alert-dialog-content"] { transition: opacity 200ms ease-out, transform 300ms var(--poetic-liquid-ease); will-change: transform, opacity; }
+
+[data-slot="dialog-content"]:is([data-starting-style], [data-closed]), [data-slot="alert-dialog-content"]:is([data-starting-style], [data-closed]) { opacity: 0; transform: translateY(12px) scale(0.97); }
+
+[data-slot="dialog-content"][data-ending-style], [data-slot="alert-dialog-content"][data-ending-style] { opacity: 0; transform: translateY(8px) scale(0.97); transition-duration: 140ms; transition-timing-function: ease-out; }
+
+[data-slot="popover-content"], [data-slot="select-content"], [data-slot="menu-content"] { transform-origin: var(--transform-origin); transition: opacity 150ms ease-out, scale 180ms var(--poetic-liquid-ease); }
+
+[data-slot="popover-content"][data-starting-style], [data-slot="select-content"][data-starting-style], [data-slot="menu-content"][data-starting-style] { opacity: 0; scale: 0.96; }
+
+[data-slot="popover-content"][data-ending-style], [data-slot="select-content"][data-ending-style], [data-slot="menu-content"][data-ending-style] { opacity: 0; scale: 0.97; transition-duration: 90ms; transition-timing-function: ease-out; }
+
+[data-slot="toast-region"] { --toast-gap: 10px; --toast-peek: 10px; --toast-dir: -1; position: fixed; inset: auto; overflow: visible; pointer-events: none; height: calc( var(--toast-front-height, 0px) + max(0, var(--toast-count, 1) - 1) * var(--toast-peek)); transition: height 340ms var(--poetic-liquid-ease); }
+
+[data-slot="toast-region"]:has([data-slot="toast"]) { pointer-events: auto; }
+
+[data-slot="toast-region"][data-side="bottom"] { --toast-dir: -1; bottom: calc(1rem + var(--keyboard-inset, 0px)); }
+
+[data-slot="toast-region"][data-side="top"] { --toast-dir: 1; top: 1rem; }
+
+[data-slot="toast-region"][data-align="center"] { left: 50%; translate: -50% 0; }
+
+[data-slot="toast-region"][data-align="start"] { inset-inline-start: 1rem; }
+
+[data-slot="toast-region"][data-align="end"] { inset-inline-end: 1rem; }
+
+[data-slot="toast-region"][data-expanded] { height: calc( var(--toast-stack-height, 0px) + max(0, var(--toast-count, 1) - 1) * var(--toast-gap)); }
+
+[data-slot="toast"] { --toast-y: calc(var(--toast-dir, -1) * var(--toast-index, 0) * var(--toast-peek, 10px)); --toast-exit-x: 0px; --toast-exit-y: 0px; position: absolute; inset-inline: 0; z-index: calc(100 - var(--toast-index, 0)); overflow: hidden; height: var(--toast-height, auto); translate: calc(var(--toast-swipe-x, 0px) + var(--toast-exit-x)) calc(var(--toast-y) + var(--toast-swipe-y, 0px) + var(--toast-exit-y)); scale: calc(1 - var(--toast-index, 0) * 0.05); user-select: none; transition: translate 340ms var(--poetic-liquid-ease), scale 340ms var(--poetic-liquid-ease), opacity 220ms ease-out, height 340ms var(--poetic-liquid-ease); }
+
+[data-slot="toast"] > * { transition: opacity 200ms ease-out; }
+
+[data-slot="toast-region"][data-side="bottom"] [data-slot="toast"] { bottom: 0; transform-origin: center top; }
+
+[data-slot="toast-region"][data-side="top"] [data-slot="toast"] { top: 0; transform-origin: center bottom; }
+
+[data-slot="toast"]:not([data-front]):not([data-expanded]) { height: var(--toast-front-height, auto); pointer-events: none; }
+
+[data-slot="toast"]:not([data-front]):not([data-expanded]) > * { opacity: 0; }
+
+[data-slot="toast"][data-expanded] { --toast-y: calc( var(--toast-dir, -1) * (var(--toast-offset, 0px) + var(--toast-index, 0) * var(--toast-gap, 10px))); height: var(--toast-height, auto); scale: 1; pointer-events: auto; }
+
+[data-slot="toast"][data-starting-style] { opacity: 0; scale: 0.96; }
+
+[data-slot="toast"][data-starting-style][data-front] { --toast-y: calc(var(--toast-dir, -1) * -28px); }
+
+[data-slot="toast"][data-ending-style] { opacity: 0; scale: 0.96; pointer-events: none; transition-duration: 200ms; }
+
+[data-slot="toast"][data-ending-style][data-swipe-direction="down"] { --toast-exit-y: 100%; }
+
+[data-slot="toast"][data-ending-style][data-swipe-direction="up"] { --toast-exit-y: -100%; }
+
+[data-slot="toast"][data-ending-style][data-swipe-direction="left"] { --toast-exit-x: -100%; }
+
+[data-slot="toast"][data-ending-style][data-swipe-direction="right"] { --toast-exit-x: 100%; }
+
+[data-slot="toast"][data-swiping] { transition: none; }
+
+[data-slot="toast"]:not([data-type="default"]) [data-slot="toast-description"] { color: currentColor; opacity: 0.78; }
+
+[data-slot="popover-content"][data-account-menu] { transform-origin: var(--transform-origin); transition: opacity 180ms ease-out, transform 240ms var(--poetic-liquid-ease); }
+
+[data-slot="popover-content"][data-account-menu][data-starting-style] { opacity: 0; transform: translateY(-6px) scale(0.96); }
+
+[data-slot="popover-content"][data-account-menu][data-side="top"][data-starting-style] { transform: translateY(6px) scale(0.96); }
+
+[data-slot="popover-content"][data-account-menu][data-ending-style] { opacity: 0; transform: translateY(-4px) scale(0.97); transition-duration: 100ms; transition-timing-function: ease-out; }
+
+[data-slot="popover-content"][data-account-menu][data-side="top"][data-ending-style] { transform: translateY(4px) scale(0.97); }
+
+.poetic-account-hover-pill, .poetic-tabs-hover-pill, .poetic-highlight-pill { transition: transform 160ms var(--poetic-liquid-ease), height 160ms var(--poetic-liquid-ease), background-color 150ms ease-out, opacity 110ms ease-out; }
+
+.poetic-account-hover-pill[data-instant], .poetic-tabs-hover-pill[data-instant], .poetic-highlight-pill[data-instant] { transition: opacity 110ms ease-out; }
+
+.poetic-account-check { transition: opacity 200ms ease-out, transform 240ms var(--poetic-liquid-ease); }
+
+[data-slot="tooltip-content"] { transform-origin: var(--transform-origin); transition: opacity 120ms ease-out, scale 180ms var(--poetic-liquid-ease); }
+
+[data-slot="tooltip-content"][data-switching] { transition: opacity 120ms ease-out, scale 180ms var(--poetic-liquid-ease), left 180ms var(--poetic-liquid-ease), top 180ms var(--poetic-liquid-ease); }
+
+[data-slot="tooltip-content"][data-starting-style] { opacity: 0; scale: 0.94; }
+
+[data-slot="tooltip-content"]:is([data-ending-style], [data-instant]) { transition: none; }
+
+[data-slot="tooltip-content"][data-ending-style] { opacity: 0; }
+
+.poetic-popup-bubble { filter: var(--poetic-bubble-shadow-overlay); }
+
+.poetic-popup-bubble path { fill: var(--poetic-overlay); stroke: var(--poetic-overlay-edge); stroke-width: calc(var(--poetic-overlay-edge-width) * 2); stroke-linejoin: round; paint-order: stroke fill; }
+
+.poetic-popup-bubble[data-tone="tooltip"] { filter: var(--poetic-bubble-shadow-tooltip); }
+
+.poetic-popup-bubble[data-tone="tooltip"] path { fill: var(--poetic-primary-bg); stroke: none; }
+
+:where([data-slot="tooltip-content"][data-group-arrow][data-open]:not([data-starting-style])) .poetic-popup-bubble path { transition: d 180ms var(--poetic-liquid-ease); }
+
+/* Toplight: one light source from above — top hairline, bottom inner shade, soft drop. */
+.poetic-tl-primary { --tl-fill: var(--poetic-primary-bg); color: var(--poetic-primary-fg); border: 1px solid transparent; background: linear-gradient(var(--tl-fill), var(--tl-fill)) padding-box, linear-gradient(to bottom, var(--poetic-tl-primary-stroke), transparent 70%) border-box; background-color: var(--tl-fill); box-shadow: 0 0 0 0.5px var(--tl-fill), var(--poetic-tl-primary-shadow); }
+
+.poetic-tl-primary:hover:not(:disabled, [data-disabled]) { --tl-fill: var(--poetic-primary-hover); }
+
+.poetic-tl-secondary { --tl-fill: var(--poetic-surface-raised); color: var(--poetic-ink); border: 1px solid transparent; background: linear-gradient(var(--tl-fill), var(--tl-fill)) padding-box, linear-gradient(to bottom, var(--poetic-tl-secondary-stroke-top), var(--poetic-tl-secondary-stroke-bottom)) border-box; background-color: var(--tl-fill); box-shadow: 0 0 0 0.5px var(--poetic-tl-secondary-ring), var(--poetic-tl-secondary-shadow); }
+
+.poetic-tl-secondary:is(button, a, [role="button"], [data-slot="button"], [data-slot="select-trigger"], [data-slot="file-input-trigger"]):hover:not(:disabled, [data-disabled]) { --tl-fill: var(--poetic-surface-subtle); }
+
+.poetic-tl-bar { --tl-fill: var(--poetic-tl-bar-fill); color: var(--poetic-ink); border: 1px solid transparent; background: linear-gradient(var(--tl-fill), var(--tl-fill)) padding-box, linear-gradient(to bottom, var(--poetic-tl-bar-edge-top), var(--poetic-tl-bar-edge-mid) 50%, var(--poetic-tl-bar-edge-bottom)) border-box; background-color: var(--tl-fill); box-shadow: var(--poetic-tl-bar-shadow); }
+
+.poetic-tl-well { --tl-fill: var(--poetic-well); color: var(--poetic-ink); border: 1px solid transparent; background: linear-gradient(var(--tl-fill), var(--tl-fill)) padding-box, linear-gradient(to bottom, var(--poetic-tl-well-rim-top), var(--poetic-tl-well-rim-bottom)) border-box; background-color: var(--tl-fill); box-shadow: var(--poetic-tl-well-shadow); }
+
+.poetic-tl-well:hover:not(:disabled, [data-disabled]) { --tl-fill: var(--poetic-well-focus); }
+
+.poetic-tl-selected { color: var(--poetic-accent-fg); border: 1px solid transparent; background: linear-gradient(var(--poetic-accent), var(--poetic-accent)) padding-box, linear-gradient(to bottom, oklch(1 0 0 / 0.30), transparent 60%) border-box; box-shadow: var(--poetic-tl-selected-shadow); }
+
+.poetic-tl-handle { background-color: var(--poetic-tl-handle-bg); color: var(--poetic-tl-handle-dot); }
+
+.poetic-tl-divider-dashed { width: 1px; flex-shrink: 0; background-image: repeating-linear-gradient( to bottom, var(--poetic-tl-dash) 0 3px, transparent 3px 6px); }
+
+.poetic-tl-divider-dashed[data-orientation="horizontal"] { height: 1px; background-image: repeating-linear-gradient( to right, var(--poetic-tl-dash) 0 3px, transparent 3px 6px); }
+
+/* Dew: 5-layer glass beads (face, glass, gloss, sink, ink) on quiet Paper/Ink surfaces.
+   Base & tone rules live in :where() (zero specificity) so component positioning always wins. */
+@property --hv {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --pr {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@layer components {
+  :where(.poetic-dew) {
+    position: relative;
+    isolation: isolate;
+    color: var(--poetic-dew-ink);
+    transition: --hv 160ms ease-out, --pr 140ms ease-out;
+    --poetic-dew-contact: light-dark(oklch(0.2 0.02 var(--poetic-hue-ink) / 0.06), oklch(0 0 0 / 0.45));
+    --poetic-dew-gloss: oklch(1 0 0 / 0.34);
+    --poetic-dew-ink: oklch(0.968 0.007 var(--poetic-hue-stock));
+  }
+}
+
+:where(.poetic-dew) > .poetic-dew-l { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+
+.poetic-dew-face { z-index: -1; background: var(--poetic-dew-fill); box-shadow: 0 0 0 0.75px var(--poetic-dew-edge, transparent), 0 calc(10px + var(--hv) * 2px - var(--pr) * 6px) calc(18px + var(--hv) * 4px - var(--pr) * 9px) -8px var(--poetic-dew-drop, transparent), 0 calc(2px - var(--pr) * 1px) 3px var(--poetic-dew-contact); }
+
+.poetic-dew-glass { background: var(--poetic-dew-pool); box-shadow: var(--poetic-dew-inner); }
+
+.poetic-dew-gloss { inset: var(--poetic-dew-gloss-inset, 1.5px 1.5px 46% 1.5px) !important; background: radial-gradient(62% 100% at 50% 0%, var(--poetic-dew-gloss, transparent), transparent); opacity: calc(0.75 + var(--hv) * 0.25 - var(--pr) * 0.5); }
+
+.poetic-dew-sink { box-shadow: var(--poetic-dew-sink); opacity: var(--pr); }
+
+.poetic-dew-ink { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: inherit; color: var(--poetic-dew-ink); filter: var(--poetic-dew-ink-shadow, none); }
+
+:where(.poetic-dew[data-dew-interactive]):hover:not(:disabled, [data-disabled]) { --hv: 1; }
+
+:where(.poetic-dew[data-dew-interactive]):active:not(:disabled, [data-disabled]) { --pr: 1; }
+
+:where(.poetic-dew[data-dew-tone="white"]) { --poetic-dew-fill: radial-gradient( 100% 100% at 50% 20%, light-dark(var(--poetic-sand-1), var(--poetic-sand-5)) 0%, light-dark(color-mix(in oklch, var(--poetic-sand-1) 62%, var(--poetic-sand-3)), var(--poetic-sand-3)) 60%, light-dark(var(--poetic-sand-3), var(--poetic-sand-2)) 100%); --poetic-dew-pool: radial-gradient( 70% 55% at 50% 90%, light-dark(oklch(1 0 0 / 0.94), oklch(1 0 0 / 0.06)), transparent 70%); --poetic-dew-inner: inset 0 5px 8px -3px light-dark(oklch(0.2 0.02 var(--poetic-hue-ink) / 0.07), oklch(0 0 0 / 0.42)), inset 0 -2px 2px light-dark(oklch(1 0 0 / 0.96), oklch(1 0 0 / 0.07)), inset 0 0 0 1px light-dark(oklch(1 0 0 / 0.88), oklch(1 0 0 / 0.06)); --poetic-dew-gloss: light-dark(oklch(1 0 0 / 0.90), oklch(1 0 0 / 0.07)); --poetic-dew-sink: inset 0 3px 7px light-dark(oklch(0.2 0.02 var(--poetic-hue-ink) / 0.11), oklch(0 0 0 / 0.50)); --poetic-dew-drop: light-dark(oklch(0.2 0.02 var(--poetic-hue-ink) / 0.18), oklch(0 0 0 / 0.70)); --poetic-dew-edge: light-dark(oklch(0.2 0.02 var(--poetic-hue-ink) / 0.10), oklch(0 0 0 / 0.55)); --poetic-dew-ink: var(--poetic-ink); --poetic-dew-ink-shadow: none; }
+
+:where(.poetic-dew[data-dew-tone="accent"]) { --poetic-dew-fill: radial-gradient( 120% 105% at 50% 0%, color-mix(in oklch, var(--poetic-play-clay-base) 82%, white) 0%, var(--poetic-play-clay-base) 55%, var(--poetic-play-clay-shade) 100%); --poetic-dew-pool: radial-gradient(75% 48% at 55% 96%, color-mix(in oklch, var(--poetic-play-clay-light) 64%, transparent), transparent 75%), radial-gradient(50% 30% at 30% 85%, color-mix(in oklch, var(--poetic-play-clay-light) 32%, transparent), transparent 70%); --poetic-dew-inner: inset 0 1px 0.5px oklch(1 0 0 / 0.48), inset 0 0 0 1px color-mix(in oklch, var(--poetic-play-clay-shade) 42%, black), inset 0 0 0 1.75px color-mix(in oklch, var(--poetic-play-clay-light) 46%, transparent), inset 0 0 7px 1px color-mix(in oklch, var(--poetic-play-clay-light) 50%, transparent), inset 0 -3px 5px color-mix(in oklch, var(--poetic-play-clay-light) 54%, transparent), inset 0 4px 8px -3px color-mix(in oklch, var(--poetic-play-clay-shade) 50%, black); --poetic-dew-sink: inset 0 3px 8px color-mix(in oklch, var(--poetic-play-clay-shade) 55%, black); --poetic-dew-drop: light-dark(color-mix(in oklch, var(--poetic-play-clay-shade) 42%, transparent), oklch(0 0 0 / 0.68)); --poetic-dew-edge: light-dark(color-mix(in oklch, var(--poetic-play-clay-shade) 38%, transparent), oklch(0 0 0 / 0.52)); --poetic-dew-ink-shadow: drop-shadow(0 1px 1px oklch(0.15 0.03 var(--poetic-hue-ink) / 0.45)); }
+
+:where(.poetic-dew[data-dew-tone="success"]) { --poetic-dew-fill: radial-gradient(120% 105% at 50% 0%, oklch(0.590 0.152 152.0) 0%, oklch(0.560 0.160 152.0) 55%, oklch(0.490 0.168 152.0) 100%); --poetic-dew-pool: radial-gradient(75% 48% at 55% 96%, oklch(0.810 0.112 138.0 / 0.58), transparent 75%), radial-gradient(50% 30% at 30% 85%, oklch(0.840 0.080 138.0 / 0.24), transparent 70%); --poetic-dew-inner: inset 0 1px 0.5px oklch(1 0 0 / 0.48), inset 0 0 0 1px oklch(0.390 0.160 152.0 / 0.30), inset 0 0 0 1.75px oklch(0.840 0.096 138.0 / 0.42), inset 0 0 7px 1px oklch(0.800 0.096 138.0 / 0.48), inset 0 -3px 5px oklch(0.860 0.080 138.0 / 0.52), inset 0 4px 8px -3px oklch(0.290 0.160 152.0 / 0.35); --poetic-dew-sink: inset 0 3px 8px oklch(0.240 0.160 152.0 / 0.45); --poetic-dew-drop: light-dark(oklch(0.390 0.160 152.0 / 0.38), oklch(0 0 0 / 0.68)); --poetic-dew-edge: light-dark(oklch(0.420 0.160 152.0 / 0.34), oklch(0 0 0 / 0.52)); --poetic-dew-ink-shadow: drop-shadow(0 1px 1px oklch(0.260 0.160 152.0 / 0.45)); }
+
+:where(.poetic-dew[data-dew-tone="info"]) { --poetic-dew-fill: radial-gradient(120% 105% at 50% 0%, oklch(0.600 0.152 250.0) 0%, oklch(0.570 0.160 250.0) 55%, oklch(0.500 0.168 250.0) 100%); --poetic-dew-pool: radial-gradient(75% 48% at 55% 96%, oklch(0.790 0.112 236.0 / 0.58), transparent 75%), radial-gradient(50% 30% at 30% 85%, oklch(0.820 0.080 236.0 / 0.24), transparent 70%); --poetic-dew-inner: inset 0 1px 0.5px oklch(1 0 0 / 0.48), inset 0 0 0 1px oklch(0.370 0.160 250.0 / 0.30), inset 0 0 0 1.75px oklch(0.820 0.096 236.0 / 0.42), inset 0 0 7px 1px oklch(0.780 0.096 236.0 / 0.48), inset 0 -3px 5px oklch(0.840 0.080 236.0 / 0.52), inset 0 4px 8px -3px oklch(0.270 0.160 250.0 / 0.35); --poetic-dew-sink: inset 0 3px 8px oklch(0.220 0.160 250.0 / 0.45); --poetic-dew-drop: light-dark(oklch(0.370 0.160 250.0 / 0.38), oklch(0 0 0 / 0.68)); --poetic-dew-edge: light-dark(oklch(0.400 0.160 250.0 / 0.34), oklch(0 0 0 / 0.52)); --poetic-dew-ink-shadow: drop-shadow(0 1px 1px oklch(0.240 0.160 250.0 / 0.45)); }
+
+:where(.poetic-dew[data-dew-tone="danger"]) { --poetic-dew-fill: radial-gradient(120% 105% at 50% 0%, oklch(0.590 0.190 22.0) 0%, oklch(0.560 0.200 22.0) 55%, oklch(0.490 0.210 22.0) 100%); --poetic-dew-pool: radial-gradient(75% 48% at 55% 96%, oklch(0.770 0.140 8.0 / 0.58), transparent 75%), radial-gradient(50% 30% at 30% 85%, oklch(0.800 0.100 8.0 / 0.24), transparent 70%); --poetic-dew-inner: inset 0 1px 0.5px oklch(1 0 0 / 0.48), inset 0 0 0 1px oklch(0.350 0.200 22.0 / 0.30), inset 0 0 0 1.75px oklch(0.800 0.120 8.0 / 0.42), inset 0 0 7px 1px oklch(0.760 0.120 8.0 / 0.48), inset 0 -3px 5px oklch(0.820 0.100 8.0 / 0.52), inset 0 4px 8px -3px oklch(0.250 0.200 22.0 / 0.35); --poetic-dew-sink: inset 0 3px 8px oklch(0.200 0.200 22.0 / 0.45); --poetic-dew-drop: light-dark(oklch(0.350 0.200 22.0 / 0.38), oklch(0 0 0 / 0.68)); --poetic-dew-edge: light-dark(oklch(0.380 0.200 22.0 / 0.34), oklch(0 0 0 / 0.52)); --poetic-dew-ink-shadow: drop-shadow(0 1px 1px oklch(0.220 0.200 22.0 / 0.45)); }
+
+:where(.poetic-dew[data-dew-tone="warning"]) { --poetic-dew-fill: radial-gradient(120% 105% at 50% 0%, oklch(0.610 0.142 72.0) 0%, oklch(0.580 0.150 72.0) 55%, oklch(0.510 0.158 72.0) 100%); --poetic-dew-pool: radial-gradient(75% 48% at 55% 96%, oklch(0.830 0.105 58.0 / 0.58), transparent 75%), radial-gradient(50% 30% at 30% 85%, oklch(0.860 0.075 58.0 / 0.24), transparent 70%); --poetic-dew-inner: inset 0 1px 0.5px oklch(1 0 0 / 0.48), inset 0 0 0 1px oklch(0.410 0.150 72.0 / 0.30), inset 0 0 0 1.75px oklch(0.860 0.090 58.0 / 0.42), inset 0 0 7px 1px oklch(0.820 0.090 58.0 / 0.48), inset 0 -3px 5px oklch(0.880 0.075 58.0 / 0.52), inset 0 4px 8px -3px oklch(0.310 0.150 72.0 / 0.35); --poetic-dew-sink: inset 0 3px 8px oklch(0.260 0.150 72.0 / 0.45); --poetic-dew-drop: light-dark(oklch(0.410 0.150 72.0 / 0.38), oklch(0 0 0 / 0.68)); --poetic-dew-edge: light-dark(oklch(0.440 0.150 72.0 / 0.34), oklch(0 0 0 / 0.52)); --poetic-dew-ink-shadow: drop-shadow(0 1px 1px oklch(0.280 0.150 72.0 / 0.45)); }
+
+:where(.poetic-dew[data-flush]) { --poetic-dew-drop: transparent; --poetic-dew-contact: transparent; --poetic-dew-edge: transparent; --poetic-dew-gloss-inset: 1px 1px 50% 1px; }
+
+.poetic-dew-well { background: var(--poetic-well); box-shadow: inset 0 1px 2px light-dark(oklch(0.2 0.02 var(--poetic-hue-ink) / 0.11), oklch(0 0 0 / 0.50)), inset 0 0 0 0.5px light-dark(oklch(0.2 0.02 var(--poetic-hue-ink) / 0.05), oklch(0 0 0 / 0.35)), 0 1px 0 light-dark(oklch(1 0 0 / 0.88), oklch(1 0 0 / 0.04)); }
+
+/* Dew liquid fills: switch pours from left, checkbox blooms from centre */
+.poetic-switch-fill { position: absolute; inset: 0; clip-path: inset(0 100% 0 0 round 999px); transition: clip-path 380ms var(--poetic-liquid-ease); }
+
+[data-slot="switch"][data-checked] .poetic-switch-fill { clip-path: inset(0 0 0 0 round 999px); }
+
+[data-slot="switch-thumb"] { transition: translate 380ms var(--poetic-liquid-ease), transform 380ms var(--poetic-liquid-ease), width 180ms var(--poetic-liquid-ease), --hv 160ms ease-out, --pr 140ms ease-out; }
+
+.poetic-checkbox-fill { position: absolute; inset: 0; clip-path: circle(0% at 50% 50%); transition: clip-path 360ms var(--poetic-liquid-ease); }
+
+[data-slot="checkbox"]:is([data-checked], [data-indeterminate]) .poetic-checkbox-fill { clip-path: circle(75% at 50% 50%); }
+
+.poetic-check-stroke { stroke-dasharray: 14; stroke-dashoffset: 14; transition: stroke-dashoffset 240ms ease-out 100ms; }
+
+[data-slot="checkbox"]:is([data-checked], [data-indeterminate]) .poetic-check-stroke { stroke-dashoffset: 0; }
+
+/* Flow rolling digits: blur-slide in the direction of numeric change on a critically damped spring */
+@keyframes poetic-flow-up {
   from {
     opacity: 0;
-    transform: translateY(10px);
-    filter: blur(4px);
+    transform: translateY(0.42em) scale(0.92);
+    filter: blur(5px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
     filter: blur(0);
   }
 }
 
-@keyframes poetic-stage-in {
+@keyframes poetic-flow-down {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(-0.42em) scale(0.92);
+    filter: blur(5px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
+    filter: blur(0);
   }
 }
 
-@keyframes poetic-pop-in {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
+.poetic-flow-digit[data-dir="up"] { animation: poetic-flow-up 380ms var(--poetic-spring-snappy) both; }
 
-.poetic-enter {
-  animation: poetic-blur-fade-in 280ms var(--poetic-ease) both;
-}
-
-.poetic-stage-enter {
-  animation: poetic-stage-in 200ms var(--poetic-ease) both;
-}
-
-.poetic-pop-in {
-  animation: poetic-pop-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.poetic-stagger > * {
-  animation: poetic-stage-in 200ms var(--poetic-ease) both;
-}
-.poetic-stagger > *:nth-child(2) { animation-delay: 28ms; }
-.poetic-stagger > *:nth-child(3) { animation-delay: 56ms; }
-.poetic-stagger > *:nth-child(4) { animation-delay: 84ms; }
-
-/* ui-sdk slot behaviors & animations */
-[data-slot="button"]:not([data-pending]) [data-show="pending"],
-[data-slot="button"][data-pending] [data-show="idle"] {
-  display: none;
-}
-
-[data-slot="segmented-control"] {
-  position: relative;
-  isolation: isolate;
-}
-
-[data-slot="segmented-control-indicator"] {
-  position: absolute;
-  z-index: -1;
-  top: var(--segmented-control-indicator-top);
-  left: var(--segmented-control-indicator-left);
-  width: var(--segmented-control-indicator-width);
-  height: var(--segmented-control-indicator-height);
-  transition:
-    top 180ms var(--poetic-ease),
-    left 180ms var(--poetic-ease),
-    width 180ms var(--poetic-ease),
-    height 180ms var(--poetic-ease);
-}
-
-[data-slot="segmented-control-indicator"][data-activation-direction="none"] {
-  transition: none;
-}
-
-[data-slot="tabs-list"] {
-  position: relative;
-  isolation: isolate;
-}
-
-[data-slot="tabs-indicator"] {
-  position: absolute;
-  z-index: -1;
-  top: var(--active-tab-top);
-  left: var(--active-tab-left);
-  width: var(--active-tab-width);
-  height: var(--active-tab-height);
-  transition:
-    top 180ms var(--poetic-ease),
-    left 180ms var(--poetic-ease),
-    width 180ms var(--poetic-ease),
-    height 180ms var(--poetic-ease);
-}
-
-[data-slot="tabs-indicator"][data-activation-direction="none"] {
-  transition: none;
-}
-
-[data-slot="collapsible-panel"] {
-  height: var(--collapsible-panel-height);
-  overflow: hidden;
-  transition: height 220ms var(--poetic-ease);
-}
-
-[data-slot="collapsible-panel"]:is([data-starting-style], [data-ending-style]) {
-  height: 0;
-}
-
-[data-slot="dialog-backdrop"],
-[data-slot="alert-dialog-backdrop"] {
-  transition: opacity 180ms ease-out;
-}
-
-[data-slot="dialog-backdrop"]:is([data-starting-style], [data-ending-style], [data-closed]),
-[data-slot="alert-dialog-backdrop"]:is([data-starting-style], [data-ending-style], [data-closed]) {
-  opacity: 0;
-}
-
-[data-slot="dialog-content"],
-[data-slot="alert-dialog-content"] {
-  transition:
-    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 180ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform, opacity;
-}
-
-[data-slot="dialog-content"]:is([data-starting-style], [data-closed]),
-[data-slot="alert-dialog-content"]:is([data-starting-style], [data-closed]) {
-  opacity: 0;
-  transform: translateY(12px) scale(0.96);
-  filter: blur(3px);
-}
-
-[data-slot="dialog-content"][data-ending-style],
-[data-slot="alert-dialog-content"][data-ending-style] {
-  opacity: 0;
-  transform: translateY(6px) scale(0.975);
-  filter: blur(2px);
-  transition-duration: 150ms;
-  transition-timing-function: ease-out;
-}
-
-[data-slot="popover-content"],
-[data-slot="select-content"],
-[data-slot="menu-content"] {
-  transform-origin: var(--transform-origin);
-  transition:
-    opacity 150ms var(--poetic-ease),
-    scale 150ms var(--poetic-ease);
-}
-
-[data-slot="popover-content"]:is([data-starting-style], [data-ending-style]),
-[data-slot="select-content"][data-starting-style],
-[data-slot="menu-content"]:is([data-starting-style], [data-ending-style]) {
-  opacity: 0;
-  scale: 0.97;
-}
-
-[data-slot="toast"] {
-  transition:
-    opacity 180ms var(--poetic-ease),
-    transform 220ms var(--poetic-ease);
-}
-
-[data-slot="toast"]:is([data-starting-style], [data-ending-style]) {
-  opacity: 0;
-  transform: translateY(8px) scale(0.98);
-}
-
-[data-slot="select-content"][data-ending-style] {
-  opacity: 0;
-  scale: var(--poetic-press-scale);
-}
-
-[data-slot="popover-content"][data-account-menu] {
-  transform-origin: var(--transform-origin);
-  transition:
-    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 200ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-[data-slot="popover-content"][data-account-menu][data-starting-style] {
-  opacity: 0;
-  transform: translateY(-6px) scale(0.94);
-  filter: blur(4px);
-}
-
-[data-slot="popover-content"][data-account-menu][data-side="top"][data-starting-style] {
-  transform: translateY(6px) scale(0.94);
-}
-
-[data-slot="popover-content"][data-account-menu][data-ending-style] {
-  opacity: 0;
-  transform: translateY(-4px) scale(0.97);
-  filter: blur(2px);
-  transition-duration: 140ms;
-  transition-timing-function: ease-out;
-}
-
-[data-slot="popover-content"][data-account-menu][data-side="top"][data-ending-style] {
-  transform: translateY(4px) scale(0.97);
-}
-
-.poetic-account-hover-pill,
-.poetic-tabs-hover-pill,
-.poetic-highlight-pill {
-  transition:
-    transform 150ms var(--poetic-ease),
-    height 150ms var(--poetic-ease),
-    background-color 150ms var(--poetic-ease),
-    opacity 120ms ease-out;
-}
-
-.poetic-account-hover-pill[data-instant],
-.poetic-tabs-hover-pill[data-instant],
-.poetic-highlight-pill[data-instant] {
-  transition: opacity 120ms ease-out;
-}
-
-.poetic-account-check {
-  transition:
-    opacity 220ms cubic-bezier(0.2, 0, 0, 1),
-    transform 220ms cubic-bezier(0.2, 0, 0, 1);
-}
-
-[data-slot="tooltip-content"] {
-  transform-origin: var(--transform-origin);
-  transition:
-    opacity 140ms ease-out,
-    scale 140ms var(--poetic-ease);
-}
-
-[data-slot="tooltip-content"][data-switching] {
-  transition:
-    opacity 140ms ease-out,
-    scale 140ms var(--poetic-ease),
-    left 180ms var(--poetic-ease),
-    top 180ms var(--poetic-ease);
-}
-
-[data-slot="tooltip-content"]:is([data-starting-style], [data-ending-style]) {
-  opacity: 0;
-  scale: 0.95;
-}
-
-.poetic-popup-bubble {
-  filter: var(--poetic-bubble-shadow-overlay);
-}
-
-.poetic-popup-bubble path {
-  fill: var(--poetic-overlay);
-  stroke: var(--poetic-overlay-edge);
-  stroke-width: calc(var(--poetic-overlay-edge-width) * 2);
-  stroke-linejoin: round;
-  paint-order: stroke fill;
-}
-
-.poetic-popup-bubble[data-tone="tooltip"] {
-  filter: var(--poetic-bubble-shadow-tooltip);
-}
-
-.poetic-popup-bubble[data-tone="tooltip"] path {
-  fill: var(--poetic-primary-bg);
-  stroke: none;
-}
-
-:where([data-slot="tooltip-content"][data-group-arrow][data-open]:not([data-starting-style])) .poetic-popup-bubble path {
-  transition: d 180ms var(--poetic-ease);
-}
-
-[data-slot="checkbox"]:is([data-checked], [data-indeterminate]) {
-  background-image: linear-gradient(
-    to bottom,
-    oklch(1 0 0 / 0.16),
-    oklch(1 0 0 / 0.02) 45%,
-    oklch(0 0 0 / 0.16)
-  );
-  background-origin: border-box;
-  background-repeat: no-repeat;
-}
-
-[data-theme="ink"] [data-slot="checkbox"]:is([data-checked], [data-indeterminate]) {
-  background-image: linear-gradient(to bottom, oklch(1 0 0 / 0.12), oklch(0 0 0 / 0.08));
-}
-
-[data-slot="checkbox"]:is([data-checked], [data-indeterminate]) [data-slot="checkbox-indicator"] {
-  filter: drop-shadow(0 0.5px 0.5px oklch(0 0 0 / 0.35));
-}
-
-[data-theme="ink"] [data-slot="checkbox"]:is([data-checked], [data-indeterminate]) [data-slot="checkbox-indicator"] {
-  filter: none;
-}
-
-[data-slot="switch"][data-checked] {
-  border-color: oklch(1 0 0 / 0.07);
-  background-image: linear-gradient(to bottom, oklch(1 0 0 / 0.04), oklch(1 0 0 / 0.14));
-  background-origin: border-box;
-  background-repeat: no-repeat;
-}
-
-[data-theme="ink"] [data-slot="switch"] {
-  background-image: linear-gradient(to bottom, oklch(0 0 0 / 0.08), oklch(1 0 0 / 0.08));
-  background-origin: border-box;
-  background-repeat: no-repeat;
-}
-
-[data-theme="ink"] [data-slot="switch"][data-checked] {
-  border-color: transparent;
-  background-image: linear-gradient(to bottom, oklch(0 0 0 / 0.06), oklch(1 0 0 / 0.06));
-}
-
-[data-slot="switch"][data-checked] [data-slot="switch-thumb"],
-[data-theme="ink"] [data-slot="switch-thumb"] {
-  background-image: linear-gradient(to bottom, oklch(1 0 0 / 0.08), oklch(0 0 0 / 0.06));
-  background-origin: border-box;
-  background-repeat: no-repeat;
-}
-
-[data-theme="ink"] [data-slot="switch"][data-checked] [data-slot="switch-thumb"] {
-  background-image: linear-gradient(to bottom, oklch(1 0 0 / 0.14), oklch(1 0 0 / 0.02));
-}
-
-[data-slot="switch-thumb"] {
-  transition:
-    translate 340ms var(--poetic-ease),
-    transform 340ms var(--poetic-ease),
-    width 240ms var(--poetic-ease),
-    background-color 280ms var(--poetic-ease),
-    box-shadow 280ms var(--poetic-ease);
-}
+.poetic-flow-digit[data-dir="down"] { animation: poetic-flow-down 380ms var(--poetic-spring-snappy) both; }
 
 @media (prefers-reduced-motion: reduce) {
   .poetic-enter,
+  .poetic-banner-enter,
   .poetic-stage-enter,
   .poetic-pop-in,
-  .poetic-stagger > * {
+  .poetic-stagger > *,
+  .poetic-flow-digit {
     animation: none;
   }
 
@@ -813,9 +817,12 @@ body {
   [data-slot="popover-content"],
   [data-slot="select-content"],
   [data-slot="menu-content"],
-  [data-slot="toast"],
+  [data-slot="toast-region"],
   [data-slot="tooltip-content"],
   .poetic-popup-bubble path,
+  .poetic-switch-fill,
+  .poetic-checkbox-fill,
+  .poetic-check-stroke,
   [data-slot="switch-thumb"] {
     transition: none;
   }
@@ -846,233 +853,78 @@ body {
   .poetic-account-check {
     transition: opacity 100ms ease-out;
   }
+
+  [data-slot="toast"] {
+    transition: opacity 150ms ease-out;
+  }
 }
 
 /* RichEditor — Paper & Ink monochrome Lexical surface */
-.poetic-ed-content > :first-child {
-  margin-top: 0;
-}
+.poetic-ed-content > :first-child { margin-top: 0; }
 
-.poetic-ed-content > :last-child {
-  margin-bottom: 0;
-}
+.poetic-ed-content > :last-child { margin-bottom: 0; }
 
-.poetic-ed-p {
-  margin: 0 0 0.45em;
-}
+.poetic-ed-p { margin: 0 0 0.45em; }
 
-.poetic-ed-h1 {
-  margin: 0.75em 0 0.35em;
-  font-family: var(--font-display, inherit);
-  font-size: 1.35em;
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-}
+.poetic-ed-h1 { margin: 0.75em 0 0.35em; font-family: var(--font-display, inherit); font-size: 1.35em; font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; }
 
-.poetic-ed-h2 {
-  margin: 0.65em 0 0.3em;
-  font-size: 1.15em;
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.015em;
-}
+.poetic-ed-h2 { margin: 0.65em 0 0.3em; font-size: 1.15em; font-weight: 600; line-height: 1.3; letter-spacing: -0.015em; }
 
-.poetic-ed-h3 {
-  margin: 0.55em 0 0.25em;
-  font-size: 1.02em;
-  font-weight: 600;
-  line-height: 1.35;
-}
+.poetic-ed-h3 { margin: 0.55em 0 0.25em; font-size: 1.02em; font-weight: 600; line-height: 1.35; }
 
-.poetic-ed-quote {
-  margin: 0.5em 0;
-  padding-left: 0.85em;
-  border-left: 1.5px solid var(--poetic-border-strong);
-  color: var(--poetic-ink-muted);
-}
+.poetic-ed-quote { margin: 0.5em 0; padding-left: 0.85em; border-left: 1.5px solid var(--poetic-border-strong); color: var(--poetic-ink-muted); }
 
-.poetic-ed-ul {
-  margin: 0.35em 0 0.5em;
-  padding-left: 1.35em;
-  list-style-type: disc;
-}
+.poetic-ed-ul { margin: 0.35em 0 0.5em; padding-left: 1.35em; list-style-type: disc; }
 
-.poetic-ed-ol {
-  margin: 0.35em 0 0.5em;
-  padding-left: 1.35em;
-  list-style-type: decimal;
-}
+.poetic-ed-ol { margin: 0.35em 0 0.5em; padding-left: 1.35em; list-style-type: decimal; }
 
-.poetic-ed-li {
-  margin: 0.15em 0;
-}
+.poetic-ed-li { margin: 0.15em 0; }
 
-.poetic-ed-li-nested {
-  list-style-type: none;
-}
+.poetic-ed-li-nested { list-style-type: none; }
 
-.poetic-ed-li-checked,
-.poetic-ed-li-unchecked {
-  position: relative;
-  margin-left: -1.1em;
-  padding-left: 1.45em;
-  list-style-type: none;
-  cursor: pointer;
-}
+.poetic-ed-li-checked, .poetic-ed-li-unchecked { position: relative; margin-left: -1.1em; padding-left: 1.45em; list-style-type: none; cursor: pointer; }
 
-.poetic-ed-li-checked::before,
-.poetic-ed-li-unchecked::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.32em;
-  width: 0.92em;
-  height: 0.92em;
-  border-radius: 3px;
-  border: 1px solid var(--poetic-border-strong);
-  background: var(--poetic-surface);
-}
+.poetic-ed-li-checked::before, .poetic-ed-li-unchecked::before { content: ""; position: absolute; left: 0; top: 0.32em; width: 0.92em; height: 0.92em; border-radius: 3px; border: 1px solid var(--poetic-border-strong); background: var(--poetic-surface); }
 
-.poetic-ed-li-checked::before {
-  border-color: var(--poetic-ink);
-  background: var(--poetic-ink);
-}
+.poetic-ed-li-checked::before { border-color: var(--poetic-ink); background: var(--poetic-ink); }
 
-.poetic-ed-li-checked {
-  color: var(--poetic-ink-subtle);
-  text-decoration: line-through;
-}
+.poetic-ed-li-checked { color: var(--poetic-ink-subtle); text-decoration: line-through; }
 
-.poetic-ed-inline-code {
-  border-radius: 4px;
-  background: var(--poetic-surface-subtle);
-  padding: 0.08em 0.34em;
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.9em;
-  box-shadow: 0 0 0 0.5px var(--poetic-border);
-}
+.poetic-ed-inline-code { border-radius: 4px; background: var(--poetic-surface-subtle); padding: 0.08em 0.34em; font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.9em; box-shadow: 0 0 0 0.5px var(--poetic-border); }
 
-.poetic-ed-codeblock {
-  display: block;
-  margin: 0.5em 0;
-  border-radius: 8px;
-  background: var(--poetic-surface-subtle);
-  padding: 0.65em 0.85em;
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.88em;
-  line-height: 1.55;
-  overflow-x: auto;
-  box-shadow: 0 0 0 0.5px var(--poetic-border);
-}
+.poetic-ed-codeblock { display: block; margin: 0.5em 0; border-radius: 8px; background: var(--poetic-surface-subtle); padding: 0.65em 0.85em; font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.88em; line-height: 1.55; overflow-x: auto; box-shadow: 0 0 0 0.5px var(--poetic-border); }
 
-.poetic-ed-link {
-  color: var(--poetic-ink);
-  text-decoration: underline;
-  text-decoration-color: var(--poetic-border-strong);
-  text-underline-offset: 2px;
-}
+.poetic-ed-link { color: var(--poetic-ink); text-decoration: underline; text-decoration-color: var(--poetic-border-strong); text-underline-offset: 2px; }
 
-.poetic-ed-table {
-  width: 100%;
-  margin: 0.6em 0;
-  border-collapse: collapse;
-  table-layout: auto;
-  font-size: 0.94em;
-}
+.poetic-ed-table { width: 100%; margin: 0.6em 0; border-collapse: collapse; table-layout: auto; font-size: 0.94em; }
 
-.poetic-ed-td,
-.poetic-ed-th {
-  border: 0.5px solid var(--poetic-border-strong);
-  padding: 0.38em 0.6em;
-  text-align: left;
-  vertical-align: top;
-}
+.poetic-ed-td, .poetic-ed-th { border: 0.5px solid var(--poetic-border-strong); padding: 0.38em 0.6em; text-align: left; vertical-align: top; }
 
-.poetic-ed-th {
-  background: var(--poetic-surface-subtle);
-  font-weight: 600;
-}
+.poetic-ed-th { background: var(--poetic-surface-subtle); font-weight: 600; }
 
-.poetic-math-inline math,
-.poetic-math-display math {
-  font-size: 1.04em;
-  color: inherit;
-}
+.poetic-math-inline math, .poetic-math-display math { font-size: 1.04em; color: inherit; }
 
-.poetic-math-inline[data-stale="true"] > span,
-.poetic-math-display[data-stale="true"] > span {
-  opacity: 0.45;
-}
+.poetic-math-inline[data-stale="true"] > span, .poetic-math-display[data-stale="true"] > span { opacity: 0.45; }
 
-.poetic-math-popover {
-  padding: 0;
-  border: none;
-  background: transparent;
-  overflow: visible;
-}
+.poetic-math-popover { padding: 0; border: none; background: transparent; overflow: visible; }
 
-.poetic-math-popover-card {
-  border-radius: 12px;
-  padding: 10px 12px;
-  background: var(--poetic-overlay, var(--poetic-surface, #ffffff));
-  box-shadow:
-    var(--poetic-shadow-overlay, 0 12px 32px rgba(0, 0, 0, 0.14)),
-    0 0 0 var(--poetic-overlay-edge-width, 1px) var(--poetic-overlay-edge, rgba(0, 0, 0, 0.08));
-  color: var(--poetic-ink, #111111);
-  transform-origin: 18px 0%;
-  will-change: transform, opacity;
-}
+.poetic-math-popover-card { border-radius: 12px; padding: 10px 12px; background: var(--poetic-overlay, var(--poetic-surface, #ffffff)); box-shadow: var(--poetic-shadow-overlay, 0 12px 32px rgba(0, 0, 0, 0.14)), 0 0 0 var(--poetic-overlay-edge-width, 1px) var(--poetic-overlay-edge, rgba(0, 0, 0, 0.08)); color: var(--poetic-ink, #111111); transform-origin: 18px 0%; will-change: transform, opacity; }
 
-.poetic-math-popover[data-side="top"] .poetic-math-popover-card {
-  transform-origin: 18px 100%;
-}
+.poetic-math-popover[data-side="top"] .poetic-math-popover-card { transform-origin: 18px 100%; }
 
 /* CSS Custom Highlight API — zero-DOM-mutation inline provenance & semantic highlights */
-::highlight(poetic-hl-provenance) {
-  background-color: var(--poetic-ochre-soft);
-  color: var(--poetic-ink);
-}
+::highlight(poetic-hl-provenance) { background-color: var(--poetic-ochre-soft); color: var(--poetic-ink); }
 
-::highlight(poetic-hl-cloze-hint) {
-  background-color: var(--poetic-ochre-soft);
-  text-decoration: underline;
-  text-decoration-color: var(--poetic-ochre-ink);
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 3px;
-}
+::highlight(poetic-hl-cloze-hint) { background-color: var(--poetic-ochre-soft); text-decoration: underline; text-decoration-color: var(--poetic-ochre-ink); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 
-::highlight(poetic-hl-cloze-active) {
-  background-color: var(--poetic-slate-soft);
-  color: var(--poetic-slate-ink);
-  text-decoration: underline;
-  text-decoration-color: var(--poetic-slate-ink);
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 3px;
-}
+::highlight(poetic-hl-cloze-active) { background-color: var(--poetic-slate-soft); color: var(--poetic-slate-ink); text-decoration: underline; text-decoration-color: var(--poetic-slate-ink); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 
-::highlight(poetic-hl-entity-a) {
-  background-color: var(--poetic-moss-soft);
-  color: var(--poetic-moss-ink);
-}
+::highlight(poetic-hl-entity-a) { background-color: var(--poetic-moss-soft); color: var(--poetic-moss-ink); }
 
-::highlight(poetic-hl-entity-b) {
-  background-color: var(--poetic-vermilion-soft);
-  color: var(--poetic-vermilion-ink);
-}
+::highlight(poetic-hl-entity-b) { background-color: var(--poetic-vermilion-soft); color: var(--poetic-vermilion-ink); }
 
-::highlight(poetic-hl-deck) {
-  background-color: var(--poetic-moss-soft);
-  color: var(--poetic-moss-ink);
-}
+::highlight(poetic-hl-deck) { background-color: var(--poetic-moss-soft); color: var(--poetic-moss-ink); }
 
-::highlight(poetic-hl-coach) {
-  background-color: var(--poetic-vermilion-soft);
-  text-decoration: wavy underline;
-  text-decoration-color: var(--poetic-vermilion-ink);
-  text-underline-offset: 3px;
-}
+::highlight(poetic-hl-coach) { background-color: var(--poetic-vermilion-soft); text-decoration: wavy underline; text-decoration-color: var(--poetic-vermilion-ink); text-underline-offset: 3px; }
 
-::highlight(poetic-hl-operator) {
-  color: var(--poetic-ink-subtle);
-}
+::highlight(poetic-hl-operator) { color: var(--poetic-ink-subtle); }

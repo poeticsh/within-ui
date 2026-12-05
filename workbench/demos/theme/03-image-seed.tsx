@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { applyPoeticSeed, Button, FileUpload, seedHueFromImage } from '@poetic/ui'
+import { applyPoeticSeed, Button, FileUpload, seedHuesFromImage } from '@poetic/ui'
 
 export default function ImageSeed() {
   const [hue, setHue] = useState<number | null>(null)
@@ -9,9 +9,9 @@ export default function ImageSeed() {
     const file = files[0]
     if (!file) return
     try {
-      const seed = await seedHueFromImage(file)
-      setHue(applyPoeticSeed(seed))
-      setStatus(seed === null ? 'That image is greyscale, so the house colours stay.' : `Seed hue ${seed}°`)
+      const hues = await seedHuesFromImage(file)
+      setHue(applyPoeticSeed(hues?.[0] ?? null, { hue2: hues?.[1] }))
+      setStatus(hues === null ? 'That image is greyscale, so the house colours stay.' : `Seed hues ${hues[0]}° and ${hues[1]}°`)
     } catch {
       setStatus('Could not read that image.')
     }

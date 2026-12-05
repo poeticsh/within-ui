@@ -25,6 +25,7 @@ import {
   $getSelection,
   $isElementNode,
   $isRangeSelection,
+  COMMAND_PRIORITY_LOW,
   type EditorState,
   type EditorThemeClasses,
   FORMAT_TEXT_COMMAND,
@@ -33,7 +34,6 @@ import {
   type LexicalNode,
   SELECTION_CHANGE_COMMAND,
   type TextFormatType,
-  COMMAND_PRIORITY_LOW,
 } from 'lexical'
 import {
   type ClipboardEvent,
@@ -60,11 +60,7 @@ import {
   type MathOpenOptions,
   MathPlugin,
 } from './math-node'
-import {
-  createPoeticMarkdownTransformers,
-  exportPoeticMarkdown,
-  importPoeticMarkdown,
-} from './transformers'
+import { createPoeticMarkdownTransformers, exportPoeticMarkdown, importPoeticMarkdown } from './transformers'
 
 export type RichEditorVariant = 'well' | 'canvas' | 'mono' | 'code'
 export type RichEditorFormat = 'markdown' | 'plain'
@@ -119,11 +115,7 @@ export interface RichEditorProps {
 const POETIC_EDITOR_THEME: EditorThemeClasses = {
   paragraph: 'poetic-ed-p',
   quote: 'poetic-ed-quote',
-  heading: {
-    h1: 'poetic-ed-h1',
-    h2: 'poetic-ed-h2',
-    h3: 'poetic-ed-h3',
-  },
+  heading: { h1: 'poetic-ed-h1', h2: 'poetic-ed-h2', h3: 'poetic-ed-h3' },
   list: {
     ul: 'poetic-ed-ul',
     ol: 'poetic-ed-ol',
@@ -138,37 +130,20 @@ const POETIC_EDITOR_THEME: EditorThemeClasses = {
   tableRow: 'poetic-ed-tr',
   tableCell: 'poetic-ed-td',
   tableCellHeader: 'poetic-ed-th',
-  text: {
-    bold: 'font-semibold',
-    italic: 'italic',
-    underline: 'underline underline-offset-2',
-    strikethrough: 'line-through',
-    code: 'poetic-ed-inline-code',
-  },
+  text: { bold: 'font-semibold', italic: 'italic', underline: 'underline underline-offset-2', strikethrough: 'line-through', code: 'poetic-ed-inline-code' },
 }
 
 const CORE_NODES: Klass<LexicalNode>[] = [
-  HeadingNode,
-  QuoteNode,
-  ListNode,
-  ListItemNode,
-  CodeNode,
-  CodeHighlightNode,
-  LinkNode,
-  AutoLinkNode,
-  TableNode,
-  TableRowNode,
-  TableCellNode,
-  MathNode,
+  HeadingNode, QuoteNode, ListNode, ListItemNode, CodeNode, CodeHighlightNode, LinkNode, AutoLinkNode, TableNode, TableRowNode, TableCellNode, MathNode,
 ]
 
-function writePlainTextToRoot(text: string): void {
+function writeContent(text: string, format: RichEditorFormat, delimiters: MathDelimiters) {
+  if (format !== 'plain') { importPoeticMarkdown(text, delimiters); return }
   const root = $getRoot()
   root.clear()
-  const lines = text.split('\n')
-  for (const line of lines) {
+  for (const line of text.split('\n')) {
     const p = $createParagraphNode()
-    if (line.length > 0) p.append($createTextNode(line))
+    if (line) p.append($createTextNode(line))
     root.append(p)
   }
 }
@@ -180,44 +155,29 @@ function readNodePlainText(node: LexicalNode, delimiters: MathDelimiters): strin
     const [open, close] = node.isDisplay() ? delimiters.display : delimiters.inline
     return `${open}${tex}${close}`
   }
-  if ($isElementNode(node)) {
-    return node
-      .getChildren()
-      .map((child) => readNodePlainText(child, delimiters))
-      .join('')
-  }
-  return node.getTextContent()
+  return $isElementNode(node) ? node.getChildren().map((c) => readNodePlainText(c, delimiters)).join('') : node.getTextContent()
 }
 
-function readPlainTextFromRoot(delimiters: MathDelimiters = DEFAULT_MATH_DELIMITERS): string {
-  const root = $getRoot()
-  return root
-    .getChildren()
-    .map((n) => readNodePlainText(n, delimiters))
-    .join('\n')
-}
+const readPlainTextFromRoot = (delimiters: MathDelimiters = DEFAULT_MATH_DELIMITERS) =>
+  $getRoot().getChildren().map((n) => readNodePlainText(n, delimiters)).join('\n')
 
-function getCursorOffsetInRoot(delimiters: MathDelimiters = DEFAULT_MATH_DELIMITERS): { start: number; end: number } | null {
+function getCursorOffsetInRoot(delimiters: MathDelimiters = DEFAULT_MATH_DELIMITERS) {
   const sel = $getSelection()
   if (!$isRangeSelection(sel)) return null
-  const root = $getRoot()
-  const blocks = root.getChildren()
+  const root = $getRoot(), blocks = root.getChildren()
 
-  const findInNode = (node: LexicalNode, targetKey: string, targetOffset: number): { found: boolean; size: number } => {
-    if (node.getKey() === targetKey) {
-      if ($isElementNode(node)) {
-        const children = node.getChildren()
-        let before = 0
-        const lim = Math.min(targetOffset, children.length)
-        for (let i = 0; i < lim; i++) before += readNodePlainText(children[i]!, delimiters).length
-        return { found: true, size: before }
-      }
-      return { found: true, size: targetOffset }
+  const findIn = (node: LexicalNode, key: string, off: number): { found: boolean; size: number } => {
+    if (node.getKey() === key) {
+      if (!$isElementNode(node)) return { found: true, size: off }
+      const ch = node.getChildren()
+      let before = 0
+      for (let i = 0; i < Math.min(off, ch.length); i++) before += readNodePlainText(ch[i]!, delimiters).length
+      return { found: true, size: before }
     }
     if ($isElementNode(node)) {
       let acc = 0
-      for (const child of node.getChildren()) {
-        const res = findInNode(child, targetKey, targetOffset)
+      for (const c of node.getChildren()) {
+        const res = findIn(c, key, off)
         if (res.found) return { found: true, size: acc + res.size }
         acc += res.size
       }
@@ -226,42 +186,27 @@ function getCursorOffsetInRoot(delimiters: MathDelimiters = DEFAULT_MATH_DELIMIT
     return { found: false, size: readNodePlainText(node, delimiters).length }
   }
 
-  const findOff = (targetKey: string, targetOffset: number) => {
-    if (root.getKey() === targetKey) {
-      let acc = 0
-      const lim = Math.min(targetOffset, blocks.length)
-      for (let i = 0; i < lim; i++) {
-        if (i > 0) acc += 1
-        acc += readNodePlainText(blocks[i]!, delimiters).length
-      }
+  const findOff = (key: string, off: number) => {
+    let acc = 0
+    if (root.getKey() === key) {
+      for (let i = 0; i < Math.min(off, blocks.length); i++) acc += (i > 0 ? 1 : 0) + readNodePlainText(blocks[i]!, delimiters).length
       return acc
     }
-    let acc = 0
     for (let i = 0; i < blocks.length; i++) {
       if (i > 0) acc += 1
-      const res = findInNode(blocks[i]!, targetKey, targetOffset)
+      const res = findIn(blocks[i]!, key, off)
       if (res.found) return acc + res.size
       acc += res.size
     }
     return acc
   }
 
-  const a = findOff(sel.anchor.key, sel.anchor.offset)
-  const b = findOff(sel.focus.key, sel.focus.offset)
+  const a = findOff(sel.anchor.key, sel.anchor.offset), b = findOff(sel.focus.key, sel.focus.offset)
   return { start: Math.min(a, b), end: Math.max(a, b) }
 }
 
 function EditorControllerPlugin({
-  value,
-  format,
-  disabled,
-  readOnly,
-  autoFocus,
-  editorRef,
-  lastEmittedRef,
-  onSelectionOffsetChange,
-  mathDelimiters,
-  openMath,
+  value, format, disabled, readOnly, autoFocus, editorRef, lastEmittedRef, onSelectionOffsetChange, mathDelimiters, openMath,
 }: {
   value: string | undefined
   format: RichEditorFormat
@@ -276,36 +221,20 @@ function EditorControllerPlugin({
 }) {
   const [editor] = useLexicalComposerContext()
 
-  useEffect(() => {
-    editor.setEditable(!disabled && !readOnly)
-  }, [editor, disabled, readOnly])
+  useEffect(() => { editor.setEditable(!disabled && !readOnly) }, [editor, disabled, readOnly])
+  useEffect(() => { if (autoFocus) editor.focus() }, [editor, autoFocus])
 
   useEffect(() => {
-    if (autoFocus) editor.focus()
-  }, [editor, autoFocus])
-
-  useEffect(() => {
-    if (value === undefined) return
-    if (value === lastEmittedRef.current) return
+    if (value === undefined || value === lastEmittedRef.current) return
     lastEmittedRef.current = value
-    editor.update(() => {
-      if (format === 'plain') {
-        writePlainTextToRoot(value)
-      } else {
-        importPoeticMarkdown(value, mathDelimiters)
-      }
-    })
+    editor.update(() => writeContent(value, format, mathDelimiters))
   }, [editor, value, format, lastEmittedRef, mathDelimiters])
 
   useEffect(() => {
     if (!onSelectionOffsetChange) return
     return editor.registerCommand(
       SELECTION_CHANGE_COMMAND,
-      () => {
-        const range = getCursorOffsetInRoot(mathDelimiters)
-        if (range) onSelectionOffsetChange(range.start)
-        return false
-      },
+      () => { const r = getCursorOffsetInRoot(mathDelimiters); if (r) onSelectionOffsetChange(r.start); return false },
       COMMAND_PRIORITY_LOW,
     )
   }, [editor, onSelectionOffsetChange, mathDelimiters])
@@ -315,88 +244,44 @@ function EditorControllerPlugin({
     () => ({
       focus: () => editor.focus(),
       getText: () => editor.getEditorState().read(() => readPlainTextFromRoot(mathDelimiters)),
-      getMarkdown: () =>
-        editor
-          .getEditorState()
-          .read(() =>
-            format === 'plain' ? readPlainTextFromRoot(mathDelimiters) : exportPoeticMarkdown(mathDelimiters),
-          ),
-      setValue: (next: string) => {
-        lastEmittedRef.current = next
-        editor.update(() => {
-          if (format === 'plain') writePlainTextToRoot(next)
-          else importPoeticMarkdown(next, mathDelimiters)
-        })
-      },
-      insertText: (text: string) => {
+      getMarkdown: () => editor.getEditorState().read(() => (format === 'plain' ? readPlainTextFromRoot(mathDelimiters) : exportPoeticMarkdown(mathDelimiters))),
+      setValue: (next) => { lastEmittedRef.current = next; editor.update(() => writeContent(next, format, mathDelimiters)) },
+      insertText: (text) => {
         editor.update(() => {
           const sel = $getSelection()
           if ($isRangeSelection(sel)) sel.insertText(text)
-          else {
-            const root = $getRoot()
-            const p = $createParagraphNode()
-            p.append($createTextNode(text))
-            root.append(p)
-          }
+          else { const p = $createParagraphNode(); p.append($createTextNode(text)); $getRoot().append(p) }
         })
       },
-      wrapSelection: (before: string, after: string) => {
+      wrapSelection: (before, after) => {
+        editor.update(() => { const sel = $getSelection(); if ($isRangeSelection(sel)) sel.insertText(`${before}${sel.getTextContent()}${after}`) })
+      },
+      replaceRange: (start, end, replacement = '') => {
         editor.update(() => {
-          const sel = $getSelection()
-          if ($isRangeSelection(sel)) {
-            const selected = sel.getTextContent()
-            sel.insertText(`${before}${selected}${after}`)
-          }
+          const cur = readPlainTextFromRoot(mathDelimiters)
+          const s = Math.max(0, Math.min(start, cur.length)), e = Math.max(s, Math.min(end, cur.length))
+          writeContent((cur.slice(0, s) + replacement + cur.slice(e)).replace(/\n{3,}/g, '\n\n').replace(/^\n+/, ''), format, mathDelimiters)
         })
       },
-      replaceRange: (start: number, end: number, replacement = '') => {
-        editor.update(() => {
-          const current = readPlainTextFromRoot(mathDelimiters)
-          const safeStart = Math.max(0, Math.min(start, current.length))
-          const safeEnd = Math.max(safeStart, Math.min(end, current.length))
-          let next = current.slice(0, safeStart) + replacement + current.slice(safeEnd)
-          next = next.replace(/\n{3,}/g, '\n\n').replace(/^\n+/, '')
-          if (format === 'plain') writePlainTextToRoot(next)
-          else importPoeticMarkdown(next, mathDelimiters)
-        })
-      },
-      insertTable: (rows = 3, columns = 3) => {
-        editor.dispatchCommand(INSERT_TABLE_COMMAND, {
-          rows: String(rows),
-          columns: String(columns),
-          includeHeaders: true,
-        })
-      },
-      insertMath: (tex?: string, display = false) => {
-        let insertedKey = ''
-        let isNew = false
+      insertTable: (rows = 3, columns = 3) => { editor.dispatchCommand(INSERT_TABLE_COMMAND, { rows: String(rows), columns: String(columns), includeHeaders: true }) },
+      insertMath: (tex, display = false) => {
+        let key = '', isNew = false
         editor.update(() => {
           const sel = $getSelection()
           const resolved = tex !== undefined ? tex : $isRangeSelection(sel) ? sel.getTextContent().trim() : ''
           isNew = !resolved
-          const mathNode = $createMathNode(resolved, display)
-          insertedKey = mathNode.getKey()
-          if ($isRangeSelection(sel)) sel.insertNodes([mathNode])
+          const node = $createMathNode(resolved, display)
+          key = node.getKey()
+          if ($isRangeSelection(sel)) sel.insertNodes([node])
           else {
-            const root = $getRoot()
-            const last = root.getLastChild()
-            if ($isElementNode(last)) last.append(mathNode)
-            else {
-              const p = $createParagraphNode()
-              p.append(mathNode)
-              root.append(p)
-            }
+            const last = $getRoot().getLastChild()
+            if ($isElementNode(last)) last.append(node)
+            else { const p = $createParagraphNode(); p.append(node); $getRoot().append(p) }
           }
         })
-        if (insertedKey) {
-          queueMicrotask(() => {
-            openMath(insertedKey, { caret: 'end', isNew })
-          })
-        }
+        if (key) queueMicrotask(() => openMath(key, { caret: 'end', isNew }))
       },
-      formatText: (fmt: TextFormatType) => {
-        editor.dispatchCommand(FORMAT_TEXT_COMMAND, fmt)
-      },
+      formatText: (fmt) => { editor.dispatchCommand(FORMAT_TEXT_COMMAND, fmt) },
       getSelectionRange: () => editor.getEditorState().read(() => getCursorOffsetInRoot(mathDelimiters)),
       getRootElement: () => editor.getRootElement(),
       getEditor: () => editor,
@@ -442,30 +327,10 @@ export function RichEditor({
   const [activeMathKey, setActiveMathKey] = useState<string | null>(null)
   const [mathOpenOpts, setMathOpenOpts] = useState<MathOpenOptions>({})
 
-  const openMath = useCallback((key: string, opts: MathOpenOptions = {}) => {
-    setMathOpenOpts(opts)
-    setActiveMathKey(key)
-  }, [])
-
-  const closeMath = useCallback((key: string) => {
-    setActiveMathKey((cur) => (cur === key ? null : cur))
-  }, [])
-
-  const mathCtx = useMemo(
-    () => ({
-      activeKey: activeMathKey,
-      openOpts: mathOpenOpts,
-      openMath,
-      closeMath,
-      delimiters: mathDelimiters,
-    }),
-    [activeMathKey, mathOpenOpts, openMath, closeMath, mathDelimiters],
-  )
-
-  const markdownTransformers = useMemo(
-    () => createPoeticMarkdownTransformers(mathDelimiters),
-    [mathDelimiters],
-  )
+  const openMath = useCallback((key: string, opts: MathOpenOptions = {}) => { setMathOpenOpts(opts); setActiveMathKey(key) }, [])
+  const closeMath = useCallback((key: string) => { setActiveMathKey((cur) => (cur === key ? null : cur)) }, [])
+  const mathCtx = useMemo(() => ({ activeKey: activeMathKey, openOpts: mathOpenOpts, openMath, closeMath, delimiters: mathDelimiters }), [activeMathKey, mathOpenOpts, openMath, closeMath, mathDelimiters])
+  const markdownTransformers = useMemo(() => createPoeticMarkdownTransformers(mathDelimiters), [mathDelimiters])
 
   const initialConfig = useMemo(
     () => ({
@@ -473,17 +338,9 @@ export function RichEditor({
       theme: POETIC_EDITOR_THEME,
       editable: !disabled && !readOnly,
       nodes: [...CORE_NODES, ...(extraNodes ?? [])],
-      editorState: () => {
-        if (!initialValue) return
-        if (format === 'plain') writePlainTextToRoot(initialValue)
-        else importPoeticMarkdown(initialValue, mathDelimiters)
-      },
-      onError: (err: Error) => {
-        console.error('[PoeticRichEditor]', err)
-      },
+      editorState: () => { if (initialValue) writeContent(initialValue, format, mathDelimiters) },
+      onError: (err: Error) => console.error('[PoeticRichEditor]', err),
     }),
-    // LexicalComposer reads initialConfig once on mount
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   )
 
@@ -499,23 +356,15 @@ export function RichEditor({
   }
 
   const handlePaste = (e: ClipboardEvent<HTMLDivElement>) => {
-    if (!onPasteImage) return
-    const items = e.clipboardData?.items
-    if (!items) return
-    for (let i = 0; i < items.length; i++) {
-      const item = items[i]
-      if (item && item.type.startsWith('image/')) {
+    if (!onPasteImage || !e.clipboardData?.items) return
+    for (const item of e.clipboardData.items) {
+      if (item.type.startsWith('image/')) {
         const file = item.getAsFile()
-        if (file) {
-          e.preventDefault()
-          onPasteImage(file)
-          return
-        }
+        if (file) { e.preventDefault(); onPasteImage(file); return }
       }
     }
   }
 
-  const isMono = variant === 'mono' || variant === 'code'
   const isCanvas = variant === 'canvas'
 
   return (
@@ -524,9 +373,8 @@ export function RichEditor({
         <div
           className={cn(
             'poetic-editor relative w-full text-ink',
-            !isCanvas &&
-              'rounded-lg border border-border bg-well transition-[background-color,border-color,box-shadow] duration-150 focus-within:border-border-strong focus-within:bg-well-focus',
-            isMono && 'font-mono text-[12.5px] leading-[1.55] tabular-nums',
+            !isCanvas && 'rounded-lg border border-border bg-well transition-[background-color,border-color,box-shadow] duration-150 focus-within:border-border-strong focus-within:bg-well-focus',
+            (variant === 'mono' || variant === 'code') && 'font-mono text-[12.5px] leading-[1.55] tabular-nums',
             variant === 'code' && 'bg-surface-subtle tracking-[-0.01em]',
             disabled && 'cursor-not-allowed opacity-50',
             className,
@@ -548,25 +396,12 @@ export function RichEditor({
                 aria-placeholder={placeholder ?? ''}
                 placeholder={
                   placeholder ? (
-                    <div
-                      className={cn(
-                        'pointer-events-none absolute inset-x-0 top-0 select-none text-ink-subtle',
-                        isCanvas ? 'text-[15px] leading-[1.7]' : 'px-3.5 py-2.5 text-[13px] leading-relaxed',
-                      )}
-                    >
+                    <div className={cn('pointer-events-none absolute inset-x-0 top-0 select-none text-ink-subtle', isCanvas ? 'text-[15px] leading-[1.7]' : 'px-3.5 py-2.5 text-[13px] leading-relaxed')}>
                       {placeholder}
                     </div>
-                  ) : (
-                    () => null
-                  )
+                  ) : () => null
                 }
-                className={cn(
-                  'poetic-ed-content outline-none',
-                  isCanvas
-                    ? 'min-h-[240px] w-full text-[15px] leading-[1.7]'
-                    : 'min-h-[84px] w-full px-3.5 py-2.5 text-[13px] leading-relaxed',
-                  contentClassName,
-                )}
+                className={cn('poetic-ed-content outline-none', isCanvas ? 'min-h-[240px] w-full text-[15px] leading-[1.7]' : 'min-h-[84px] w-full px-3.5 py-2.5 text-[13px] leading-relaxed', contentClassName)}
               />
             }
             ErrorBoundary={LexicalErrorBoundary}
@@ -577,9 +412,7 @@ export function RichEditor({
           <LinkPlugin />
           <TabIndentationPlugin />
           {enableTables && <TablePlugin hasCellMerge={false} hasCellBackgroundColor={false} />}
-          {enableMarkdown && format === 'markdown' && (
-            <MarkdownShortcutPlugin transformers={markdownTransformers} />
-          )}
+          {enableMarkdown && format === 'markdown' && <MarkdownShortcutPlugin transformers={markdownTransformers} />}
           <MathPlugin enabled={!disabled && !readOnly} />
           <OnChangePlugin onChange={handleChange} ignoreSelectionChange />
           <HighlightsPlugin highlights={highlights} onHighlightClick={onHighlightClick} />

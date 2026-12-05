@@ -1,6 +1,6 @@
 import { createTooltipController, Tooltip as SdkTooltip, TooltipArrow as SdkTooltipArrow, TooltipContent as SdkTooltipContent, TooltipShortcut as SdkTooltipShortcut, TooltipTrigger as SdkTooltipTrigger } from '@ui-sdk/react/tooltip';
 import { type ComponentProps, type ReactNode } from 'react';
-export { createTooltipController, SdkTooltip as Tooltip, SdkTooltipTrigger as TooltipTrigger, };
+export { createTooltipController, SdkTooltip as Tooltip, SdkTooltipTrigger as TooltipTrigger };
 export interface TooltipArrowProps extends Omit<ComponentProps<typeof SdkTooltipArrow>, 'className'> {
     className?: string | undefined;
 }

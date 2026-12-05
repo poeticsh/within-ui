@@ -1,4 +1,5 @@
-import { Button, TideField } from '@poetic/ui'
+import { Button } from '@poetic/ui'
+import { TideField } from '@poetic/ui/dither'
 
 export default function EmptyState() {
   return (

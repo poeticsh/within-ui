@@ -1,6 +1,6 @@
 import { Select as SdkSelect, SelectContent as SdkSelectContent, SelectItem as SdkSelectItem, SelectItemIndicator as SdkSelectItemIndicator, SelectLabel as SdkSelectLabel, SelectTrigger as SdkSelectTrigger, SelectValue as SdkSelectValue } from '@ui-sdk/react/select';
 import type { ComponentProps, ReactNode } from 'react';
-export { SdkSelect as Select, SdkSelectValue as SelectValue };
+export { SdkSelect as Select, SdkSelectItemIndicator as SelectItemIndicator, SdkSelectValue as SelectValue };
 export interface SelectLabelProps extends Omit<ComponentProps<typeof SdkSelectLabel>, 'className'> {
     className?: string | undefined;
 }
@@ -19,4 +19,3 @@ export interface SelectItemProps extends Omit<ComponentProps<typeof SdkSelectIte
     children?: ReactNode | undefined;
 }
 export declare function SelectItem({ className, children, ...props }: SelectItemProps): import("react").JSX.Element;
-export { SdkSelectItemIndicator as SelectItemIndicator };

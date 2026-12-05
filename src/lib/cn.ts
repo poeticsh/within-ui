@@ -17,6 +17,8 @@ const twMerge = extendTailwindMerge({
             'card',
             'card-hover',
             'overlay',
+            'banner',
+            'banner-neutral',
             'frame',
           ],
         },

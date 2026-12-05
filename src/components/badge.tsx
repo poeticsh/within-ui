@@ -1,22 +1,22 @@
 import type { HTMLAttributes } from 'react'
 import { cn } from '../lib/cn'
+import { DewLayers, type DewTone } from '../lib/dew'
 
 export type BadgeTone = 'neutral' | 'inverted' | 'success' | 'warning' | 'danger' | 'info' | 'accent'
 export type BadgeSize = 'xs' | 'sm'
 
-const TONE_CLASSES: Record<BadgeTone, string> = {
-  neutral: 'border-transparent bg-surface-raised text-ink-muted shadow-control',
-  inverted: 'border-transparent bg-primary-fg/18 text-primary-fg',
-  success: 'border-success-edge bg-success-soft text-success-ink',
-  warning: 'border-warning-edge bg-warning-soft text-warning-ink',
-  danger: 'border-danger-edge bg-danger-soft text-danger-ink',
-  info: 'border-info-edge bg-info-soft text-info-ink',
-  accent: 'border-accent-edge bg-accent-soft text-accent-ink',
+const DEW_TONE: Partial<Record<BadgeTone, DewTone>> = {
+  neutral: 'white',
+  success: 'success',
+  warning: 'warning',
+  danger: 'danger',
+  info: 'info',
+  accent: 'accent',
 }
 
 const SIZE_CLASSES: Record<BadgeSize, string> = {
-  xs: 'px-2 py-0.5 text-[10px]',
-  sm: 'px-2 py-0.5 text-[11px]',
+  xs: 'h-[18px] px-2 text-[10.5px]',
+  sm: 'h-5 px-2 text-[11.5px]',
 }
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
@@ -30,18 +30,41 @@ export function Badge({
   size = 'sm',
   mono = false,
   className,
+  children,
   ...props
 }: BadgeProps) {
+  const dewTone = DEW_TONE[tone]
+
+  if (!dewTone) {
+    return (
+      <span
+        className={cn(
+          'inline-flex items-center gap-1 rounded-full bg-primary-fg/18 font-semibold leading-none whitespace-nowrap text-primary-fg',
+          SIZE_CLASSES[size],
+          mono ? 'font-mono font-medium tabular-nums' : 'poetic-playful',
+          className,
+        )}
+        {...props}
+      >
+        {children}
+      </span>
+    )
+  }
+
   return (
     <span
+      data-dew-tone={dewTone}
       className={cn(
-        'inline-flex items-center gap-1 rounded-full border font-medium leading-tight',
-        TONE_CLASSES[tone],
+        'poetic-dew inline-flex items-center gap-1 rounded-full font-semibold leading-none whitespace-nowrap [--poetic-dew-drop:transparent] [--poetic-dew-gloss-inset:1px_4px_50%_4px]',
+        tone === 'neutral' && '[--poetic-dew-ink:var(--poetic-ink-muted)]',
         SIZE_CLASSES[size],
-        mono ? 'font-mono tabular-nums' : 'poetic-playful',
+        mono ? 'font-mono font-medium tabular-nums' : 'poetic-playful',
         className,
       )}
       {...props}
-    />
+    >
+      <DewLayers />
+      <span className="poetic-dew-ink">{children}</span>
+    </span>
   )
 }

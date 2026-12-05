@@ -49,107 +49,7 @@ export interface AccountMenuProps {
   contentClassName?: string | undefined
 }
 
-function CheckIcon({ visible }: { visible: boolean }) {
-  return (
-    <Icon
-      name="checkmark"
-      size={14}
-      data-checked={visible ? '' : undefined}
-      className={cn(
-        'poetic-account-check ml-auto text-ink',
-        visible ? 'opacity-100 scale-100' : 'pointer-events-none opacity-0 scale-50',
-      )}
-    />
-  )
-}
-
-interface HighlightRect {
-  top: number
-  height: number
-  visible: boolean
-  instant: boolean
-}
-
-function HoverGroup({
-  children,
-  className,
-}: {
-  children: (handlers: {
-    onItemEnter: (el: HTMLElement) => void
-    onItemFocus: (el: HTMLElement) => void
-  }) => ReactNode
-  className?: string | undefined
-}) {
-  const groupRef = useRef<HTMLDivElement | null>(null)
-  const [rect, setRect] = useState<HighlightRect>({
-    top: 0,
-    height: 0,
-    visible: false,
-    instant: true,
-  })
-
-  const moveTo = useCallback((el: HTMLElement) => {
-    const group = groupRef.current
-    if (!group) return
-    let top: number
-    let height: number
-    if (el.offsetHeight > 0) {
-      top = 0
-      let node: HTMLElement | null = el
-      while (node && node !== group) {
-        top += node.offsetTop
-        node = node.offsetParent as HTMLElement | null
-      }
-      height = el.offsetHeight
-    } else {
-      const groupBox = group.getBoundingClientRect()
-      const itemBox = el.getBoundingClientRect()
-      top = itemBox.top - groupBox.top
-      height = itemBox.height
-    }
-    setRect((prev) => ({
-      top,
-      height,
-      visible: true,
-      instant: !prev.visible,
-    }))
-  }, [])
-
-  const hide = useCallback(() => {
-    setRect((prev) => (prev.visible ? { ...prev, visible: false } : prev))
-  }, [])
-
-  return (
-    <div
-      ref={groupRef}
-      onPointerLeave={hide}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-          hide()
-        }
-      }}
-      className={cn('relative', className)}
-    >
-      <div
-        aria-hidden="true"
-        data-visible={rect.visible ? '' : undefined}
-        data-instant={rect.instant ? '' : undefined}
-        className="poetic-account-hover-pill pointer-events-none absolute inset-x-1 top-0 z-[1] rounded-xl bg-ink/[0.06]"
-        style={{
-          transform: `translateY(${rect.top}px)`,
-          height: `${rect.height}px`,
-          opacity: rect.visible ? 1 : 0,
-        }}
-      />
-      {children({ onItemEnter: moveTo, onItemFocus: moveTo })}
-    </div>
-  )
-}
-
-const WORKSPACE_ITEMS: {
-  id: AccountWorkspace
-  label: string
-}[] = [
+const WORKSPACES: { id: AccountWorkspace; label: string }[] = [
   { id: 'personal', label: 'Personal' },
   { id: 'studio', label: 'Studio' },
   { id: 'team', label: 'Team' },
@@ -161,7 +61,7 @@ export function AccountMenu({
   triggerTestId,
   userLabel = 'Account menu',
   sections,
-  workspace: controlledWorkspace,
+  workspace: controlledWs,
   defaultWorkspace = 'personal',
   onWorkspaceChange,
   onAction,
@@ -174,60 +74,42 @@ export function AccountMenu({
   className,
   contentClassName,
 }: AccountMenuProps) {
-  const [uncontrolledWorkspace, setUncontrolledWorkspace] =
-    useState<AccountWorkspace>(defaultWorkspace)
+  const [uncontrolledWs, setUncontrolledWs] = useState<AccountWorkspace>(defaultWorkspace)
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen ?? false)
+  const groupRef = useRef<HTMLDivElement | null>(null)
+  const [rect, setRect] = useState({ top: 0, height: 0, visible: false, instant: true })
 
-  const workspace = controlledWorkspace ?? uncontrolledWorkspace
+  const workspace = controlledWs ?? uncontrolledWs
   const isOpen = controlledOpen ?? uncontrolledOpen
 
-  function handleOpenChange(next: boolean) {
-    if (controlledOpen === undefined) setUncontrolledOpen(next)
-    onOpenChange?.(next)
-  }
+  const handleOpen = (next: boolean) => { if (controlledOpen === undefined) setUncontrolledOpen(next); onOpenChange?.(next) }
+  const selectWs = (next: AccountWorkspace) => { if (controlledWs === undefined) setUncontrolledWs(next); onWorkspaceChange?.(next) }
+  const triggerAction = (action: AccountMenuAction) => { onAction?.(action); handleOpen(false) }
 
-  function selectWorkspace(next: AccountWorkspace) {
-    if (controlledWorkspace === undefined) setUncontrolledWorkspace(next)
-    onWorkspaceChange?.(next)
-  }
-
-  function triggerAction(action: AccountMenuAction) {
-    onAction?.(action)
-    handleOpenChange(false)
-  }
+  const moveTo = useCallback((el: HTMLElement) => {
+    const group = groupRef.current
+    if (!group) return
+    let top = 0, height = el.offsetHeight
+    if (height > 0) {
+      let node: HTMLElement | null = el
+      while (node && node !== group) { top += node.offsetTop; node = node.offsetParent as HTMLElement | null }
+    } else {
+      const gb = group.getBoundingClientRect(), ib = el.getBoundingClientRect()
+      top = ib.top - gb.top; height = ib.height
+    }
+    setRect((p) => ({ top, height, visible: true, instant: !p.visible }))
+  }, [])
+  const hide = useCallback(() => setRect((p) => (p.visible ? { ...p, visible: false } : p)), [])
 
   const resolvedSections: AccountMenuSection[] = sections ?? [
-    {
-      id: 'workspaces',
-      items: WORKSPACE_ITEMS.map((item) => ({
-        id: item.id,
-        label: item.label,
-        checked: workspace === item.id,
-        closeOnSelect: false,
-        onSelect: () => selectWorkspace(item.id),
-      })),
-    },
-    {
-      id: 'account',
-      items: [
-        { id: 'profile', label: 'Profile', onSelect: () => triggerAction('profile') },
-        { id: 'preferences', label: 'Preferences', onSelect: () => triggerAction('preferences') },
-      ],
-    },
-    {
-      id: 'session',
-      items: [
-        { id: 'billing', label: 'Billing', onSelect: () => triggerAction('billing') },
-        { id: 'help', label: 'Help', onSelect: () => triggerAction('help') },
-        { id: 'signout', label: 'Sign out', onSelect: () => triggerAction('signout') },
-      ],
-    },
+    { id: 'workspaces', items: WORKSPACES.map((w) => ({ id: w.id, label: w.label, checked: workspace === w.id, closeOnSelect: false, onSelect: () => selectWs(w.id) })) },
+    { id: 'account', items: [{ id: 'profile', label: 'Profile', onSelect: () => triggerAction('profile') }, { id: 'preferences', label: 'Preferences', onSelect: () => triggerAction('preferences') }] },
+    { id: 'session', items: [{ id: 'billing', label: 'Billing', onSelect: () => triggerAction('billing') }, { id: 'help', label: 'Help', onSelect: () => triggerAction('help') }, { id: 'signout', label: 'Sign out', onSelect: () => triggerAction('signout') }] },
   ]
-
-  const visibleSections = resolvedSections.filter((section) => section.items.length > 0)
+  const visibleSections = resolvedSections.filter((s) => s.items.length > 0)
 
   return (
-    <Popover open={isOpen} onOpenChange={handleOpenChange}>
+    <Popover open={isOpen} onOpenChange={handleOpen}>
       <PopoverTrigger
         disabled={disabled}
         aria-label={userLabel}
@@ -237,13 +119,8 @@ export function AccountMenu({
           className,
         )}
       >
-        {trigger ?? (
-          <span className="inline-flex h-full w-full items-center justify-center rounded-full bg-well text-xs font-semibold leading-none text-ink transition-colors duration-150 group-hover:bg-well-focus">
-            {initial}
-          </span>
-        )}
+        {trigger ?? <span className="inline-flex h-full w-full items-center justify-center rounded-full bg-well text-xs font-semibold leading-none text-ink transition-colors duration-150 group-hover:bg-well-focus">{initial}</span>}
       </PopoverTrigger>
-
       <SdkPopoverContent
         data-account-menu=""
         side={side}
@@ -252,63 +129,61 @@ export function AccountMenu({
         alignOffset={align === 'center' ? 0 : -12}
         collisionPadding={12}
         arrowPadding={16}
-        className={cn(
-          'isolate z-50 w-52 overflow-visible rounded-2xl border border-transparent bg-transparent p-0 text-ink',
-          contentClassName,
-        )}
+        className={cn('isolate z-50 w-52 overflow-visible rounded-2xl border border-transparent bg-transparent p-0 text-ink', contentClassName)}
       >
         <PopupBubble tone="overlay" />
         <PopoverTitle className="sr-only">{userLabel}</PopoverTitle>
         <div className="max-h-(--available-height) overscroll-contain overflow-x-hidden overflow-y-auto rounded-[inherit]">
-          <HoverGroup>
-            {({ onItemEnter, onItemFocus }) => (
-              <>
-                {visibleSections.map((section, sectionIndex) => (
-                  <Fragment key={section.id ?? sectionIndex}>
-                    {sectionIndex > 0 ? <Separator className="relative z-0" /> : null}
-                    <div className="flex flex-col p-1">
-                      {section.items.map((item) => (
-                        <button
-                          key={item.id}
-                          type="button"
-                          disabled={item.disabled}
-                          aria-pressed={item.checked !== undefined ? item.checked : undefined}
-                          data-testid={item.testId}
-                          onPointerEnter={(e) => {
-                            if (!item.disabled) onItemEnter(e.currentTarget)
-                          }}
-                          onFocus={(e) => {
-                            if (!item.disabled) onItemFocus(e.currentTarget)
-                          }}
-                          onClick={() => {
-                            item.onSelect?.()
-                            if (item.closeOnSelect !== false) handleOpenChange(false)
-                          }}
-                          className={cn(
-                            'relative z-10 flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-[13px] font-normal tracking-[-0.01em] text-ink transition-transform duration-150 ease-out select-none active:scale-(--poetic-press-scale) motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-40',
-                            item.tone === 'danger' && 'text-danger-ink',
-                          )}
-                        >
-                          {item.description ? (
-                            <span className="flex min-w-0 flex-1 flex-col">
-                              <span className="truncate">{item.label}</span>
-                              <span className="truncate text-[11px] leading-tight text-ink-muted">
-                                {item.description}
-                              </span>
-                            </span>
-                          ) : (
-                            <span>{item.label}</span>
-                          )}
-                          {item.trailing}
-                          {item.checked !== undefined ? <CheckIcon visible={item.checked} /> : null}
-                        </button>
-                      ))}
-                    </div>
-                  </Fragment>
-                ))}
-              </>
-            )}
-          </HoverGroup>
+          <div
+            ref={groupRef}
+            onPointerLeave={hide}
+            onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hide() }}
+            className="relative"
+          >
+            <div
+              aria-hidden="true"
+              data-visible={rect.visible ? '' : undefined}
+              data-instant={rect.instant ? '' : undefined}
+              className="poetic-account-hover-pill pointer-events-none absolute inset-x-1 top-0 z-[1] rounded-xl bg-ink/[0.06]"
+              style={{ transform: `translateY(${rect.top}px)`, height: `${rect.height}px`, opacity: rect.visible ? 1 : 0 }}
+            />
+            {visibleSections.map((section, idx) => (
+              <Fragment key={section.id ?? idx}>
+                {idx > 0 && <Separator className="relative z-0" />}
+                <div className="flex flex-col p-1">
+                  {section.items.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      disabled={item.disabled}
+                      aria-pressed={item.checked !== undefined ? item.checked : undefined}
+                      data-testid={item.testId}
+                      onPointerEnter={(e) => { if (!item.disabled) moveTo(e.currentTarget) }}
+                      onFocus={(e) => { if (!item.disabled) moveTo(e.currentTarget) }}
+                      onClick={() => { item.onSelect?.(); if (item.closeOnSelect !== false) handleOpen(false) }}
+                      className={cn(
+                        'relative z-10 flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-[13px] font-normal tracking-[-0.01em] text-ink transition-transform duration-150 ease-out select-none active:scale-(--poetic-press-scale) motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-40',
+                        item.tone === 'danger' && 'text-danger-ink',
+                      )}
+                    >
+                      {item.description ? (
+                        <span className="flex min-w-0 flex-1 flex-col">
+                          <span className="truncate">{item.label}</span>
+                          <span className="truncate text-[11px] leading-tight text-ink-muted">{item.description}</span>
+                        </span>
+                      ) : (
+                        <span>{item.label}</span>
+                      )}
+                      {item.trailing}
+                      {item.checked !== undefined && (
+                        <Icon name="checkmark" size={14} data-checked={item.checked ? '' : undefined} className={cn('poetic-account-check ml-auto text-ink', item.checked ? 'opacity-100 scale-100' : 'pointer-events-none opacity-0 scale-50')} />
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </Fragment>
+            ))}
+          </div>
         </div>
       </SdkPopoverContent>
     </Popover>

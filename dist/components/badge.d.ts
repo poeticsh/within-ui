@@ -6,4 +6,4 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
     size?: BadgeSize | undefined;
     mono?: boolean | undefined;
 }
-export declare function Badge({ tone, size, mono, className, ...props }: BadgeProps): import("react").JSX.Element;
+export declare function Badge({ tone, size, mono, className, children, ...props }: BadgeProps): import("react").JSX.Element;

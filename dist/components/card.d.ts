@@ -11,4 +11,4 @@ export type AlertTone = 'danger' | 'warning' | 'info' | 'success';
 export interface AlertProps extends HTMLAttributes<HTMLDivElement> {
     tone?: AlertTone | undefined;
 }
-export declare function Alert({ tone, className, ...props }: AlertProps): import("react").JSX.Element;
+export declare function Alert({ tone, className, children, ...props }: AlertProps): import("react").JSX.Element;

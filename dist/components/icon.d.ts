@@ -8,6 +8,7 @@ declare const ICON_REGISTRY: {
     readonly add: IconEntry;
     readonly alert: IconEntry;
     readonly attach: IconEntry;
+    readonly bold: IconEntry;
     readonly book: IconEntry;
     readonly chart: IconEntry;
     readonly checkmark: IconEntry;
@@ -27,10 +28,13 @@ declare const ICON_REGISTRY: {
     readonly flame: IconEntry;
     readonly 'forward-chevron': IconEntry;
     readonly home: IconEntry;
+    readonly italic: IconEntry;
     readonly logout: IconEntry;
+    readonly math: IconEntry;
     readonly minus: IconEntry;
     readonly moon: IconEntry;
     readonly more: IconEntry;
+    readonly paperclip: IconEntry;
     readonly pencil: IconEntry;
     readonly person: IconEntry;
     readonly photo: IconEntry;
@@ -46,8 +50,10 @@ declare const ICON_REGISTRY: {
     readonly square: IconEntry;
     readonly 'star-fill': IconEntry;
     readonly sun: IconEntry;
+    readonly table: IconEntry;
     readonly tag: IconEntry;
     readonly terminal: IconEntry;
+    readonly underline: IconEntry;
     readonly undo: IconEntry;
     readonly upload: IconEntry;
 };

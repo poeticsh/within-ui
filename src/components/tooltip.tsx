@@ -25,94 +25,40 @@ import {
 import { cn } from '../lib/cn'
 import { PopupBubble } from './popup-bubble'
 
-export {
-  createTooltipController,
-  SdkTooltip as Tooltip,
-  SdkTooltipTrigger as TooltipTrigger,
-}
+export { createTooltipController, SdkTooltip as Tooltip, SdkTooltipTrigger as TooltipTrigger }
 
-export interface TooltipArrowProps
-  extends Omit<ComponentProps<typeof SdkTooltipArrow>, 'className'> {
-  className?: string | undefined
-}
+const CONTENT_CLS =
+  'isolate z-50 overflow-visible rounded-lg border border-transparent bg-transparent px-2.5 py-1.5 text-[11px] font-medium leading-snug text-primary-fg'
 
+export interface TooltipArrowProps extends Omit<ComponentProps<typeof SdkTooltipArrow>, 'className'> { className?: string | undefined }
 export function TooltipArrow({ className, ...props }: TooltipArrowProps) {
   return <SdkTooltipArrow className={cn(className)} {...props} />
 }
 
-export interface TooltipShortcutProps
-  extends Omit<ComponentProps<typeof SdkTooltipShortcut>, 'className'> {
-  className?: string | undefined
-}
-
+export interface TooltipShortcutProps extends Omit<ComponentProps<typeof SdkTooltipShortcut>, 'className'> { className?: string | undefined }
 export function TooltipShortcut({ className, ...props }: TooltipShortcutProps) {
-  return (
-    <SdkTooltipShortcut
-      className={cn('ml-1.5 inline-flex items-center font-mono text-[10px] opacity-65', className)}
-      {...props}
-    />
-  )
+  return <SdkTooltipShortcut className={cn('ml-1.5 inline-flex items-center font-mono text-[10px] opacity-65', className)} {...props} />
 }
 
-export interface TooltipContentProps
-  extends Omit<ComponentProps<typeof SdkTooltipContent>, 'className'> {
+export interface TooltipContentProps extends Omit<ComponentProps<typeof SdkTooltipContent>, 'className'> {
   className?: string | undefined
   arrow?: boolean | undefined
 }
-
-export function TooltipContent({
-  className,
-  arrow = true,
-  sideOffset,
-  collisionPadding = 10,
-  arrowPadding = 10,
-  children,
-  ...props
-}: TooltipContentProps) {
-  const resolvedSideOffset = sideOffset ?? (arrow ? 8 : 6)
-
+export function TooltipContent({ className, arrow = true, sideOffset, collisionPadding = 10, arrowPadding = 10, children, ...props }: TooltipContentProps) {
   return (
-    <SdkTooltipContent
-      sideOffset={resolvedSideOffset}
-      collisionPadding={collisionPadding}
-      arrowPadding={arrowPadding}
-      className={cn(
-        'isolate z-50 overflow-visible rounded-lg border border-transparent bg-transparent px-2.5 py-1.5 text-[11px] font-medium leading-snug text-primary-fg',
-        className,
-      )}
-      {...props}
-    >
-      {typeof children === 'function' ? (
-        (state) => (
-          <>
-            <PopupBubble tone="tooltip" arrow={arrow} />
-            {children(state)}
-          </>
-        )
-      ) : (
-        <>
-          <PopupBubble tone="tooltip" arrow={arrow} />
-          {children}
-        </>
-      )}
+    <SdkTooltipContent sideOffset={sideOffset ?? (arrow ? 8 : 6)} collisionPadding={collisionPadding} arrowPadding={arrowPadding} className={cn(CONTENT_CLS, className)} {...props}>
+      {typeof children === 'function' ? (state) => <><PopupBubble tone="tooltip" arrow={arrow} />{children(state)}</> : <><PopupBubble tone="tooltip" arrow={arrow} />{children}</>}
     </SdkTooltipContent>
   )
 }
 
-interface TooltipGroupPayload {
-  id: string
-  content: ReactNode
-  shortcut?: string | undefined
-  getTriggerEl: () => HTMLElement | null
-}
-
-interface TooltipGroupContextValue {
+interface TooltipGroupPayload { id: string; content: ReactNode; shortcut?: string | undefined; getTriggerEl: () => HTMLElement | null }
+interface TooltipGroupCtx {
   controller: TooltipController<TooltipGroupPayload>
   registerTrigger: (el: HTMLElement) => void
   unregisterTrigger: (el: HTMLElement) => void
 }
-
-const TooltipGroupContext = createContext<TooltipGroupContextValue | null>(null)
+const TooltipGroupContext = createContext<TooltipGroupCtx | null>(null)
 
 export interface TooltipGroupProps {
   children: ReactNode
@@ -146,120 +92,59 @@ export function TooltipGroup({
   contentClassName,
 }: TooltipGroupProps) {
   const [controller] = useState(() => createTooltipController<TooltipGroupPayload>())
-  const triggersRef = useRef<Set<HTMLElement>>(new Set())
+  const triggersRef = useRef(new Set<HTMLElement>())
   const contentRef = useRef<HTMLDivElement | null>(null)
   const isOpenRef = useRef(false)
-  const prevPayloadIdRef = useRef<string | null>(null)
-  const switchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
+  const prevIdRef = useRef<string | null>(null)
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [activePayload, setActivePayload] = useState<TooltipGroupPayload | undefined>(undefined)
   const [switching, setSwitching] = useState(false)
 
-  const registerTrigger = useCallback((el: HTMLElement) => {
-    triggersRef.current.add(el)
-  }, [])
-
-  const unregisterTrigger = useCallback((el: HTMLElement) => {
-    triggersRef.current.delete(el)
-  }, [])
+  const registerTrigger = useCallback((el: HTMLElement) => { triggersRef.current.add(el) }, [])
+  const unregisterTrigger = useCallback((el: HTMLElement) => { triggersRef.current.delete(el) }, [])
 
   const groupAnchor = useMemo(() => {
     if (anchor !== 'group') return undefined
     return {
       getBoundingClientRect(): DOMRect {
-        let left = Number.POSITIVE_INFINITY
-        let top = Number.POSITIVE_INFINITY
-        let right = Number.NEGATIVE_INFINITY
-        let bottom = Number.NEGATIVE_INFINITY
-
+        let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity
         for (const el of triggersRef.current) {
           const r = el.getBoundingClientRect()
-          if (r.width === 0 && r.height === 0) continue
-          if (r.left < left) left = r.left
-          if (r.top < top) top = r.top
-          if (r.right > right) right = r.right
-          if (r.bottom > bottom) bottom = r.bottom
+          if (!r.width && !r.height) continue
+          left = Math.min(left, r.left); top = Math.min(top, r.top)
+          right = Math.max(right, r.right); bottom = Math.max(bottom, r.bottom)
         }
-
-        if (!Number.isFinite(left)) {
-          return {
-            left: 0,
-            top: 0,
-            right: 0,
-            bottom: 0,
-            width: 0,
-            height: 0,
-            x: 0,
-            y: 0,
-            toJSON() {
-              return this
-            },
-          } as DOMRect
-        }
-        const width = right - left
-        const height = bottom - top
-        return {
-          left,
-          top,
-          right,
-          bottom,
-          width,
-          height,
-          x: left,
-          y: top,
-          toJSON() {
-            return this
-          },
-        } as DOMRect
+        const rect = Number.isFinite(left)
+          ? { left, top, right, bottom, width: right - left, height: bottom - top, x: left, y: top }
+          : { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0, x: 0, y: 0 }
+        return { ...rect, toJSON() { return this } } as DOMRect
       },
     }
   }, [anchor])
 
-  const updateGroupArrowPosition = useCallback(() => {
+  const updateArrow = useCallback(() => {
     if (anchor !== 'group') return
-    const contentEl = contentRef.current
-    const triggerEl = activePayload?.getTriggerEl()
-    if (!contentEl || !triggerEl) return
-
-    const contentRect = contentEl.getBoundingClientRect()
-    const triggerRect = triggerEl.getBoundingClientRect()
-    if (contentRect.width === 0 && contentRect.height === 0) return
-
-    const resolvedSide = contentEl.getAttribute('data-side') ?? 'top'
-    const isVertical = resolvedSide === 'top' || resolvedSide === 'bottom'
-
-    if (isVertical) {
-      const target = triggerRect.left + triggerRect.width / 2 - contentRect.left
-      const max = Math.max(arrowPadding, contentRect.width - arrowPadding)
-      const clamped = Math.min(Math.max(target, arrowPadding), max)
-      contentEl.style.setProperty('--poetic-group-arrow-pos', `${clamped}px`)
-    } else {
-      const target = triggerRect.top + triggerRect.height / 2 - contentRect.top
-      const max = Math.max(arrowPadding, contentRect.height - arrowPadding)
-      const clamped = Math.min(Math.max(target, arrowPadding), max)
-      contentEl.style.setProperty('--poetic-group-arrow-pos', `${clamped}px`)
-    }
+    const cEl = contentRef.current, tEl = activePayload?.getTriggerEl()
+    if (!cEl || !tEl) return
+    const cr = cEl.getBoundingClientRect(), tr = tEl.getBoundingClientRect()
+    if (!cr.width && !cr.height) return
+    const s = cEl.getAttribute('data-side') ?? 'top'
+    const vert = s === 'top' || s === 'bottom'
+    const target = vert ? tr.left + tr.width / 2 - cr.left : tr.top + tr.height / 2 - cr.top
+    const span = vert ? cr.width : cr.height
+    cEl.style.setProperty('--poetic-group-arrow-pos', `${Math.min(Math.max(target, arrowPadding), Math.max(arrowPadding, span - arrowPadding))}px`)
   }, [anchor, activePayload, arrowPadding])
 
   useLayoutEffect(() => {
     if (anchor !== 'group' || !activePayload) return
-    updateGroupArrowPosition()
-    const frame = requestAnimationFrame(updateGroupArrowPosition)
+    updateArrow()
+    const frame = requestAnimationFrame(updateArrow)
     return () => cancelAnimationFrame(frame)
-  }, [anchor, activePayload, updateGroupArrowPosition])
+  }, [anchor, activePayload, updateArrow])
 
-  useEffect(() => {
-    return () => {
-      if (switchTimerRef.current) clearTimeout(switchTimerRef.current)
-    }
-  }, [])
+  useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current) }, [])
 
-  const ctx = useMemo<TooltipGroupContextValue>(
-    () => ({ controller, registerTrigger, unregisterTrigger }),
-    [controller, registerTrigger, unregisterTrigger],
-  )
-
-  const resolvedSideOffset = sideOffset ?? (arrow ? 8 : 6)
+  const ctx = useMemo<TooltipGroupCtx>(() => ({ controller, registerTrigger, unregisterTrigger }), [controller, registerTrigger, unregisterTrigger])
 
   return (
     <TooltipGroupContext.Provider value={ctx}>
@@ -271,26 +156,16 @@ export function TooltipGroup({
         disabled={disabled}
         onOpenChange={(open) => {
           isOpenRef.current = open
-          if (!open) {
-            prevPayloadIdRef.current = null
-            setSwitching(false)
-          }
+          if (!open) { prevIdRef.current = null; setSwitching(false) }
         }}
-        onPayloadChange={(rawPayload) => {
-          const next = rawPayload as TooltipGroupPayload | undefined
-          const prevId = prevPayloadIdRef.current
-
-          if (isOpenRef.current && prevId && next && next.id !== prevId) {
+        onPayloadChange={(raw) => {
+          const next = raw as TooltipGroupPayload | undefined
+          if (isOpenRef.current && prevIdRef.current && next && next.id !== prevIdRef.current) {
             setSwitching(true)
-            if (switchTimerRef.current) clearTimeout(switchTimerRef.current)
-            switchTimerRef.current = setTimeout(() => {
-              setSwitching(false)
-            }, 220)
-          } else {
-            setSwitching(false)
-          }
-
-          prevPayloadIdRef.current = next?.id ?? null
+            if (timerRef.current) clearTimeout(timerRef.current)
+            timerRef.current = setTimeout(() => setSwitching(false), 220)
+          } else setSwitching(false)
+          prevIdRef.current = next?.id ?? null
           setActivePayload(next)
         }}
       >
@@ -298,106 +173,52 @@ export function TooltipGroup({
           ref={contentRef}
           side={side}
           align={align}
-          sideOffset={resolvedSideOffset}
+          sideOffset={sideOffset ?? (arrow ? 8 : 6)}
           {...(alignOffset !== undefined ? { alignOffset } : {})}
           collisionPadding={collisionPadding}
           arrowPadding={arrowPadding}
           {...(groupAnchor !== undefined ? { anchor: groupAnchor } : {})}
           data-group-arrow={anchor === 'group' ? '' : undefined}
           data-switching={switching ? '' : undefined}
-          className={cn(
-            'isolate z-50 overflow-visible rounded-lg border border-transparent bg-transparent px-2.5 py-1.5 text-[11px] font-medium leading-snug text-primary-fg',
-            contentClassName,
-          )}
+          className={cn(CONTENT_CLS, contentClassName)}
         >
-          {(state) => {
-            const payload = state.payload
-            return (
-              <>
-                <PopupBubble tone="tooltip" arrow={arrow} />
-                {payload ? (
-                  <>
-                    {payload.content}
-                    {payload.shortcut ? (
-                      <TooltipShortcut shortcut={payload.shortcut} />
-                    ) : null}
-                  </>
-                ) : null}
-              </>
-            )
-          }}
+          {({ payload }) => (
+            <>
+              <PopupBubble tone="tooltip" arrow={arrow} />
+              {payload && <>{payload.content}{payload.shortcut && <TooltipShortcut shortcut={payload.shortcut} />}</>}
+            </>
+          )}
         </SdkTooltipContent>
       </SdkTooltip>
     </TooltipGroupContext.Provider>
   )
 }
 
-export interface TooltipGroupTriggerProps
-  extends Omit<ComponentProps<typeof SdkTooltipTrigger>, 'controller' | 'payload'> {
+export interface TooltipGroupTriggerProps extends Omit<ComponentProps<typeof SdkTooltipTrigger>, 'controller' | 'payload'> {
   tooltip: ReactNode
   shortcut?: string | undefined
   id?: string | undefined
 }
 
-export function TooltipGroupTrigger({
-  tooltip,
-  shortcut,
-  id: explicitId,
-  ref,
-  ...props
-}: TooltipGroupTriggerProps) {
+export function TooltipGroupTrigger({ tooltip, shortcut, id: explicitId, ref, ...props }: TooltipGroupTriggerProps) {
   const ctx = useContext(TooltipGroupContext)
-  if (!ctx) {
-    throw new Error('TooltipGroupTrigger must be used inside a TooltipGroup')
-  }
-
-  const generatedId = useId()
-  const id = explicitId ?? generatedId
+  if (!ctx) throw new Error('TooltipGroupTrigger must be used inside a TooltipGroup')
+  const id = explicitId ?? useId()
   const elRef = useRef<HTMLElement | null>(null)
 
   const setRef = useCallback(
     (node: HTMLButtonElement | null) => {
-      if (elRef.current && elRef.current !== node) {
-        ctx.unregisterTrigger(elRef.current)
-      }
+      if (elRef.current && elRef.current !== node) ctx.unregisterTrigger(elRef.current)
       elRef.current = node
-      if (node) {
-        ctx.registerTrigger(node)
-      }
-      if (typeof ref === 'function') {
-        ref(node)
-      } else if (ref && 'current' in ref) {
-        ;(ref as { current: HTMLButtonElement | null }).current = node
-      }
+      if (node) ctx.registerTrigger(node)
+      if (typeof ref === 'function') ref(node)
+      else if (ref && 'current' in ref) (ref as { current: HTMLButtonElement | null }).current = node
     },
     [ctx, ref],
   )
 
-  useEffect(() => {
-    return () => {
-      if (elRef.current) {
-        ctx.unregisterTrigger(elRef.current)
-        elRef.current = null
-      }
-    }
-  }, [ctx])
+  useEffect(() => () => { if (elRef.current) { ctx.unregisterTrigger(elRef.current); elRef.current = null } }, [ctx])
+  const payload = useMemo<TooltipGroupPayload>(() => ({ id, content: tooltip, shortcut, getTriggerEl: () => elRef.current }), [id, tooltip, shortcut])
 
-  const payload = useMemo<TooltipGroupPayload>(
-    () => ({
-      id,
-      content: tooltip,
-      shortcut,
-      getTriggerEl: () => elRef.current,
-    }),
-    [id, tooltip, shortcut],
-  )
-
-  return (
-    <SdkTooltipTrigger
-      ref={setRef}
-      controller={ctx.controller}
-      payload={payload}
-      {...props}
-    />
-  )
+  return <SdkTooltipTrigger ref={setRef} controller={ctx.controller} payload={payload} {...props} />
 }

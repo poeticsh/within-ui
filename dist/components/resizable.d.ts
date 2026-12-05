@@ -27,4 +27,4 @@ export interface ResizableSidebarProps extends Omit<SplitPaneProps, 'orientation
     mainClassName?: string | undefined;
 }
 export declare function ResizableSidebar({ sidebar, children, defaultSize, minSize, maxSize, collapsible, collapsedSize, handleLabel, sidebarClassName, mainClassName, className, ...props }: ResizableSidebarProps): import("react").JSX.Element;
-export { SplitPane as Resizable, SplitPaneHandle as ResizableHandle, SplitPanePanel as ResizablePanel, };
+export { SplitPane as Resizable, SplitPaneHandle as ResizableHandle, SplitPanePanel as ResizablePanel };

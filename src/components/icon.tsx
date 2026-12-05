@@ -34,15 +34,21 @@ import Trash from 'kubai-icons-react/icons/trash'
 import TriangleAlert from 'kubai-icons-react/icons/triangle-alert'
 import User from 'kubai-icons-react/icons/user'
 import ArrowUpDown from 'kubai-icons-react/line/icons/arrow-up-down'
+import Bold from 'kubai-icons-react/line/icons/bold'
 import Check from 'kubai-icons-react/line/icons/check'
 import ChevronDown from 'kubai-icons-react/line/icons/chevron-down'
 import ChevronLeft from 'kubai-icons-react/line/icons/chevron-left'
 import ChevronRight from 'kubai-icons-react/line/icons/chevron-right'
+import Italic from 'kubai-icons-react/line/icons/italic'
 import Minus from 'kubai-icons-react/line/icons/minus'
 import MoreHorizontal from 'kubai-icons-react/line/icons/more-horizontal'
+import PaperclipLine from 'kubai-icons-react/line/icons/paperclip'
 import Play from 'kubai-icons-react/line/icons/play'
 import Plus from 'kubai-icons-react/line/icons/plus'
 import RotateCw from 'kubai-icons-react/line/icons/rotate-cw'
+import Sigma from 'kubai-icons-react/line/icons/sigma'
+import Table from 'kubai-icons-react/line/icons/table'
+import Underline from 'kubai-icons-react/line/icons/underline'
 import Undo from 'kubai-icons-react/line/icons/undo'
 import X from 'kubai-icons-react/line/icons/x'
 import type { KubaiIconComponent, KubaiIconProps } from 'kubai-icons-react'
@@ -63,6 +69,7 @@ const ICON_REGISTRY = {
   add: line(Plus),
   alert: layered(TriangleAlert),
   attach: layered(Paperclip),
+  bold: line(Bold),
   book: layered(BookOpen),
   chart: layered(ChartBar),
   checkmark: line(Check),
@@ -82,10 +89,13 @@ const ICON_REGISTRY = {
   flame: layered(Flame),
   'forward-chevron': line(ChevronRight),
   home: layered(Home),
+  italic: line(Italic),
   logout: layered(LogOut),
+  math: line(Sigma),
   minus: line(Minus),
   moon: layered(Moon),
   more: line(MoreHorizontal),
+  paperclip: line(PaperclipLine),
   pencil: layered(Pencil),
   person: layered(User),
   photo: layered(Image),
@@ -101,8 +111,10 @@ const ICON_REGISTRY = {
   square: layered(CheckboxIcon),
   'star-fill': layered(Star),
   sun: layered(Sun),
+  table: line(Table),
   tag: layered(Tag),
   terminal: layered(Terminal),
+  underline: line(Underline),
   undo: line(Undo),
   upload: layered(CloudUpload),
 } as const satisfies Record<string, IconEntry>

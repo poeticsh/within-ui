@@ -1,4 +1,4 @@
-import { RichEditor, type RichEditorHighlight } from '@poetic/ui'
+import { RichEditor, type RichEditorHighlight } from '@poetic/ui/editor'
 import { useState } from 'react'
 
 const TEXT = 'Mitochondria produce ATP through oxidative phosphorylation.'

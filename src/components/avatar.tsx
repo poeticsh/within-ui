@@ -7,14 +7,15 @@ import {
 } from '@ui-sdk/react/avatar'
 import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '../lib/cn'
+import { DewLayers, type DewTone } from '../lib/dew'
 
 export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg'
 
 const AVATAR_SIZES: Record<AvatarSize, string> = {
-  xs: 'h-6 w-6 p-[2px] text-[10px]',
-  sm: 'h-8 w-8 p-[2.5px] text-xs',
-  md: 'h-10 w-10 p-[3px] text-sm',
-  lg: 'h-12 w-12 p-[3.5px] text-base',
+  xs: 'h-6 w-6 text-[10px]',
+  sm: 'h-8 w-8 text-xs',
+  md: 'h-10 w-10 text-sm',
+  lg: 'h-12 w-12 text-base',
 }
 
 const DETERMINISTIC_TONES = [
@@ -25,6 +26,14 @@ const DETERMINISTIC_TONES = [
   'bg-danger-soft text-danger-ink',
 ] as const
 
+const DETERMINISTIC_DEW_TONES: readonly DewTone[] = [
+  'white',
+  'info',
+  'success',
+  'warning',
+  'danger',
+]
+
 export function avatarInitials(name?: string | undefined): string {
   if (!name) return '?'
   const parts = name.trim().split(/\s+/).filter(Boolean)
@@ -33,13 +42,17 @@ export function avatarInitials(name?: string | undefined): string {
   return `${parts[0]![0] ?? ''}${parts[parts.length - 1]![0] ?? ''}`.toUpperCase()
 }
 
-export function avatarToneClass(seed?: string | undefined): string {
-  if (!seed) return DETERMINISTIC_TONES[0]
+function hashSeed(seed: string): number {
   let hash = 0
   for (let i = 0; i < seed.length; i += 1) {
     hash = (hash * 31 + seed.charCodeAt(i)) | 0
   }
-  return DETERMINISTIC_TONES[Math.abs(hash) % DETERMINISTIC_TONES.length]!
+  return Math.abs(hash)
+}
+
+export function avatarToneClass(seed?: string | undefined): string {
+  if (!seed) return DETERMINISTIC_TONES[0]
+  return DETERMINISTIC_TONES[hashSeed(seed) % DETERMINISTIC_TONES.length]!
 }
 
 export interface AvatarProps
@@ -49,6 +62,7 @@ export interface AvatarProps
   name?: string | undefined
   initials?: string | undefined
   size?: AvatarSize | undefined
+  tone?: DewTone | undefined
   deterministicColor?: boolean | undefined
   className?: string | undefined
   children?: ReactNode | undefined
@@ -60,6 +74,7 @@ export function Avatar({
   name,
   initials,
   size = 'sm',
+  tone,
   deterministicColor = true,
   className,
   children,
@@ -67,21 +82,25 @@ export function Avatar({
 }: AvatarProps) {
   const label = alt ?? name ?? ''
   const resolvedInitials = initials ?? avatarInitials(name ?? alt)
-  const toneClass = deterministicColor ? avatarToneClass(name ?? alt ?? initials) : 'bg-well text-ink'
+  const seed = name ?? alt ?? initials
+  const resolvedTone: DewTone =
+    tone ?? (deterministicColor && seed ? DETERMINISTIC_DEW_TONES[hashSeed(seed) % DETERMINISTIC_DEW_TONES.length]! : 'white')
 
   return (
     <SdkAvatar
+      data-dew-tone={resolvedTone}
       className={cn(
-        'relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-transparent bg-surface shadow-control select-none',
+        'poetic-dew relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full select-none [--poetic-dew-drop:transparent]',
         AVATAR_SIZES[size],
         className,
       )}
       {...props}
     >
+      <DewLayers />
       {children ?? (
         <>
           {src && <AvatarImage src={src} alt={label} />}
-          <AvatarFallback className={toneClass}>
+          <AvatarFallback className="poetic-dew-ink bg-transparent text-inherit">
             <span aria-hidden="true">{resolvedInitials}</span>
             {label && <span className="sr-only">{label}</span>}
           </AvatarFallback>

@@ -1,4 +1,4 @@
-import { RichEditor } from '@poetic/ui'
+import { RichEditor } from '@poetic/ui/editor'
 
 export default function ReadOnly() {
   return (

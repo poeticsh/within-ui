@@ -12,7 +12,7 @@ const subscribe = (cb: () => void) => {
 const getSlug = () => window.location.hash.replace(/^#\/?/, '')
 
 const linkClass =
-  'block rounded-md px-2.5 py-1.5 text-[13px] text-ink-muted transition-colors hover:bg-well/75 hover:text-ink aria-[current=page]:bg-well aria-[current=page]:font-medium aria-[current=page]:text-ink'
+  'block rounded-[9px] px-2.5 py-1.5 text-[13px] font-medium text-ink-muted transition-colors hover:bg-well/75 hover:text-ink aria-[current=page]:bg-well aria-[current=page]:text-ink'
 
 export function App() {
   const { theme, setTheme } = usePoeticTheme()

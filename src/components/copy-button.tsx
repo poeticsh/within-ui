@@ -29,12 +29,17 @@ export function CopyButton({
   useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current) }, [])
 
   const handleCopy = useCallback(async () => {
-    const text = typeof value === 'function' ? await value() : value
-    await navigator.clipboard.writeText(text)
     setCopied(true)
-    onCopied?.()
     if (timerRef.current) clearTimeout(timerRef.current)
     timerRef.current = setTimeout(() => setCopied(false), feedbackMs)
+    try {
+      const text = typeof value === 'function' ? await value() : value
+      await navigator.clipboard.writeText(text)
+      onCopied?.()
+    } catch {
+      if (timerRef.current) clearTimeout(timerRef.current)
+      setCopied(false)
+    }
   }, [value, feedbackMs, onCopied])
 
   if (iconOnly) {

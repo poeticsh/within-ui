@@ -16,6 +16,18 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./editor": {
+      "types": "./dist/editor.d.ts",
+      "default": "./dist/editor.js"
+    },
+    "./charts": {
+      "types": "./dist/charts.d.ts",
+      "default": "./dist/charts.js"
+    },
+    "./tree": {
+      "types": "./dist/tree.d.ts",
+      "default": "./dist/tree.js"
+    },
     "./agent": {
       "types": "./dist/agent.d.ts",
       "default": "./dist/agent.js"
@@ -23,6 +35,10 @@
     "./icons": {
       "types": "./dist/icons.d.ts",
       "default": "./dist/icons.js"
+    },
+    "./dither": {
+      "types": "./dist/lib/dither/index.d.ts",
+      "default": "./dist/lib/dither/index.js"
     },
     "./tokens.css": "./dist/styles/tokens.css"
   },
@@ -32,13 +48,50 @@
   "scripts": {
     "dev": "vite",
     "pixel": "tools/pixel/pixel.py serve tools/pixel/trace",
-    "build": "rm -rf dist && bun build src/index.ts --outdir dist --target browser --format esm --packages external --banner \"'use client';\" && bun build src/agent.ts --outdir dist --target browser --format esm --packages external && bun build src/icons.ts --outdir dist --target browser --format esm --packages external --banner \"'use client';\" && tsc -p tsconfig.build.json && mkdir -p dist/styles && cp src/styles/tokens.css dist/styles/tokens.css",
+    "build": "bun scripts/build.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p workbench",
     "test": "bun test",
     "check:quality": "bun scripts/check-quality.ts",
     "prepublishOnly": "bun run typecheck && bun test && bun run check:quality && bun run build"
   },
   "dependencies": {
+    "@ui-sdk/core": "0.1.0-beta.17",
+    "@ui-sdk/react": "0.1.0-beta.17",
+    "allo-font": "1.0.3",
+    "kubai-icons-react": "^0.17.0",
+    "tailwind-merge": "3.7.1"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "@lexical/code": "^0.53.0",
+    "@lexical/history": "^0.53.0",
+    "@lexical/link": "^0.53.0",
+    "@lexical/list": "^0.53.0",
+    "@lexical/markdown": "^0.53.0",
+    "@lexical/react": "^0.53.0",
+    "@lexical/rich-text": "^0.53.0",
+    "@lexical/selection": "^0.53.0",
+    "@lexical/table": "^0.53.0",
+    "@lexical/utils": "^0.53.0",
+    "katex": "^0.19.0",
+    "lexical": "^0.53.0"
+  },
+  "peerDependenciesMeta": {
+    "@lexical/code": { "optional": true },
+    "@lexical/history": { "optional": true },
+    "@lexical/link": { "optional": true },
+    "@lexical/list": { "optional": true },
+    "@lexical/markdown": { "optional": true },
+    "@lexical/react": { "optional": true },
+    "@lexical/rich-text": { "optional": true },
+    "@lexical/selection": { "optional": true },
+    "@lexical/table": { "optional": true },
+    "@lexical/utils": { "optional": true },
+    "katex": { "optional": true },
+    "lexical": { "optional": true }
+  },
+  "devDependencies": {
     "@lexical/code": "0.53.0",
     "@lexical/history": "0.53.0",
     "@lexical/link": "0.53.0",
@@ -49,19 +102,6 @@
     "@lexical/selection": "0.53.0",
     "@lexical/table": "0.53.0",
     "@lexical/utils": "0.53.0",
-    "@ui-sdk/core": "0.1.0-beta.17",
-    "@ui-sdk/react": "0.1.0-beta.17",
-    "allo-font": "1.0.3",
-    "katex": "0.19.1",
-    "kubai-icons-react": "^0.17.0",
-    "lexical": "0.53.0",
-    "tailwind-merge": "3.7.1"
-  },
-  "peerDependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
-  },
-  "devDependencies": {
     "@tailwindcss/vite": "4.3.5",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/react": "^16.3.0",
@@ -72,7 +112,10 @@
     "@types/react": "^19.2.10",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "6.3.0",
+    "agentation": "3.1.2",
     "jsdom": "^26.1.0",
+    "katex": "0.19.1",
+    "lexical": "0.53.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "tailwindcss": "4.3.5",

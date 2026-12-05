@@ -1,10 +1,8 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
 import type { HTMLAttributes, SVGProps } from 'react'
 import { cn } from '../lib/cn'
-import { DitherShader, isInked } from '../lib/dither'
-import type { DitherColor, DitherShaderProps } from '../lib/dither'
+import { isInked } from '../lib/dither/matrices'
 import { POETIC_MARK_PATH, POETIC_MARK_VIEWBOX } from './brand'
 
 /** Cheap deterministic 0..1 noise per cell and frame. */
@@ -110,77 +108,5 @@ export function TideLoader({ label = 'Loading', className, ...props }: TideLoade
         </svg>
       </span>
     </span>
-  )
-}
-
-// A smooth tone from a slowly swaying waterline; the engine's 4x4 Bayer matrix turns it into pixels.
-const TIDE_FIELD = `
-float field(vec2 uv, vec2 res, float t) {
-  float x = uv.x * res.x / res.y;
-  float swell = sin(x * 3.1 + t * 0.55) * 0.025 + snoise(vec2(x * 1.4, t * 0.08)) * 0.035;
-  float depth = uv.y - (tideLevel + swell);
-  return 1.0 - smoothstep(0.0, tideShore, depth);
-}
-`
-
-export interface TideFieldProps
-  extends Omit<DitherShaderProps, 'field' | 'uniforms' | 'matrix' | 'palette' | 'levels'> {
-  /** Height of the waterline, 0 (empty) to 1 (full). */
-  level?: number | undefined
-  /** How far above the waterline the pixels run out, as a share of the height. */
-  shore?: number | undefined
-  /** Ink of the water. Default the house ink. */
-  ink?: DitherColor | undefined
-  /** Colour above the shore. Default the paper. */
-  paper?: DitherColor | undefined
-}
-
-/** The data-theme of the nearest themed ancestor, kept current, so scoped Paper and Ink sections redraw. */
-function useScopedTheme() {
-  const ref = useRef<HTMLSpanElement>(null)
-  const [theme, setTheme] = useState('')
-  useEffect(() => {
-    const host = ref.current?.closest('[data-theme]') ?? document.documentElement
-    const read = () => setTheme(host.getAttribute('data-theme') ?? '')
-    read()
-    const observer = new MutationObserver(read)
-    observer.observe(host, { attributeFilter: ['data-theme'], attributes: true })
-    return () => observer.disconnect()
-  }, [])
-  return [ref, theme] as const
-}
-
-/**
- * A full-bleed pixel tide for empty states, onboarding and first load: solid ink below a slowly
- * swaying waterline, ordered square pixels thinning across the shore, paper above. Decorative; size
- * it with className, usually `absolute inset-0`, and keep text on the paper side.
- */
-export function TideField({
-  level = 0.3,
-  shore = 0.35,
-  ink = '--dither-ink',
-  paper = '--dither-paper',
-  cell = 4,
-  speed = 1,
-  ...props
-}: TideFieldProps) {
-  const [probe, theme] = useScopedTheme()
-  return (
-    <>
-      <span ref={probe} hidden />
-      <DitherShader
-        key={theme}
-        {...props}
-        cell={cell}
-        speed={speed}
-        matrix="bayer4"
-        field={TIDE_FIELD}
-        palette={[paper, ink]}
-        uniforms={{
-          tideLevel: Math.min(1, Math.max(0, level)),
-          tideShore: Math.max(0.02, shore),
-        }}
-      />
-    </>
   )
 }

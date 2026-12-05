@@ -8,6 +8,7 @@ import {
 } from '@ui-sdk/react/segmented-control'
 import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '../lib/cn'
+import { DewLayers } from '../lib/dew'
 
 export { createSegmentedControlController }
 
@@ -25,7 +26,7 @@ export function SegmentedControl({
   return (
     <SdkSegmentedControl
       className={cn(
-        'inline-flex items-center rounded-lg border border-border bg-well p-0.5 text-xs data-disabled:opacity-50',
+        'poetic-dew-well inline-flex items-center rounded-[12px] p-[3px] text-xs data-disabled:opacity-45',
         className,
       )}
       {...props}
@@ -47,12 +48,15 @@ export function SegmentedControlIndicator({
 }: SegmentedControlIndicatorProps) {
   return (
     <SdkSegmentedControlIndicator
+      data-dew-tone="white"
       className={cn(
-        'rounded-[6px] border border-transparent bg-surface-raised shadow-control',
+        'poetic-dew rounded-[9px] [--poetic-dew-drop:light-dark(oklch(0.2_0.03_265/0.14),oklch(0_0_0/0.65))]',
         className,
       )}
       {...props}
-    />
+    >
+      <DewLayers />
+    </SdkSegmentedControlIndicator>
   )
 }
 
@@ -70,8 +74,8 @@ export function SegmentedControlItem({
   return (
     <SdkSegmentedControlItem
       className={cn(
-        'relative inline-flex cursor-pointer items-center justify-center rounded-[6px] px-2.5 font-medium tracking-[-0.01em] text-ink-muted transition-colors duration-150 select-none hover:text-ink data-checked:text-ink data-disabled:cursor-not-allowed data-disabled:opacity-40',
-        size === 'sm' ? 'min-h-7 text-xs' : 'min-h-8 text-[13px]',
+        'relative inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[9px] px-3 font-medium tracking-[-0.01em] text-ink-muted transition-colors duration-150 select-none hover:text-ink data-checked:text-ink data-disabled:cursor-not-allowed data-disabled:opacity-40',
+        size === 'sm' ? 'min-h-7 text-[12.5px]' : 'min-h-8 text-[13.5px]',
         className,
       )}
       {...props}

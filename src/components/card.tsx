@@ -1,5 +1,6 @@
 import type { HTMLAttributes } from 'react'
 import { cn } from '../lib/cn'
+import { DewLayers } from '../lib/dew'
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   interactive?: boolean | undefined
@@ -7,9 +8,9 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const CARD_VARIANTS = {
-  raised: 'rounded-xl border border-transparent bg-surface shadow-card',
-  well: 'rounded-xl border border-border bg-well/65',
-  frame: 'rounded-2xl border border-transparent bg-surface shadow-frame',
+  raised: 'rounded-2xl bg-surface shadow-card',
+  well: 'poetic-dew-well rounded-2xl',
+  frame: 'rounded-[20px] bg-surface shadow-frame',
 }
 
 export function Card({
@@ -23,7 +24,7 @@ export function Card({
       className={cn(
         CARD_VARIANTS[variant],
         interactive &&
-          'transition-[box-shadow,transform,background-color] duration-200 ease-out hover:shadow-card-hover',
+          'transition-[box-shadow,background-color] duration-200 ease-out hover:shadow-card-hover',
         className,
       )}
       {...props}
@@ -37,7 +38,7 @@ export function EmptyState({ className, ...props }: EmptyStateProps) {
   return (
     <div
       className={cn(
-        'poetic-playful rounded-xl border border-dashed border-border-strong bg-surface-subtle p-8 text-[13px] font-medium leading-relaxed text-ink-muted',
+        'rounded-2xl bg-surface-subtle p-6 text-[13.5px] leading-[1.45] text-pretty text-ink-muted shadow-[inset_0_0_0_0.5px_var(--poetic-border)]',
         className,
       )}
       {...props}
@@ -47,27 +48,29 @@ export function EmptyState({ className, ...props }: EmptyStateProps) {
 
 export type AlertTone = 'danger' | 'warning' | 'info' | 'success'
 
-const ALERT_TONE_CLASSES: Record<AlertTone, string> = {
-  danger: 'border-danger-edge bg-danger-soft text-danger-ink',
-  warning: 'border-warning-edge bg-warning-soft text-warning-ink',
-  info: 'border-info-edge bg-info-soft text-info-ink',
-  success: 'border-success-edge bg-success-soft text-success-ink',
-}
-
 export interface AlertProps extends HTMLAttributes<HTMLDivElement> {
   tone?: AlertTone | undefined
 }
 
-export function Alert({ tone = 'danger', className, ...props }: AlertProps) {
+export function Alert({ tone = 'danger', className, children, ...props }: AlertProps) {
   return (
     <div
       role="alert"
+      data-tone={tone}
       className={cn(
-        'rounded-lg border px-4 py-3 text-xs leading-relaxed',
-        ALERT_TONE_CLASSES[tone],
+        'flex items-start gap-2.5 rounded-xl bg-surface px-3.5 py-2.5 text-[13px] leading-[1.45] text-ink shadow-card',
         className,
       )}
       {...props}
-    />
+    >
+      <span
+        aria-hidden="true"
+        data-dew-tone={tone}
+        className="poetic-dew mt-[5px] size-2 shrink-0 rounded-full [--poetic-dew-drop:transparent]"
+      >
+        <DewLayers />
+      </span>
+      <div className="min-w-0 flex-1 text-pretty">{children}</div>
+    </div>
   )
 }

@@ -1,113 +1,30 @@
-/**
- * dither-core: the shared engine behind every dithercn component.
- * Import from `@/lib/dither`.
- */
-
+export { BAYER_4, getThresholdMap, isInked, thresholdAt, type DitherMatrix, type ThresholdMap } from './matrices'
+export { cssColor, DEFAULT_PALETTE, MOTION, type DitherColor, type DitherColorName, type DitherPalette, type Rgba } from './tokens'
 export {
-  BAYER_2,
-  BAYER_4,
-  BAYER_8,
-  BLUE_NOISE_64,
-  DITHER_MATRICES,
-  getThresholdMap,
-  isInked,
-  thresholdAt,
-} from "./matrices";
-export type { DitherMatrix, ThresholdMap } from "./matrices";
-
-export {
-  cssColor,
-  DEFAULT_PALETTE,
-  DITHER_COLOR_NAMES,
-  DITHER_COLORS,
-  MOTION,
-} from "./tokens";
-export type {
-  DitherColor,
-  DitherColorName,
-  DitherPalette,
-  Rgba,
-} from "./tokens";
-
-export {
-  BLOOM_LEVELS,
-  BLOOMS,
-  bloomFilter,
-  bloomLayerStyle,
-  bloomStyle,
-  ditherRamp,
-  FILL_VARIANTS,
+  ditherMaskStyle,
   fillStyle,
-  fillTile,
   SERIES_COLORS,
   seriesColor,
-} from "./style";
-export type {
-  Bloom,
-  FillEdge,
-  FillStyleOptions,
-  FillTile,
-  FillVariant,
-  RampOptions,
-  RampTile,
-} from "./style";
-
+  type Bloom,
+  type DitherMaskStyleOptions,
+  type FillEdge,
+  type FillStyleOptions,
+  type FillVariant,
+} from './style'
+export { readDitherCell } from './color'
+export { useFrameLoop, usePrefersReducedMotion, type FrameLoopCallback, type FrameLoopOptions, type FrameLoopState } from './motion'
+export { DitherShader, type DitherShaderProps, type DitherShaderState, type DitherUniforms, type ShaderUniformValue } from './shader'
+export { BloomGroup, FillPattern, type BloomGroupProps, type FillPatternProps, type FillRamp } from './fill'
 export {
-  readDitherCell,
-  resolveColor,
-  subscribeToTheme,
-  useDitherColors,
-} from "./color";
-
-export {
-  useDocumentVisible,
-  useFrameLoop,
-  useInView,
-  usePrefersReducedMotion,
-} from "./motion";
-export type {
-  FrameLoopCallback,
-  FrameLoopOptions,
-  FrameLoopState,
-} from "./motion";
-
-export { DitherShader, MAX_LIVE_CONTEXTS } from "./shader";
-export type {
-  DitherShaderProps,
-  DitherShaderState,
-  DitherUniforms,
-  ShaderUniformValue,
-} from "./shader";
-
-export { BloomBox, BloomGroup, FillPattern } from "./fill";
-export type {
-  BloomBoxProps,
-  BloomGroupProps,
-  FillPatternProps,
-  FillRamp,
-} from "./fill";
-
-export {
-  DitherPattern,
-  ditherMask,
-  ditherMaskStyle,
-  ditherPath,
-} from "./pattern";
-export type {
-  DitherMaskOptions,
-  DitherMaskStyleOptions,
-  DitherPatternProps,
-} from "./pattern";
-
-export { DITHER_METHODS, ditherImage } from "./diffuse";
-export type {
-  DiffuseOptions,
-  DiffusionMethod,
-  DiffusionOptions,
-  DitherMethod,
-  ImagePalette,
-  OrderedMethod,
-  OrderedOptions,
-  PaletteColor,
-  PixelBuffer,
-} from "./diffuse";
+  ditherImage,
+  type DiffuseOptions,
+  type DiffusionMethod,
+  type DiffusionOptions,
+  type DitherMethod,
+  type ImagePalette,
+  type OrderedMethod,
+  type OrderedOptions,
+  type PaletteColor,
+  type PixelBuffer,
+} from './diffuse'
+export { TideField, type TideFieldProps } from '../../components/tide-field'

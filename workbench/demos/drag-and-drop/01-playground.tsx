@@ -9,9 +9,8 @@ import {
   ProgressRing,
   ResizableSidebar,
   Separator,
-  SortableTree,
-  type SortableTreeItemData,
 } from '@poetic/ui'
+import { SortableTree, type SortableTreeItemData } from '@poetic/ui/tree'
 import { useState } from 'react'
 
 const INITIAL_TREE: (SortableTreeItemData & { count: number })[] = [

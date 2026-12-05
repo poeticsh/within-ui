@@ -1,5 +1,5 @@
 import { Progress as SdkProgress, ProgressIndicator as SdkProgressIndicator, ProgressLabel as SdkProgressLabel, ProgressTrack as SdkProgressTrack, ProgressValue as SdkProgressValue } from '@ui-sdk/react/progress';
-import type { ComponentProps, HTMLAttributes, ReactNode } from 'react';
+import { type ComponentProps, type HTMLAttributes, type ReactNode } from 'react';
 export type ProgressTone = 'primary' | 'accent' | 'success' | 'warning' | 'danger' | 'info';
 export type ProgressSize = 'xs' | 'sm' | 'md';
 export interface ProgressProps extends Omit<ComponentProps<typeof SdkProgress>, 'className'> {

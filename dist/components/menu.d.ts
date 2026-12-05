@@ -1,12 +1,11 @@
 import { createMenuController, Menu as SdkMenu, MenuCheckboxItem as SdkMenuCheckboxItem, MenuContent as SdkMenuContent, MenuContextTrigger as SdkMenuContextTrigger, MenuGroup as SdkMenuGroup, MenuGroupLabel as SdkMenuGroupLabel, MenuItem as SdkMenuItem, MenuItemIcon as SdkMenuItemIcon, MenuItemIndicator as SdkMenuItemIndicator, MenuRadioGroup as SdkMenuRadioGroup, MenuRadioItem as SdkMenuRadioItem, MenuSeparator as SdkMenuSeparator, MenuShortcut as SdkMenuShortcut, MenuSub as SdkMenuSub, MenuSubContent as SdkMenuSubContent, MenuSubTrigger as SdkMenuSubTrigger, MenuTrigger as SdkMenuTrigger } from '@ui-sdk/react/menu';
 import { type ComponentProps, type ReactNode } from 'react';
 export { createMenuController, SdkMenu as DropdownMenu, SdkMenu as Menu, SdkMenuContextTrigger as MenuContextTrigger, SdkMenuGroup as MenuGroup, SdkMenuSub as MenuSub, SdkMenuTrigger as MenuTrigger, };
-type SdkMenuRadioGroupOnValueChange = NonNullable<ComponentProps<typeof SdkMenuRadioGroup>['onValueChange']>;
-type SdkMenuRadioGroupChangeDetails = Parameters<SdkMenuRadioGroupOnValueChange>[1];
+type OnValChange = NonNullable<ComponentProps<typeof SdkMenuRadioGroup>['onValueChange']>;
 export type MenuRadioGroupProps<T extends string = string> = Omit<ComponentProps<typeof SdkMenuRadioGroup>, 'value' | 'defaultValue' | 'onValueChange'> & {
     value?: T | null | undefined;
     defaultValue?: T | null | undefined;
-    onValueChange?: ((value: T, details: SdkMenuRadioGroupChangeDetails) => void) | undefined;
+    onValueChange?: ((value: T, details: Parameters<OnValChange>[1]) => void) | undefined;
 };
 export declare function MenuRadioGroup<T extends string = string>({ value, defaultValue, onValueChange, children, ...props }: MenuRadioGroupProps<T>): import("react").JSX.Element;
 export interface MenuContentProps extends Omit<ComponentProps<typeof SdkMenuContent>, 'className'> {

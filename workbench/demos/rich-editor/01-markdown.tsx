@@ -1,4 +1,4 @@
-import { RichEditor } from '@poetic/ui'
+import { RichEditor } from '@poetic/ui/editor'
 import { useState } from 'react'
 
 export default function Markdown() {

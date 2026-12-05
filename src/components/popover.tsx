@@ -51,7 +51,7 @@ export function PopoverContent({
       collisionPadding={collisionPadding}
       arrowPadding={arrowPadding}
       className={cn(
-        'isolate z-50 w-72 overflow-visible overscroll-contain rounded-xl border border-transparent bg-transparent p-4 text-ink',
+        'isolate z-50 w-72 overflow-visible overscroll-contain rounded-[14px] border border-transparent bg-transparent p-4 text-ink',
         className,
       )}
       {...props}

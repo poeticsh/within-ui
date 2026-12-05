@@ -41,7 +41,6 @@ export function LayeredCard({
   ...props
 }: LayeredCardProps) {
   const isDraggable = draggablePayload !== undefined
-
   return (
     <div
       data-slot="layered-card"
@@ -49,26 +48,13 @@ export function LayeredCard({
       onDragStart={
         isDraggable
           ? (e) => {
-              try {
-                e.dataTransfer.effectAllowed = 'move'
-                e.dataTransfer.setData(
-                  'application/x-poetic-card',
-                  JSON.stringify(draggablePayload),
-                )
-              } catch {}
+              try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('application/x-poetic-card', JSON.stringify(draggablePayload)) } catch {}
               e.currentTarget.setAttribute('data-dragging', '')
               onDragPayloadStart?.(draggablePayload)
             }
           : undefined
       }
-      onDragEnd={
-        isDraggable
-          ? (e) => {
-              e.currentTarget.removeAttribute('data-dragging')
-              onDragPayloadEnd?.()
-            }
-          : undefined
-      }
+      onDragEnd={isDraggable ? (e) => { e.currentTarget.removeAttribute('data-dragging'); onDragPayloadEnd?.() } : undefined}
       className={cn(
         'group flex flex-col overflow-hidden rounded-xl border border-transparent bg-surface text-left shadow-card transition-[box-shadow,transform,opacity] duration-200 ease-(--poetic-ease) data-dragging:opacity-55',
         interactive && 'cursor-pointer hover:shadow-card-hover',
@@ -77,31 +63,10 @@ export function LayeredCard({
       )}
       {...props}
     >
-      <div
-        className={cn(
-          'relative h-40 w-full overflow-hidden bg-well/65',
-          stageClassName,
-        )}
-        style={stageBackground ? { background: stageBackground } : undefined}
-      >
-        {layers >= 3 && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-7 top-1.5 bottom-0 rounded-t-[10px] border border-b-0 border-border bg-surface-subtle opacity-70 transition-transform duration-200 ease-(--poetic-ease) group-hover:-translate-y-0.5 motion-reduce:transition-none"
-          />
-        )}
-        {layers >= 2 && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-2.5 right-3.5 left-6 bottom-0 rounded-t-[10px] border border-b-0 border-border bg-surface-subtle transition-transform duration-200 ease-(--poetic-ease) group-hover:-translate-y-0.5 motion-reduce:transition-none"
-          />
-        )}
-        <div
-          className={cn(
-            'absolute top-4 right-5 left-3.5 bottom-0 flex flex-col overflow-hidden rounded-t-[10px] border border-b-0 border-border bg-surface-raised p-3 shadow-control transition-transform duration-200 ease-(--poetic-ease) group-hover:-translate-y-1 motion-reduce:transition-none',
-            sheetClassName,
-          )}
-        >
+      <div className={cn('relative h-40 w-full overflow-hidden bg-well/65', stageClassName)} style={stageBackground ? { background: stageBackground } : undefined}>
+        {layers >= 3 && <div aria-hidden="true" className="pointer-events-none absolute inset-x-7 top-1.5 bottom-0 rounded-t-[10px] border border-b-0 border-border bg-surface-subtle opacity-70 transition-transform duration-200 ease-(--poetic-ease) group-hover:-translate-y-0.5 motion-reduce:transition-none" />}
+        {layers >= 2 && <div aria-hidden="true" className="pointer-events-none absolute top-2.5 right-3.5 left-6 bottom-0 rounded-t-[10px] border border-b-0 border-border bg-surface-subtle transition-transform duration-200 ease-(--poetic-ease) group-hover:-translate-y-0.5 motion-reduce:transition-none" />}
+        <div className={cn('absolute top-4 right-5 left-3.5 bottom-0 flex flex-col overflow-hidden rounded-t-[10px] border border-b-0 border-border bg-surface-raised p-3 shadow-control transition-transform duration-200 ease-(--poetic-ease) group-hover:-translate-y-1 motion-reduce:transition-none', sheetClassName)}>
           {children}
         </div>
       </div>
@@ -110,13 +75,7 @@ export function LayeredCard({
   )
 }
 
-export interface CardStackItemMeta {
-  index: number
-  isTop: boolean
-  isDragging: boolean
-  dragX: number
-  dragY: number
-}
+export interface CardStackItemMeta { index: number; isTop: boolean; isDragging: boolean; dragX: number; dragY: number }
 
 export interface CardStackProps<T> {
   items: readonly T[]
@@ -156,30 +115,18 @@ export function CardStack<T>({
   const pointerIdRef = useRef<number | null>(null)
   const originRef = useRef({ x: 0, y: 0 })
   const activeTargetRef = useRef<Element | null>(null)
-
   const [dragging, setDragging] = useState(false)
   const [offset, setOffset] = useState({ x: 0, y: 0 })
   const [announcement, setAnnouncement] = useState('')
 
-  const announce = useCallback((msg: string) => {
-    setAnnouncement('')
-    queueMicrotask(() => setAnnouncement(msg))
-  }, [])
-
-  const clearDropHighlight = useCallback(() => {
-    if (activeTargetRef.current) {
-      activeTargetRef.current.removeAttribute('data-drop-active')
-      activeTargetRef.current = null
-    }
-  }, [])
-
-  const findDropTarget = useCallback(
-    (x: number, y: number): Element | null => {
+  const announce = useCallback((msg: string) => { setAnnouncement(''); queueMicrotask(() => setAnnouncement(msg)) }, [])
+  const clearDrop = useCallback(() => { activeTargetRef.current?.removeAttribute('data-drop-active'); activeTargetRef.current = null }, [])
+  const findDrop = useCallback(
+    (x: number, y: number) => {
       if (!onDropTarget || typeof document.elementsFromPoint !== 'function') return null
-      const els = document.elementsFromPoint(x, y)
-      for (const el of els) {
-        const match = el.closest(dropTargetSelector)
-        if (match) return match
+      for (const el of document.elementsFromPoint(x, y)) {
+        const m = el.closest(dropTargetSelector)
+        if (m) return m
       }
       return null
     },
@@ -188,192 +135,100 @@ export function CardStack<T>({
 
   const cycleTop = useCallback(
     (direction?: CardStackDirection) => {
-      if (items.length === 0) return
-      const top = items[0]!
+      const top = items[0]
+      if (!top) return
       const label = getLabel?.(top) ?? getKey(top)
-      if (direction && onSwipe) {
-        onSwipe(top, direction)
-        announce(`Swiped ${label} ${direction}`)
-      }
-      if (onCycle) {
-        const nextItems = [...items.slice(1), top]
-        onCycle(top, nextItems)
-        if (!direction) announce(`Sent ${label} to back of stack`)
-      }
+      if (direction && onSwipe) { onSwipe(top, direction); announce(`Swiped ${label} ${direction}`) }
+      if (onCycle) { onCycle(top, [...items.slice(1), top]); if (!direction) announce(`Sent ${label} to back of stack`) }
     },
     [announce, getKey, getLabel, items, onCycle, onSwipe],
   )
 
   const resetDrag = useCallback(() => {
-    pointerIdRef.current = null
-    setDragging(false)
-    setOffset({ x: 0, y: 0 })
-    clearDropHighlight()
+    pointerIdRef.current = null; setDragging(false); setOffset({ x: 0, y: 0 }); clearDrop()
     document.documentElement.removeAttribute('data-poetic-dragging')
-  }, [clearDropHighlight])
+  }, [clearDrop])
 
   useEffect(() => {
     if (!dragging) return
-
-    const onPointerMove = (e: PointerEvent) => {
+    const onMove = (e: PointerEvent) => {
       if (pointerIdRef.current !== e.pointerId) return
-      const dx = e.clientX - originRef.current.x
-      const dy = e.clientY - originRef.current.y
-      setOffset({ x: dx, y: dy })
-
-      const target = findDropTarget(e.clientX, e.clientY)
+      setOffset({ x: e.clientX - originRef.current.x, y: e.clientY - originRef.current.y })
+      const target = findDrop(e.clientX, e.clientY)
       if (target !== activeTargetRef.current) {
-        clearDropHighlight()
-        if (target) {
-          target.setAttribute('data-drop-active', '')
-          activeTargetRef.current = target
-        }
+        clearDrop()
+        if (target) { target.setAttribute('data-drop-active', ''); activeTargetRef.current = target }
       }
     }
-
-    const onPointerUp = (e: PointerEvent) => {
+    const onUp = (e: PointerEvent) => {
       if (pointerIdRef.current !== e.pointerId) return
-      const dx = e.clientX - originRef.current.x
-      const dy = e.clientY - originRef.current.y
-      const target = findDropTarget(e.clientX, e.clientY)
-      const top = items[0]
+      const dx = e.clientX - originRef.current.x, dy = e.clientY - originRef.current.y
+      const target = findDrop(e.clientX, e.clientY), top = items[0]
       resetDrag()
-
       if (!top) return
-      if (target && onDropTarget) {
-        const targetId = target.getAttribute('data-poetic-drop-target') ?? ''
-        if (targetId) {
-          onDropTarget(top, targetId)
-          const label = getLabel?.(top) ?? getKey(top)
-          announce(`Dropped ${label} onto ${targetId}`)
-          return
-        }
+      const targetId = target?.getAttribute('data-poetic-drop-target')
+      if (targetId && onDropTarget) {
+        onDropTarget(top, targetId)
+        announce(`Dropped ${getLabel?.(top) ?? getKey(top)} onto ${targetId}`)
+        return
       }
-
-      const absX = Math.abs(dx)
-      const absY = Math.abs(dy)
-      if (absX >= swipeThreshold && absX >= absY) {
-        cycleTop(dx > 0 ? 'right' : 'left')
-      } else if (allowVerticalSwipe && absY >= swipeThreshold && absY > absX) {
-        cycleTop(dy > 0 ? 'down' : 'up')
-      }
+      if (Math.abs(dx) >= swipeThreshold && Math.abs(dx) >= Math.abs(dy)) cycleTop(dx > 0 ? 'right' : 'left')
+      else if (allowVerticalSwipe && Math.abs(dy) >= swipeThreshold && Math.abs(dy) > Math.abs(dx)) cycleTop(dy > 0 ? 'down' : 'up')
     }
-
-    const onKeyDown = (e: globalThis.KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        resetDrag()
-        announce('Drag canceled')
-      }
-    }
-
-    document.addEventListener('pointermove', onPointerMove)
-    document.addEventListener('pointerup', onPointerUp)
+    const onKey = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); resetDrag(); announce('Drag canceled') } }
+    document.addEventListener('pointermove', onMove)
+    document.addEventListener('pointerup', onUp)
     document.addEventListener('pointercancel', resetDrag)
-    window.addEventListener('keydown', onKeyDown)
+    window.addEventListener('keydown', onKey)
     return () => {
-      document.removeEventListener('pointermove', onPointerMove)
-      document.removeEventListener('pointerup', onPointerUp)
+      document.removeEventListener('pointermove', onMove)
+      document.removeEventListener('pointerup', onUp)
       document.removeEventListener('pointercancel', resetDrag)
-      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('keydown', onKey)
     }
-  }, [
-    allowVerticalSwipe,
-    announce,
-    clearDropHighlight,
-    cycleTop,
-    dragging,
-    findDropTarget,
-    getKey,
-    getLabel,
-    items,
-    onDropTarget,
-    resetDrag,
-    swipeThreshold,
-  ])
+  }, [allowVerticalSwipe, announce, clearDrop, cycleTop, dragging, findDrop, getKey, getLabel, items, onDropTarget, resetDrag, swipeThreshold])
 
   const handlePointerDown = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0 || items.length === 0) return
+    if (e.button !== 0 || !items.length) return
     pointerIdRef.current = e.pointerId
     originRef.current = { x: e.clientX, y: e.clientY }
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId)
-    } catch {}
+    try { e.currentTarget.setPointerCapture(e.pointerId) } catch {}
     document.documentElement.setAttribute('data-poetic-dragging', '')
-    setDragging(true)
-    setOffset({ x: 0, y: 0 })
+    setDragging(true); setOffset({ x: 0, y: 0 })
   }, [items.length])
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent<HTMLDivElement>) => {
-      if (items.length === 0) return
-      if (e.key === 'ArrowRight') {
-        e.preventDefault()
-        cycleTop('right')
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault()
-        cycleTop('left')
-      } else if (allowVerticalSwipe && e.key === 'ArrowUp') {
-        e.preventDefault()
-        cycleTop('up')
-      } else if (allowVerticalSwipe && e.key === 'ArrowDown') {
-        e.preventDefault()
-        cycleTop('down')
-      } else if (e.key === ' ' || e.key === 'Enter') {
-        if (onCycle) {
-          e.preventDefault()
-          cycleTop()
-        }
-      }
+      if (!items.length) return
+      if (e.key === 'ArrowRight') { e.preventDefault(); cycleTop('right') }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); cycleTop('left') }
+      else if (allowVerticalSwipe && e.key === 'ArrowUp') { e.preventDefault(); cycleTop('up') }
+      else if (allowVerticalSwipe && e.key === 'ArrowDown') { e.preventDefault(); cycleTop('down') }
+      else if ((e.key === ' ' || e.key === 'Enter') && onCycle) { e.preventDefault(); cycleTop() }
     },
     [allowVerticalSwipe, cycleTop, items.length, onCycle],
   )
 
-  if (items.length === 0) {
-    return (
-      <div
-        role="region"
-        aria-label={ariaLabel}
-        data-slot="card-stack"
-        className={cn('relative flex min-h-44 items-center justify-center', className)}
-      >
-        {empty ?? null}
-      </div>
-    )
+  if (!items.length) {
+    return <div role="region" aria-label={ariaLabel} data-slot="card-stack" className={cn('relative flex min-h-44 items-center justify-center', className)}>{empty ?? null}</div>
   }
 
   const visible = items.slice(0, Math.max(1, maxVisible))
   const dragProgress = Math.min(1, Math.hypot(offset.x, offset.y) / Math.max(1, swipeThreshold))
 
   return (
-    <div
-      role="region"
-      aria-label={ariaLabel}
-      data-slot="card-stack"
-      data-dragging={dragging ? '' : undefined}
-      className={cn('relative min-h-52 w-full select-none', className)}
-    >
-      <div role="status" aria-live="polite" className="sr-only">
-        {announcement}
-      </div>
-      {[...visible].reverse().map((item, reversedIdx) => {
-        const depth = visible.length - 1 - reversedIdx
+    <div role="region" aria-label={ariaLabel} data-slot="card-stack" data-dragging={dragging ? '' : undefined} className={cn('relative min-h-52 w-full select-none', className)}>
+      <div role="status" aria-live="polite" className="sr-only">{announcement}</div>
+      {[...visible].reverse().map((item, revIdx) => {
+        const depth = visible.length - 1 - revIdx
         const isTop = depth === 0
-        const key = getKey(item)
-        const baseScale = 1 - depth * 0.04
-        const baseY = -depth * 8
-        const scale = isTop
-          ? dragging
-            ? 1.01
-            : 1
-          : baseScale + dragProgress * 0.04
-        const translateY = isTop ? offset.y : baseY + dragProgress * 8
-        const translateX = isTop ? offset.x : 0
-        const rotate = isTop && dragging ? Math.max(-8, Math.min(8, offset.x * 0.04)) : 0
-
+        const scale = isTop ? (dragging ? 1.01 : 1) : 1 - depth * 0.04 + dragProgress * 0.04
+        const ty = isTop ? offset.y : -depth * 8 + dragProgress * 8
+        const tx = isTop ? offset.x : 0
+        const rot = isTop && dragging ? Math.max(-8, Math.min(8, offset.x * 0.04)) : 0
         return (
           <div
-            key={key}
+            key={getKey(item)}
             data-slot="card-stack-item"
             data-top={isTop ? '' : undefined}
             data-depth={depth}
@@ -384,28 +239,19 @@ export function CardStack<T>({
             onKeyDown={isTop ? handleKeyDown : undefined}
             style={{
               zIndex: visible.length - depth,
-              transform: `translate3d(${translateX}px, ${translateY}px, 0) scale(${scale}) rotate(${rotate}deg)`,
+              transform: `translate3d(${tx}px, ${ty}px, 0) scale(${scale}) rotate(${rot}deg)`,
               opacity: isTop ? 1 : Math.max(0.55, 1 - depth * 0.16),
-              touchAction: isTop ? 'none' : undefined,
-              WebkitUserSelect: isTop ? 'none' : undefined,
-              userSelect: isTop ? 'none' : undefined,
+              ...(isTop ? { touchAction: 'none', WebkitUserSelect: 'none', userSelect: 'none' } : {}),
             }}
             className={cn(
               'absolute inset-0 rounded-2xl border border-transparent bg-surface p-4 text-ink shadow-card outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
               isTop && 'cursor-grab bg-surface-raised shadow-card-hover active:cursor-grabbing',
               isTop && dragging && 'shadow-overlay',
-              !dragging &&
-                'transition-[transform,opacity,box-shadow] duration-260 ease-(--poetic-ease) motion-reduce:transition-none',
+              !dragging && 'transition-[transform,opacity,box-shadow] duration-260 ease-(--poetic-ease) motion-reduce:transition-none',
               cardClassName,
             )}
           >
-            {renderItem(item, {
-              index: depth,
-              isTop,
-              isDragging: isTop && dragging,
-              dragX: isTop ? offset.x : 0,
-              dragY: isTop ? offset.y : 0,
-            })}
+            {renderItem(item, { index: depth, isTop, isDragging: isTop && dragging, dragX: isTop ? offset.x : 0, dragY: isTop ? offset.y : 0 })}
           </div>
         )
       })}

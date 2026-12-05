@@ -1,4 +1,4 @@
-import { RichEditor, type RichEditorVariant } from '@poetic/ui'
+import { RichEditor, type RichEditorVariant } from '@poetic/ui/editor'
 
 const VARIANTS: RichEditorVariant[] = ['well', 'canvas', 'mono', 'code']
 

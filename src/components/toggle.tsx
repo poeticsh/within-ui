@@ -16,7 +16,7 @@ export function Toggle({ className, ...props }: ToggleProps) {
   return (
     <SdkToggle
       className={cn(
-        'inline-flex min-h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent bg-surface px-2.5 text-xs font-medium tracking-[-0.01em] text-ink-muted shadow-control transition-[color,background-color,box-shadow,scale] duration-200 ease-(--poetic-ease) will-change-[scale] select-none hover:text-ink hover:shadow-control-hover enabled:active:scale-(--poetic-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 data-pressed:bg-primary data-pressed:text-primary-fg data-pressed:shadow-primary data-disabled:cursor-not-allowed data-disabled:opacity-50',
+        'poetic-tl-secondary inline-flex min-h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] px-2.5 text-[13px] font-medium tracking-[-0.01em] text-ink-muted transition-[color,background-color,box-shadow,scale] duration-150 ease-out will-change-[scale] select-none hover:text-ink enabled:active:scale-(--poetic-press-scale) enabled:active:duration-100 motion-reduce:active:scale-100 data-pressed:border-transparent data-pressed:bg-primary data-pressed:bg-none data-pressed:text-primary-fg data-pressed:shadow-(--poetic-tl-primary-shadow) data-disabled:cursor-not-allowed data-disabled:opacity-45',
         className,
       )}
       {...props}

@@ -15,6 +15,7 @@ import {
 } from '@ui-sdk/react/alert-dialog'
 import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '../lib/cn'
+import { DewLayers } from '../lib/dew'
 
 export {
   confirm,
@@ -26,63 +27,24 @@ export {
   SdkAlertDialogTrigger as AlertDialogTrigger,
 }
 
-export interface AlertDialogBackdropProps
-  extends Omit<ComponentProps<typeof SdkAlertDialogBackdrop>, 'className'> {
-  className?: string | undefined
-}
-
+export interface AlertDialogBackdropProps extends Omit<ComponentProps<typeof SdkAlertDialogBackdrop>, 'className'> { className?: string | undefined }
 export function AlertDialogBackdrop({ className, ...props }: AlertDialogBackdropProps) {
-  return (
-    <SdkAlertDialogBackdrop
-      className={cn('fixed inset-0 bg-backdrop backdrop-blur-[2px]', className)}
-      {...props}
-    />
-  )
+  return <SdkAlertDialogBackdrop className={cn('fixed inset-0 bg-backdrop backdrop-blur-[2px]', className)} {...props} />
 }
 
-export interface AlertDialogContentProps
-  extends Omit<ComponentProps<typeof SdkAlertDialogContent>, 'className'> {
-  className?: string | undefined
-}
-
+export interface AlertDialogContentProps extends Omit<ComponentProps<typeof SdkAlertDialogContent>, 'className'> { className?: string | undefined }
 export function AlertDialogContent({ className, ...props }: AlertDialogContentProps) {
-  return (
-    <SdkAlertDialogContent
-      className={cn(
-        'fixed top-1/2 left-1/2 max-h-[85vh] w-[min(92vw,26rem)] -translate-x-1/2 -translate-y-1/2 overscroll-contain overflow-y-auto rounded-2xl border-0 bg-overlay p-5 text-ink shadow-overlay',
-        className,
-      )}
-      {...props}
-    />
-  )
+  return <SdkAlertDialogContent className={cn('fixed top-1/2 left-1/2 max-h-[85vh] w-[min(92vw,26rem)] -translate-x-1/2 -translate-y-1/2 overscroll-contain overflow-y-auto rounded-[20px] border-0 bg-overlay p-5 text-ink shadow-overlay', className)} {...props} />
 }
 
-export interface AlertDialogTitleProps
-  extends Omit<ComponentProps<typeof SdkAlertDialogTitle>, 'className'> {
-  className?: string | undefined
-}
-
+export interface AlertDialogTitleProps extends Omit<ComponentProps<typeof SdkAlertDialogTitle>, 'className'> { className?: string | undefined }
 export function AlertDialogTitle({ className, ...props }: AlertDialogTitleProps) {
-  return (
-    <SdkAlertDialogTitle
-      className={cn('text-[15px] font-semibold tracking-[-0.015em] text-ink', className)}
-      {...props}
-    />
-  )
+  return <SdkAlertDialogTitle className={cn('text-[15px] font-semibold tracking-[-0.015em] text-ink', className)} {...props} />
 }
 
-export interface AlertDialogDescriptionProps
-  extends Omit<ComponentProps<typeof SdkAlertDialogDescription>, 'className'> {
-  className?: string | undefined
-}
-
+export interface AlertDialogDescriptionProps extends Omit<ComponentProps<typeof SdkAlertDialogDescription>, 'className'> { className?: string | undefined }
 export function AlertDialogDescription({ className, ...props }: AlertDialogDescriptionProps) {
-  return (
-    <SdkAlertDialogDescription
-      className={cn('mt-1.5 text-[13px] leading-relaxed text-ink-muted', className)}
-      {...props}
-    />
-  )
+  return <SdkAlertDialogDescription className={cn('mt-1.5 text-[13px] leading-relaxed text-ink-muted', className)} {...props} />
 }
 
 export interface ConfirmDialogProps {
@@ -102,6 +64,9 @@ export interface ConfirmDialogProps {
   className?: string | undefined
 }
 
+const BTN_CLS =
+  'inline-flex min-h-9 cursor-pointer items-center justify-center rounded-[11px] px-3.5 text-[13.5px] font-medium tracking-[-0.01em] transition-[background-color,box-shadow,scale] duration-150 ease-out enabled:active:scale-(--poetic-press-scale) enabled:active:duration-100 motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-45'
+
 export function ConfirmDialog({
   open,
   defaultOpen,
@@ -119,11 +84,7 @@ export function ConfirmDialog({
   className,
 }: ConfirmDialogProps) {
   return (
-    <SdkAlertDialog
-      {...(open !== undefined ? { open } : {})}
-      {...(defaultOpen !== undefined ? { defaultOpen } : {})}
-      onOpenChange={(next) => onOpenChange?.(next)}
-    >
+    <SdkAlertDialog {...(open !== undefined ? { open } : {})} {...(defaultOpen !== undefined ? { defaultOpen } : {})} onOpenChange={(next) => onOpenChange?.(next)}>
       {trigger && <SdkAlertDialogTrigger render={<span className="inline-flex" />}>{trigger}</SdkAlertDialogTrigger>}
       <AlertDialogBackdrop />
       <AlertDialogContent className={className}>
@@ -131,24 +92,16 @@ export function ConfirmDialog({
         {description && <AlertDialogDescription>{description}</AlertDialogDescription>}
         {children && <div className="mt-4">{children}</div>}
         <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <SdkAlertDialogClose
-            disabled={pending}
-            className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-lg border border-transparent bg-surface-raised px-3.5 text-[13px] font-medium tracking-[-0.01em] text-ink shadow-control transition-[background-color,box-shadow,scale] duration-200 ease-(--poetic-ease) hover:shadow-control-hover enabled:active:scale-(--poetic-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {cancelLabel}
-          </SdkAlertDialogClose>
+          <SdkAlertDialogClose disabled={pending} className={cn('poetic-tl-secondary', BTN_CLS)}>{cancelLabel}</SdkAlertDialogClose>
           <SdkAlertDialogClose
             value="confirm"
             disabled={pending || confirmDisabled}
             action={() => onConfirm()}
-            className={cn(
-              'inline-flex min-h-9 cursor-pointer items-center justify-center rounded-lg border border-transparent px-3.5 text-[13px] font-medium tracking-[-0.01em] shadow-primary transition-[background-color,box-shadow,scale] duration-200 ease-(--poetic-ease) enabled:active:scale-(--poetic-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-50',
-              tone === 'danger'
-                ? 'bg-danger-solid text-danger-fg hover:bg-danger-hover'
-                : 'bg-primary text-primary-fg hover:bg-primary-hover',
-            )}
+            data-dew-tone={tone === 'danger' ? 'danger' : undefined}
+            data-dew-interactive={tone === 'danger' ? '' : undefined}
+            className={cn(BTN_CLS, tone === 'danger' ? 'poetic-dew border border-transparent' : 'poetic-tl-primary')}
           >
-            {confirmLabel}
+            {tone === 'danger' ? <><DewLayers /><span className="poetic-dew-ink">{confirmLabel}</span></> : confirmLabel}
           </SdkAlertDialogClose>
         </div>
       </AlertDialogContent>
