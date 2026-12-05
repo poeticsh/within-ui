@@ -22,14 +22,14 @@ export interface RichEditorHighlight {
 }
 
 const HIGHLIGHT_NAMES: Record<RichEditorHighlightTone, string> = {
-  provenance: 'within-hl-provenance',
-  'cloze-hint': 'within-hl-cloze-hint',
-  'cloze-active': 'within-hl-cloze-active',
-  'entity-a': 'within-hl-entity-a',
-  'entity-b': 'within-hl-entity-b',
-  coach: 'within-hl-coach',
-  deck: 'within-hl-deck',
-  operator: 'within-hl-operator',
+  provenance: 'poetic-hl-provenance',
+  'cloze-hint': 'poetic-hl-cloze-hint',
+  'cloze-active': 'poetic-hl-cloze-active',
+  'entity-a': 'poetic-hl-entity-a',
+  'entity-b': 'poetic-hl-entity-b',
+  coach: 'poetic-hl-coach',
+  deck: 'poetic-hl-deck',
+  operator: 'poetic-hl-operator',
 }
 
 const ALL_HIGHLIGHT_NAMES = Object.values(HIGHLIGHT_NAMES)
@@ -74,8 +74,8 @@ function collectTextSegments(root: HTMLElement): TextSegment[] {
     if (el.nodeType !== Node.ELEMENT_NODE) return
     const htmlEl = el as HTMLElement
     if (htmlEl.getAttribute('data-lexical-decorator') === 'true') {
-      const mathEl = htmlEl.querySelector<HTMLElement>('[data-within-math-len]')
-      if (mathEl) offset += Number(mathEl.dataset.withinMathLen ?? '0')
+      const mathEl = htmlEl.querySelector<HTMLElement>('[data-poetic-math-len]')
+      if (mathEl) offset += Number(mathEl.dataset.poeticMathLen ?? '0')
       return
     }
     const tag = htmlEl.tagName

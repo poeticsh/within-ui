@@ -50,7 +50,7 @@ export function FileUploadTrigger({ className, ...props }: FileUploadTriggerProp
   return (
     <SdkFileInputTrigger
       className={cn(
-        'inline-flex min-h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent bg-surface-raised px-3 text-[13px] font-medium tracking-[-0.01em] text-ink shadow-control transition-[box-shadow,background-color,scale] duration-200 ease-(--within-ease) select-none hover:shadow-control-hover enabled:active:scale-(--within-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 data-disabled:cursor-not-allowed data-disabled:opacity-50',
+        'inline-flex min-h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent bg-surface-raised px-3 text-[13px] font-medium tracking-[-0.01em] text-ink shadow-control transition-[box-shadow,background-color,scale] duration-200 ease-(--poetic-ease) select-none hover:shadow-control-hover enabled:active:scale-(--poetic-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 data-disabled:cursor-not-allowed data-disabled:opacity-50',
         className,
       )}
       {...props}
@@ -139,7 +139,7 @@ export function FileUpload({
             {({ file }) => (
               <>
                 <span className="min-w-0 flex-1 truncate font-medium">{file.name}</span>
-                <span className="within-data shrink-0 text-xs text-ink-muted">
+                <span className="poetic-data shrink-0 text-xs text-ink-muted">
                   {formatFileSize(file.size)}
                 </span>
                 <FileUploadItemRemove />

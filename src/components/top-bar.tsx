@@ -20,11 +20,11 @@ export interface TopBarProps extends Omit<HTMLAttributes<HTMLElement>, 'classNam
 const SOFT_BLUR_MASK = 'linear-gradient(to bottom, black 0%, black 65%, transparent 100%)'
 const STRONG_BLUR_MASK = 'linear-gradient(to bottom, black 0%, black 42%, transparent 82%)'
 const CANVAS_FADE =
-  'linear-gradient(to bottom, color-mix(in oklch, var(--within-canvas) 92%, transparent) 0%, color-mix(in oklch, var(--within-canvas) 74%, transparent) 52%, transparent 100%)'
+  'linear-gradient(to bottom, color-mix(in oklch, var(--poetic-canvas) 92%, transparent) 0%, color-mix(in oklch, var(--poetic-canvas) 74%, transparent) 52%, transparent 100%)'
 
 const ROW_BASE = 'flex min-h-15 items-center gap-2.5 px-7 pt-3.5 pb-2'
 const LAYER_TRANSITION =
-  'transition-[opacity,transform] duration-200 ease-(--within-ease) motion-reduce:transition-none'
+  'transition-[opacity,transform] duration-200 ease-(--poetic-ease) motion-reduce:transition-none'
 
 export const TopBar = forwardRef<HTMLElement, TopBarProps>(function TopBar(
   {

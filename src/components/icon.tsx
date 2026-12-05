@@ -129,7 +129,7 @@ export const Icon = forwardRef<SVGSVGElement, IconProps>(function Icon(
         variant={variant ?? 'outline'}
         strokeWidth={strokeWidth ?? 1.75}
         focusable="false"
-        className={cn('within-icon within-icon-line shrink-0', className)}
+        className={cn('poetic-icon poetic-icon-line shrink-0', className)}
         {...props}
       />
     )
@@ -141,7 +141,7 @@ export const Icon = forwardRef<SVGSVGElement, IconProps>(function Icon(
       trigger={trigger}
       {...(variant !== undefined ? { variant } : {})}
       focusable="false"
-      className={cn('within-icon within-icon-layered shrink-0', className)}
+      className={cn('poetic-icon poetic-icon-layered shrink-0', className)}
       {...props}
     />
   )

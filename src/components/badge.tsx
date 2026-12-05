@@ -38,7 +38,7 @@ export function Badge({
         'inline-flex items-center gap-1 rounded-full border font-medium leading-tight',
         TONE_CLASSES[tone],
         SIZE_CLASSES[size],
-        mono ? 'font-mono tabular-nums' : 'within-playful',
+        mono ? 'font-mono tabular-nums' : 'poetic-playful',
         className,
       )}
       {...props}

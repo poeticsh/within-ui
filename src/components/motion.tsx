@@ -50,9 +50,9 @@ export interface TransitionStageProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const STAGE_CLASSES = {
-  stage: 'within-stage-enter',
-  enter: 'within-enter',
-  pop: 'within-pop-in',
+  stage: 'poetic-stage-enter',
+  enter: 'poetic-enter',
+  pop: 'poetic-pop-in',
 }
 
 export function TransitionStage({

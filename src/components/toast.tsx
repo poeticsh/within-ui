@@ -104,7 +104,7 @@ export function ToastAction({ className, ...props }: ToastActionProps) {
   return (
     <SdkToastAction
       className={cn(
-        'inline-flex min-h-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-transparent bg-primary px-2.5 text-xs font-medium tracking-[-0.01em] text-primary-fg shadow-primary transition-[background-color,scale] duration-150 hover:bg-primary-hover active:scale-(--within-press-scale) motion-reduce:active:scale-100',
+        'inline-flex min-h-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-transparent bg-primary px-2.5 text-xs font-medium tracking-[-0.01em] text-primary-fg shadow-primary transition-[background-color,scale] duration-150 hover:bg-primary-hover active:scale-(--poetic-press-scale) motion-reduce:active:scale-100',
         className,
       )}
       {...props}
@@ -163,7 +163,7 @@ export function StatusBanner({
       role="status"
       aria-live="polite"
       className={cn(
-        'within-enter inline-flex items-center gap-2.5 rounded-full border px-3.5 py-1.5 text-xs font-medium tracking-[-0.01em]',
+        'poetic-enter inline-flex items-center gap-2.5 rounded-full border px-3.5 py-1.5 text-xs font-medium tracking-[-0.01em]',
         floating && 'fixed bottom-5 left-1/2 z-50 -translate-x-1/2',
         BANNER_TONE_CLASSES[tone],
         className,

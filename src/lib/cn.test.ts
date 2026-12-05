@@ -12,7 +12,7 @@ describe('cn', () => {
     )
   })
 
-  test('resolves Within custom shadow tokens and text/bg overrides', () => {
+  test('resolves Poetic custom shadow tokens and text/bg overrides', () => {
     expect(cn('bg-surface-raised text-ink-muted shadow-control', 'bg-white/20 text-inherit shadow-none')).toBe(
       'bg-white/20 text-inherit shadow-none',
     )

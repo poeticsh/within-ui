@@ -3,7 +3,7 @@ import { JSDOM } from 'jsdom'
 import { createRef } from 'react'
 import { type MathDelimiters, renderTex, renderTexToMathML } from './math-node'
 import { RichEditor, type RichEditorHandle } from './rich-editor'
-import { TABLE_TRANSFORMER, WITHIN_MARKDOWN_TRANSFORMERS } from './transformers'
+import { TABLE_TRANSFORMER, POETIC_MARKDOWN_TRANSFORMERS } from './transformers'
 
 let dom: JSDOM
 const savedGlobals = new Map<string, PropertyDescriptor | undefined>()
@@ -94,9 +94,9 @@ describe('RichEditor math and transformers', () => {
     expect(renderTexToMathML('x^2', false)).toContain('<math')
   })
 
-  test('WITHIN_MARKDOWN_TRANSFORMERS includes table and math transformers', () => {
-    expect(WITHIN_MARKDOWN_TRANSFORMERS).toContain(TABLE_TRANSFORMER)
-    expect(WITHIN_MARKDOWN_TRANSFORMERS.length).toBeGreaterThan(8)
+  test('POETIC_MARKDOWN_TRANSFORMERS includes table and math transformers', () => {
+    expect(POETIC_MARKDOWN_TRANSFORMERS).toContain(TABLE_TRANSFORMER)
+    expect(POETIC_MARKDOWN_TRANSFORMERS.length).toBeGreaterThan(8)
   })
 
   test('round-trips standard markdown math while preserving currency and cloze syntax', () => {
@@ -212,20 +212,20 @@ describe('RichEditor math and transformers', () => {
           highlights={[{ id: 'h1', start: 0, end: 5, tone: 'cloze-active' }]}
         />,
       )
-      expect(fakeHighlights.get('within-hl-cloze-active')?.size).toBe(1)
+      expect(fakeHighlights.get('poetic-hl-cloze-active')?.size).toBe(1)
 
       const b = rtl.render(<RichEditor defaultValue="Sibling without highlights" />)
-      expect(fakeHighlights.get('within-hl-cloze-active')?.size).toBe(1)
+      expect(fakeHighlights.get('poetic-hl-cloze-active')?.size).toBe(1)
 
       await rtl.act(async () => {
         b.unmount()
       })
-      expect(fakeHighlights.get('within-hl-cloze-active')?.size).toBe(1)
+      expect(fakeHighlights.get('poetic-hl-cloze-active')?.size).toBe(1)
 
       await rtl.act(async () => {
         a.unmount()
       })
-      expect(fakeHighlights.has('within-hl-cloze-active')).toBe(false)
+      expect(fakeHighlights.has('poetic-hl-cloze-active')).toBe(false)
     } finally {
       ;(globalThis as { CSS?: unknown }).CSS = prevCss
       ;(globalThis as { Highlight?: unknown }).Highlight = prevHl

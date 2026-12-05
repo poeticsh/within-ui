@@ -143,7 +143,7 @@ var Icon = forwardRef(function Icon({ name, size = 16, trigger = "none", variant
       variant: variant ?? "outline",
       strokeWidth: strokeWidth ?? 1.75,
       focusable: "false",
-      className: cn("within-icon within-icon-line shrink-0", className),
+      className: cn("poetic-icon poetic-icon-line shrink-0", className),
       ...props
     });
   }
@@ -153,7 +153,7 @@ var Icon = forwardRef(function Icon({ name, size = 16, trigger = "none", variant
     trigger,
     ...variant !== undefined ? { variant } : {},
     focusable: "false",
-    className: cn("within-icon within-icon-layered shrink-0", className),
+    className: cn("poetic-icon poetic-icon-layered shrink-0", className),
     ...props
   });
 });
@@ -288,7 +288,7 @@ function PopupBubble({
       const edgeLength = side === "top" || side === "bottom" ? width : height;
       const computed = getComputedStyle(parent);
       const radius = Number.parseFloat(computed.borderTopLeftRadius) || 0;
-      const rawOffset = parent.style.getPropertyValue("--within-group-arrow-pos") || parent.style.getPropertyValue("--arrow-offset") || computed.getPropertyValue("--arrow-offset");
+      const rawOffset = parent.style.getPropertyValue("--poetic-group-arrow-pos") || parent.style.getPropertyValue("--arrow-offset") || computed.getPropertyValue("--arrow-offset");
       const arrowOffset = parseOffset(rawOffset, edgeLength);
       const d = buildBubblePath({
         width,
@@ -322,7 +322,7 @@ function PopupBubble({
     "data-slot": "popup-bubble",
     "data-tone": tone,
     "data-arrow": arrow ? "" : undefined,
-    className: "within-popup-bubble pointer-events-none absolute inset-0 -z-10 h-full w-full overflow-visible",
+    className: "poetic-popup-bubble pointer-events-none absolute inset-0 -z-10 h-full w-full overflow-visible",
     children: /* @__PURE__ */ jsx2("path", {
       ref: pathRef,
       vectorEffect: "non-scaling-stroke"
@@ -406,7 +406,7 @@ function CheckIcon({ visible }) {
     name: "checkmark",
     size: 14,
     "data-checked": visible ? "" : undefined,
-    className: cn("within-account-check ml-auto text-ink", visible ? "opacity-100 scale-100" : "pointer-events-none opacity-0 scale-50")
+    className: cn("poetic-account-check ml-auto text-ink", visible ? "opacity-100 scale-100" : "pointer-events-none opacity-0 scale-50")
   });
 }
 function HoverGroup({
@@ -464,7 +464,7 @@ function HoverGroup({
         "aria-hidden": "true",
         "data-visible": rect.visible ? "" : undefined,
         "data-instant": rect.instant ? "" : undefined,
-        className: "within-account-hover-pill pointer-events-none absolute inset-x-1 top-0 z-[1] rounded-xl bg-ink/[0.06]",
+        className: "poetic-account-hover-pill pointer-events-none absolute inset-x-1 top-0 z-[1] rounded-xl bg-ink/[0.06]",
         style: {
           transform: `translateY(${rect.top}px)`,
           height: `${rect.height}px`,
@@ -553,7 +553,7 @@ function AccountMenu({
         disabled,
         "aria-label": userLabel,
         "data-testid": triggerTestId,
-        className: cn("group relative inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-transparent bg-surface p-[2.5px] shadow-control transition-[box-shadow,scale] duration-200 ease-(--within-ease) will-change-[scale] select-none hover:shadow-control-hover enabled:active:scale-(--within-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 data-open:shadow-[0_0_0_1.5px_var(--within-ink),0_1px_2px_0_oklch(0_0_0/0.10)] data-disabled:cursor-not-allowed data-disabled:opacity-50", className),
+        className: cn("group relative inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-transparent bg-surface p-[2.5px] shadow-control transition-[box-shadow,scale] duration-200 ease-(--poetic-ease) will-change-[scale] select-none hover:shadow-control-hover enabled:active:scale-(--poetic-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 data-open:shadow-[0_0_0_1.5px_var(--poetic-ink),0_1px_2px_0_oklch(0_0_0/0.10)] data-disabled:cursor-not-allowed data-disabled:opacity-50", className),
         children: trigger ?? /* @__PURE__ */ jsx5("span", {
           className: "inline-flex h-full w-full items-center justify-center rounded-full bg-well text-xs font-semibold leading-none text-ink transition-colors duration-150 group-hover:bg-well-focus",
           children: initial
@@ -605,7 +605,7 @@ function AccountMenu({
                           if (item.closeOnSelect !== false)
                             handleOpenChange(false);
                         },
-                        className: cn("relative z-10 flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-[13px] font-normal tracking-[-0.01em] text-ink transition-transform duration-150 ease-out select-none active:scale-(--within-press-scale) motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-40", item.tone === "danger" && "text-danger-ink"),
+                        className: cn("relative z-10 flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-[13px] font-normal tracking-[-0.01em] text-ink transition-transform duration-150 ease-out select-none active:scale-(--poetic-press-scale) motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-40", item.tone === "danger" && "text-danger-ink"),
                         children: [
                           item.description ? /* @__PURE__ */ jsxs2("span", {
                             className: "flex min-w-0 flex-1 flex-col",
@@ -725,14 +725,14 @@ function ConfirmDialog({
             children: [
               /* @__PURE__ */ jsx6(SdkAlertDialogClose, {
                 disabled: pending,
-                className: "inline-flex min-h-9 cursor-pointer items-center justify-center rounded-lg border border-transparent bg-surface-raised px-3.5 text-[13px] font-medium tracking-[-0.01em] text-ink shadow-control transition-[background-color,box-shadow,scale] duration-200 ease-(--within-ease) hover:shadow-control-hover enabled:active:scale-(--within-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-50",
+                className: "inline-flex min-h-9 cursor-pointer items-center justify-center rounded-lg border border-transparent bg-surface-raised px-3.5 text-[13px] font-medium tracking-[-0.01em] text-ink shadow-control transition-[background-color,box-shadow,scale] duration-200 ease-(--poetic-ease) hover:shadow-control-hover enabled:active:scale-(--poetic-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-50",
                 children: cancelLabel
               }),
               /* @__PURE__ */ jsx6(SdkAlertDialogClose, {
                 value: "confirm",
                 disabled: pending || confirmDisabled,
                 action: () => onConfirm(),
-                className: cn("inline-flex min-h-9 cursor-pointer items-center justify-center rounded-lg border border-transparent px-3.5 text-[13px] font-medium tracking-[-0.01em] shadow-primary transition-[background-color,box-shadow,scale] duration-200 ease-(--within-ease) enabled:active:scale-(--within-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-50", tone === "danger" ? "bg-danger-solid text-danger-fg hover:bg-danger-hover" : "bg-primary text-primary-fg hover:bg-primary-hover"),
+                className: cn("inline-flex min-h-9 cursor-pointer items-center justify-center rounded-lg border border-transparent px-3.5 text-[13px] font-medium tracking-[-0.01em] shadow-primary transition-[background-color,box-shadow,scale] duration-200 ease-(--poetic-ease) enabled:active:scale-(--poetic-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-50", tone === "danger" ? "bg-danger-solid text-danger-fg hover:bg-danger-hover" : "bg-primary text-primary-fg hover:bg-primary-hover"),
                 children: confirmLabel
               })
             ]
@@ -857,38 +857,52 @@ function Badge({
   ...props
 }) {
   return /* @__PURE__ */ jsx8("span", {
-    className: cn("inline-flex items-center gap-1 rounded-full border font-medium leading-tight", TONE_CLASSES[tone], SIZE_CLASSES[size], mono ? "font-mono tabular-nums" : "within-playful", className),
+    className: cn("inline-flex items-center gap-1 rounded-full border font-medium leading-tight", TONE_CLASSES[tone], SIZE_CLASSES[size], mono ? "font-mono tabular-nums" : "poetic-playful", className),
     ...props
   });
 }
 // src/components/brand.tsx
 import { jsx as jsx9 } from "react/jsx-runtime";
-var WITHIN_MARK_VIEWBOX = "0 0 407.4 279.4";
-var WITHIN_MARK_PATH = "M169.6 278.4C172.3 276.5 175.8 277.1 178.3 274.4C182.9 269.6 184.8 262.7 187 256.7C191 245.6 194.8 234.3 199.5 223.4C201.7 218.3 202.9 212.7 205.4 207.7C206.4 205.6 207.8 203.3 210.4 203.2C212.2 203.1 214.1 204.7 214.9 206.2C216.9 209.9 218.7 213.8 220.4 217.7C225 227.9 229.9 238.1 234.9 248.2C237.2 252.7 239 257.3 241.7 261.7C244.9 267.1 252 271 257.9 267.1C264.4 262.7 266.2 254.2 268.2 247.2C271.7 235.1 275.8 223.2 279.4 211.2C287.5 183.7 296.6 156.5 306 129.4C312.7 110.2 320 90.7 329.4 72.7C339.5 53.2 353.7 32.7 373.9 22.7C378.9 20.2 385.5 18.3 391.1 18.7C394.9 19 400.8 21.2 403.8 17.8C406.4 14.9 404.4 11.2 401.9 8.9C397.2 4.6 390.4 2.8 384.4 1.5C382.1 1 379.2 1.4 376.9 1.4C355.5 1.4 338.1 18 326 34.2C302.3 66 287.3 103 274 140.2C270.4 150.1 267.5 160.2 264 170.2C259.2 183.6 255.6 197.5 251.4 211.2C250.3 214.6 249.6 218.1 248.3 221.4C247.7 222.8 247.5 224.2 245.9 224.9C243.1 226.1 241 220.9 240.3 218.9C237.4 211.1 233.3 203.7 230.8 195.7C228.3 187.7 224.8 179.7 224.4 171.2C224.2 165.5 225.7 159.9 227 154.4C230.4 140.5 237.9 126.1 247.3 115.4C251.1 111.1 255 107.2 259.7 103.8C261.7 102.4 264.1 101.9 265.8 100.1C267.6 98.3 267.9 95.4 265.6 93.8C260.5 90.3 252.7 92.5 247.6 95.1C235.1 101.5 226.8 112.6 218.7 123.7C216.1 127.3 214.5 131.5 212 135.2C211.1 136.5 209 138.1 207.3 137.6C202.8 136.3 200 129.1 197.3 125.7C188.9 115.4 179.1 105.9 166.9 100.4C162.6 98.5 155.4 96.1 150.9 99C147.9 100.9 146.9 104.8 149.3 107.6C150.8 109.3 153.5 110.1 155.4 111.2C157.3 112.2 159.1 113.6 160.9 114.8C166.2 118.3 170.2 123.2 174.6 127.8C180.8 134.2 185.4 142.2 189.4 150.2C193 157.5 196.4 165.6 196.4 173.9C196.3 185.1 191.7 196.8 188 207.2C186.1 212.3 183.6 217.3 181.9 222.4C181 225.1 179.7 229.4 177.1 230.9C175.4 231.9 173.9 230.8 173.1 229.2C171.5 225.9 170.5 222.1 169.5 218.7C164.9 203.3 160.2 187.7 154.4 172.7C142.5 141.2 131.6 109.2 114.5 79.9C109.8 71.8 105.2 63.5 99.5 55.9C95 50 90.2 44.1 84.9 38.9C82.9 36.9 80.4 35.4 78.4 33.4C76.6 31.6 74.3 30.4 72.1 29C57.5 19.2 40.1 15.7 23.1 21.2C17 23.2 9.8 26.3 5.7 31.7C3.3 35 1 41.5 6.4 43.4C9 44.2 12.1 43 14.6 42.4C19.4 41.2 24.4 39.7 29.4 40C49.4 41.3 64.1 53.8 76.1 68.9C90.4 87.1 99.6 109 108.4 130.2C119.5 156.7 129 184.1 137.9 211.4C142.6 225.8 147.4 240.1 152.8 254.2C155 259.9 156.5 266.3 160.2 271.4C161.4 273.2 163.2 275.3 165.1 276.3C166.5 277 168.7 277.2 169.6 278.4M200.6 73.8C198.3 74.3 196 75.1 194.1 76.6C180.7 86.7 190.1 113.4 207.6 109.8C224.1 106.5 223.6 83.1 210.6 75.8C207.7 74.1 204.1 73.1 200.6 73.8z";
-var WITHIN_WORDMARK_VIEWBOX = "0 0 352.1 135.2";
-var WITHIN_WORDMARK_PATH = "M176.6 1.5C173.8 2.7 170.8 3.5 168.2 5.3C156.9 13 149.9 26 144 38C138.7 48.8 134 60 130.4 71.5C127.7 80.4 124.6 89.1 122 98C121.4 100.2 120.8 106.2 118.5 107.3C117.5 107.7 117 106.5 116.6 105.8C115.5 103.7 114.4 101.5 113.7 99.3C110.6 90.1 106.8 82.5 110 72.8C111.9 66.7 115.1 59.9 119.5 55.3C121.3 53.4 123.1 51.5 125.2 50C126.3 49.2 128 48.9 128.5 47.5C129.4 45.1 126.1 44.1 124.2 44.3C119.9 44.7 116.1 47.4 113 50.3C109.7 53.3 106.3 57.5 104.2 61.5C103.6 62.9 102.5 66 100.5 65.7C98.3 65.4 96.8 61.8 95.5 60.3C91.4 55.5 87.2 51.3 81.5 48.5C79.4 47.5 76 46.3 73.7 47.5C72.3 48.3 71.5 50.3 72.7 51.7C73.7 53 75.8 53.7 77.2 54.7C79.6 56.3 81.7 58.2 83.7 60.3C89.3 65.9 95.2 75.5 95 83.8C94.9 88.9 92.8 94.3 91.1 99C90.1 101.8 89.1 104.9 87.7 107.5C87.2 108.5 86.8 109.7 85.8 110.2C83.6 111.3 82.6 105.4 82.2 104C80.3 96.3 77.7 88.3 74.7 81C68.5 65.8 63.3 50.5 54.9 36.3C51 29.7 46.7 22.9 40.8 17.9C31.6 9.9 16.1 4.9 5.8 14.4C4.2 15.9 1 20.9 5.5 21.3C7.6 21.4 9.4 20.4 11.5 20.1C15.6 19.4 19.6 19.6 23.5 21.3C32.8 25.3 38.8 34.1 43.8 42.5C49 51.4 53 61.1 56.4 70.8C59.9 80.6 63.8 90.3 67 100.3C69.5 107.9 72.1 115.5 74.9 123C76 125.8 77 129.7 79.5 131.7C82.9 134.2 86.5 131.4 88.2 128.5C90 125.6 90.9 122 92 118.8C93.5 114.2 95.4 109.7 97.1 105.3C97.9 103.4 99.4 96.8 102.2 97.4C104.3 97.8 105.6 102.3 106.5 104C109.8 110.5 112.4 117.3 115.9 123.8C117.3 126.4 119.9 129.2 123.2 128C127.8 126.3 128.6 120 129.9 116C133.5 104.5 136.7 92.9 140.6 81.5C143.7 72.8 146.1 63.6 149.4 55C151.3 50.1 153.9 45.2 156.1 40.3C159 33.9 162.2 27.4 166.8 22C171 17.2 176.7 11.4 183.2 10.1C186.1 9.5 188.6 10 191.5 9.7C192.5 9.7 193.6 9.3 193.9 8.2C194.5 5.9 192.4 4 190.5 3.2C187 1.6 184.3 1.3 180.5 1.3C179.3 1.3 177.7 1 176.6 1.5M96.7 35.7C87 38.2 90.9 55.3 100.5 52.7C110.3 50.1 106.6 33.1 96.7 35.7M228 83.3L227.5 83.3C226.9 80.7 227.2 77.9 227.2 75.3L227.2 60C227.2 58 228.1 53.2 226.8 51.6C225.8 50.3 224.2 51.2 223 51.7C220.5 52.9 217.8 54.1 215.2 55.1C214 55.5 212.1 56.2 211.9 57.8C211.7 59.4 213.5 60.7 214.5 61.8C215.5 62.9 215.7 64 215.7 65.5C215.8 80.3 215.7 95.2 215.7 110C215.7 112.7 216.6 117 215.4 119.5C214.5 121.2 210.8 123.3 212.5 125.5C213.4 126.7 215.4 126.3 216.7 126.3C220.9 126.3 225.4 126.8 229.5 126.2C231 126 232 124.8 231.2 123.3C229.7 120.4 227.5 120 227.5 116.3C227.5 107.9 226.1 98.1 228.3 90C229.7 84.8 234.5 81.3 240 82.4C243.7 83.1 246.3 86.9 247.2 90.3C248.9 96.4 248.7 102.9 249 109.3C249.1 111.8 249.7 114.5 249.5 117C249.4 118 249.4 119.4 248.8 120.3C248 121.6 245.5 123.1 246.2 125C246.8 126.5 248.5 126.3 249.7 126.3L260.2 126.3C261.5 126.3 263.5 126.7 264.3 125.5C265.3 123.9 263.6 122.3 262.8 121C261.6 119.2 261.3 117.4 261.1 115.3C260.1 107 261 98.5 258.6 90.5C257.7 87.6 256.1 83.9 253.7 81.9C248.3 77.5 241.4 76.1 234.7 78.3C232.1 79.2 229.2 80.6 228 83.3M279.2 55.1C276.6 55.5 274.2 56.2 272.8 58.8C269.7 64.3 274.9 70.5 280.7 69.9C282.2 69.8 284.1 69.4 285.2 68.5C291.8 63.7 286.9 54.1 279.2 55.1M187.8 66.5C185.5 67.8 186.1 71.3 184.8 73.3C183.5 75.4 181.5 77.4 179 77.9C177 78.3 173 77.4 172.6 80C171.7 85.5 179.2 81.2 179.7 84.8C181.2 95.8 177.3 108.1 181 118.8C184 127.5 195.3 129.5 202.5 124.7C205.2 122.9 207.5 119.3 207.7 116C207.8 115 208.3 113.6 207.4 112.8C206.5 111.9 205.1 112.5 204.5 113.5C202.9 116.5 199.1 120.3 195.2 117.8C192.7 116.3 192.3 113.7 191.9 111C191 104.9 191.7 98.2 191.7 92C191.7 90.2 190.9 85.3 192.1 83.9C192.8 83.1 194.1 83.3 195 83.3L202.5 83.3C204.1 83.3 206.1 83.1 206.2 81C206.3 78.6 204.4 78.3 202.5 78.3L195.2 78.3C194.3 78.3 193.1 78.5 192.3 77.8C191.5 77.2 191.7 75.9 191.7 75C191.7 72.9 192.2 70 191.5 68C191 66.6 189.2 65.7 187.8 66.5M161.7 77.4C158.5 77.8 154.8 80.1 152 81.8C151.1 82.3 149.6 83 149.2 84C148.7 85.5 150.2 86.7 150.9 87.8C152 89.4 152.4 90.8 152.6 92.8C153.7 100.3 152.9 108.9 152.7 116.5C152.7 117.8 152.4 119.5 151.6 120.5C150.7 121.8 148.1 123.6 149.5 125.5C150.4 126.7 152.4 126.3 153.7 126.3C157.7 126.3 162.9 127.1 166.7 126.1C168.3 125.7 168.7 124.4 168 123C166.8 120.9 164.5 120.1 164.3 117.3C163.5 107.5 164.2 97.3 164.2 87.5C164.2 85 165.7 76.8 161.7 77.4M282.7 77.4C279.8 78.4 277 80.2 274.2 81.6C273.2 82.2 271.9 82.6 271.3 83.8C270.3 85.9 273.2 88.1 273.9 90C275 92.7 274.5 96 274.5 98.8C274.5 104.9 275.3 111.7 274.3 117.8C274.1 119.2 273.7 120.4 272.7 121.5C272 122.3 270.6 123.3 271 124.5C271.5 126.5 273.4 126.3 275 126.3L284.7 126.3C286.1 126.3 287.9 126.6 289.2 126C290.3 125.5 290.4 124.2 289.9 123.3C289.2 122 287.7 121.4 287 120.3C286.1 119 286.2 117.5 286.2 116L286.2 85.8C286.2 83.2 287.4 75.9 282.7 77.4M311.5 85C311.3 83.2 312 79 310.6 77.7C309.5 76.8 308.1 77.8 307 78.2C304.3 79.1 298.4 81.1 296.9 83.5C295.7 85.6 299.7 87.6 300.6 89.3C301.6 91.2 301 94.4 301 96.5C301 103.5 301.9 111.1 300.9 118C300.6 120.3 296.5 123 297.2 125C297.8 126.6 299.9 126.3 301.2 126.3L311.7 126.3C312.9 126.3 315 126.7 315.9 125.9C316.9 125.1 316.6 123.9 316 123C314.6 120.9 313 119.8 312.8 117C312.4 111.9 312.7 106.6 312.7 101.5C312.7 97.7 312.4 93.5 313.6 89.8C314.9 85.5 318.9 82 323.5 82.2C327.9 82.4 331 85.7 332.3 89.8C333.8 94.6 333.7 99.6 334 104.5C334.3 109.1 335.1 114 334.7 118.5C334.5 120.9 330.6 122.5 331.4 125C331.8 126.6 333.9 126.3 335.2 126.3L345.7 126.3C346.9 126.3 348.9 126.6 349.8 125.6C351.1 124.1 349.1 122.3 348.2 121.2C345.7 117.9 346.3 112.7 346 108.8C345.3 97.8 345.6 81.7 332.2 78.1C330.4 77.6 328.6 77.3 326.7 77.3C324.6 77.3 321.8 77.5 319.7 78.4C316.1 80 314.4 82.5 311.5 85z";
-function WithinMark({ className, ...props }) {
+var POETIC_MARK_VIEWBOX = "0 0 164.706 92.109";
+var POETIC_MARK_PATH = "M141.925 0H25.6102C11.7782 0 1.04785 11.6524 1.04785 25.736V45.017C16.0954 29.0054 35.5022 19.1343 54.6994 19.1343C70.7949 19.2601 82.6569 25.1492 92.9261 31.5412C103.216 38.1219 116.378 44.8703 131.865 44.996C149.512 44.996 164.706 34.8316 164.706 21.5444C164.706 9.68242 153.724 0 141.925 0ZM164.706 45.017C149.491 61.9088 131.446 70.0194 113.402 70.0404C97.6207 69.8727 86.094 63.6902 75.8457 57.7592C64.5495 51.0737 51.43 45.6247 36.9902 45.6038C17.4787 45.7086 0 56.7952 0 70.2709C0 82.3844 11.883 92.1088 23.6821 92.1088H140.793C153.913 92.1088 164.706 81.0851 164.706 69.4536V45.017Z";
+var POETIC_APP_ICON_VIEWBOX = "84.75 92.94 342.5 326.12";
+var POETIC_APP_ICON_PATH = "M364.973 92.9444H146.787C112.554 92.9444 84.7864 120.431 84.7864 155.11V240.158C107.732 198.115 151.946 172.882 193.605 172.882C229.802 172.882 255.323 188.957 277.554 206.668C300.005 224.701 327.244 241.882 356.214 241.882C398.298 241.882 427.248 207.403 427.248 179.999V155.13C427.248 120.444 399.15 92.965 364.918 92.965L364.973 92.9444ZM326.502 306.164C294.234 305.755 269.324 289.518 246.399 273.12C221.737 255.492 193.68 239.746 161.9 239.746C115.927 239.746 84.752 275.043 84.752 300.606V347.678C84.752 388.004 117.638 419.056 152.928 419.056H358.336C396.21 419.056 427.241 386.582 427.241 347.678V238.241C405.443 282.002 363.805 306.583 326.46 306.136L326.502 306.164Z";
+var POETIC_WORDMARK_VIEWBOX = "0 0 446 129";
+var POETIC_WORDMARK_PATH = "M62.78 0.0039978H1.15V2.82001C7.87 3.78001 13.63 6.72401 13.63 13.12V112.58C13.63 120.388 6.462 123.91 0 124.68V127.624H53.82V124.68C46.844 123.912 39.36 120.2 39.36 112.58V73.73H58.82C90.12 73.73 108.16 56.64 108.16 35.07C108.16 13.5 89.28 0 62.78 0V0.0039978ZM49.6 68.864H39.36V5.37401H52.35C70.53 5.37401 78.85 18.044 78.85 35.714C78.85 56.574 67.33 68.864 49.6 68.864ZM172.75 88.804C164.302 102.694 155.09 120.104 140.62 120.104C126.03 119.592 116.11 102.564 116.11 84.004C116.11 64.484 125.502 52.9171 138.108 52.9171C152.318 52.9171 163.72 67.304 174.73 84.454C187.59 106.024 203.85 128.994 229.19 128.994C247.24 128.994 262.6 115.494 267.78 102.174L264.068 100.318C258.18 108.83 248.008 114.208 237.888 114.208C219.648 114.208 207.808 99.938 198.718 85.148C185.658 62.878 169.088 44.448 142.398 44.448C115.778 44.448 92.0278 65.188 92.0278 89.568C92.0278 113.248 114.168 128.868 138.108 128.868C157.948 128.868 173.688 117.478 183.288 104.808C179.64 99.56 175.992 93.928 172.728 88.808L172.75 88.804ZM230.05 44.4039C212.64 44.4039 198.69 54.3879 189.92 66.1639C193.824 70.9639 197.472 76.5339 200.54 81.2639C207.068 66.0939 214.851 52.9171 228.611 52.9171C241.791 52.9171 249.5 64.3039 249.76 78.3239H233.06C220.52 78.3239 209.19 80.3719 202.15 84.2119L205.798 89.2679C212.518 86.1959 222.118 85.1079 231.458 85.1079H272.288C274.656 61.4879 254.238 44.4079 230.048 44.4079L230.05 44.4039ZM325.25 109.704C322.114 114.632 317.506 117.384 312.51 117.384C305.342 117.384 301.05 111.88 301.05 102.724V50.4339H322.43V45.3139H301.05V17.924H295.61C294.33 17.924 293.562 18.8839 293.114 20.2279C289.018 34.1779 278.264 43.6479 266.424 45.3179V50.4379H277.044C277.812 50.4379 278.196 50.8859 278.196 51.6539V101.954C278.196 119.684 289.776 128.964 302.136 128.964C313.596 128.964 324.026 121.028 327.866 111.424L325.242 109.696L325.25 109.704ZM346.35 36.174C354.457 36.174 361.03 29.9194 361.03 22.204C361.03 14.4886 354.457 8.23401 346.35 8.23401C338.242 8.23401 331.67 14.4886 331.67 22.204C331.67 29.9194 338.242 36.174 346.35 36.174ZM359.65 114.404V44.004L325.86 51.556V53.604C331.556 54.244 335.844 57.316 335.844 62.564V114.404C335.844 121.444 329.7 124.196 325.024 124.834V127.65H370.844V124.834C365.532 124.194 359.644 121.25 359.644 114.404H359.65ZM442.45 104.804C436.69 111.844 427.86 116.324 418.71 116.324C400.98 116.324 387.93 100.644 387.93 80.1039C387.93 60.2039 396.442 49.5739 407.83 49.5739C419.73 49.5739 426.33 64.2939 429.72 76.3939H430.744L445.974 63.6539C441.558 51.5539 427.034 44.3939 410.904 44.3939C386.004 44.3939 365.144 63.6539 365.144 88.1039C365.144 112.934 385.434 128.804 407.964 128.804C423.834 128.804 438.234 119.076 445.214 106.854L442.462 104.806L442.45 104.804Z";
+function PoeticMark({ className, ...props }) {
   return /* @__PURE__ */ jsx9("svg", {
-    viewBox: WITHIN_MARK_VIEWBOX,
+    viewBox: POETIC_MARK_VIEWBOX,
     fill: "currentColor",
     "aria-hidden": "true",
     className: cn("h-6 w-auto shrink-0 select-none", className),
     ...props,
     children: /* @__PURE__ */ jsx9("path", {
-      d: WITHIN_MARK_PATH
+      d: POETIC_MARK_PATH
     })
   });
 }
-function WithinWordmark({ className, ...props }) {
+function PoeticAppIcon({ className, ...props }) {
   return /* @__PURE__ */ jsx9("svg", {
-    viewBox: WITHIN_WORDMARK_VIEWBOX,
+    viewBox: POETIC_APP_ICON_VIEWBOX,
     fill: "currentColor",
-    role: "img",
-    "aria-label": "Within",
+    "aria-hidden": "true",
     className: cn("h-6 w-auto shrink-0 select-none", className),
     ...props,
     children: /* @__PURE__ */ jsx9("path", {
-      d: WITHIN_WORDMARK_PATH
+      d: POETIC_APP_ICON_PATH
+    })
+  });
+}
+function PoeticWordmark({ className, ...props }) {
+  return /* @__PURE__ */ jsx9("svg", {
+    viewBox: POETIC_WORDMARK_VIEWBOX,
+    fill: "currentColor",
+    role: "img",
+    "aria-label": "Poetic",
+    className: cn("h-6 w-auto shrink-0 select-none", className),
+    ...props,
+    children: /* @__PURE__ */ jsx9("path", {
+      d: POETIC_WORDMARK_PATH
     })
   });
 }
@@ -905,7 +919,7 @@ var DOT_SIZE_CLASSES = {
   sm: "h-2 w-2",
   md: "h-2.5 w-2.5"
 };
-function WithinDot({
+function PoeticDot({
   tone = "ink",
   size = "xs",
   className,
@@ -1020,7 +1034,7 @@ var VARIANT_CLASSES = {
   secondary: "border-transparent bg-surface-raised text-ink shadow-control hover:shadow-control-hover",
   outline: "border-transparent bg-surface text-ink shadow-control hover:bg-surface-raised hover:shadow-control-hover",
   ghost: "border-transparent bg-transparent text-ink-muted hover:bg-well/75 hover:text-ink",
-  pill: "within-playful rounded-full! border-transparent bg-surface-raised text-ink shadow-control hover:shadow-control-hover",
+  pill: "poetic-playful rounded-full! border-transparent bg-surface-raised text-ink shadow-control hover:shadow-control-hover",
   success: "border-success-edge bg-success-soft text-success-ink hover:brightness-97",
   danger: "border-danger-edge bg-danger-soft text-danger-ink hover:brightness-97",
   warning: "border-warning-edge bg-warning-soft text-warning-ink hover:brightness-97",
@@ -1039,7 +1053,7 @@ function Button({
   ...props
 }) {
   return /* @__PURE__ */ jsx11(SdkButton, {
-    className: cn("inline-flex shrink-0 cursor-pointer items-center justify-center border font-medium tracking-[-0.01em] transition-[color,background-color,box-shadow,scale] duration-200 ease-(--within-ease) select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-pending:cursor-wait data-pending:opacity-75", !staticPress && "will-change-[scale] enabled:active:scale-(--within-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100", VARIANT_CLASSES[variant], SIZE_CLASSES2[size], className),
+    className: cn("inline-flex shrink-0 cursor-pointer items-center justify-center border font-medium tracking-[-0.01em] transition-[color,background-color,box-shadow,scale] duration-200 ease-(--poetic-ease) select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-pending:cursor-wait data-pending:opacity-75", !staticPress && "will-change-[scale] enabled:active:scale-(--poetic-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100", VARIANT_CLASSES[variant], SIZE_CLASSES2[size], className),
     ...props
   });
 }
@@ -1063,7 +1077,7 @@ function Card({
 }
 function EmptyState({ className, ...props }) {
   return /* @__PURE__ */ jsx12("div", {
-    className: cn("within-playful rounded-xl border border-dashed border-border-strong bg-surface-subtle p-8 text-[13px] font-medium leading-relaxed text-ink-muted", className),
+    className: cn("poetic-playful rounded-xl border border-dashed border-border-strong bg-surface-subtle p-8 text-[13px] font-medium leading-relaxed text-ink-muted", className),
     ...props
   });
 }
@@ -1110,7 +1124,7 @@ function LayeredCard({
     onDragStart: isDraggable ? (e) => {
       try {
         e.dataTransfer.effectAllowed = "move";
-        e.dataTransfer.setData("application/x-within-card", JSON.stringify(draggablePayload));
+        e.dataTransfer.setData("application/x-poetic-card", JSON.stringify(draggablePayload));
       } catch {}
       e.currentTarget.setAttribute("data-dragging", "");
       onDragPayloadStart?.(draggablePayload);
@@ -1119,7 +1133,7 @@ function LayeredCard({
       e.currentTarget.removeAttribute("data-dragging");
       onDragPayloadEnd?.();
     } : undefined,
-    className: cn("group flex flex-col overflow-hidden rounded-xl border border-transparent bg-surface text-left shadow-card transition-[box-shadow,transform,opacity] duration-200 ease-(--within-ease) data-dragging:opacity-55", interactive && "cursor-pointer hover:shadow-card-hover", isDraggable && "cursor-grab active:cursor-grabbing", className),
+    className: cn("group flex flex-col overflow-hidden rounded-xl border border-transparent bg-surface text-left shadow-card transition-[box-shadow,transform,opacity] duration-200 ease-(--poetic-ease) data-dragging:opacity-55", interactive && "cursor-pointer hover:shadow-card-hover", isDraggable && "cursor-grab active:cursor-grabbing", className),
     ...props,
     children: [
       /* @__PURE__ */ jsxs5("div", {
@@ -1128,14 +1142,14 @@ function LayeredCard({
         children: [
           layers >= 3 && /* @__PURE__ */ jsx13("div", {
             "aria-hidden": "true",
-            className: "pointer-events-none absolute inset-x-7 top-1.5 bottom-0 rounded-t-[10px] border border-b-0 border-border bg-surface-subtle opacity-70 transition-transform duration-200 ease-(--within-ease) group-hover:-translate-y-0.5 motion-reduce:transition-none"
+            className: "pointer-events-none absolute inset-x-7 top-1.5 bottom-0 rounded-t-[10px] border border-b-0 border-border bg-surface-subtle opacity-70 transition-transform duration-200 ease-(--poetic-ease) group-hover:-translate-y-0.5 motion-reduce:transition-none"
           }),
           layers >= 2 && /* @__PURE__ */ jsx13("div", {
             "aria-hidden": "true",
-            className: "pointer-events-none absolute top-2.5 right-3.5 left-6 bottom-0 rounded-t-[10px] border border-b-0 border-border bg-surface-subtle transition-transform duration-200 ease-(--within-ease) group-hover:-translate-y-0.5 motion-reduce:transition-none"
+            className: "pointer-events-none absolute top-2.5 right-3.5 left-6 bottom-0 rounded-t-[10px] border border-b-0 border-border bg-surface-subtle transition-transform duration-200 ease-(--poetic-ease) group-hover:-translate-y-0.5 motion-reduce:transition-none"
           }),
           /* @__PURE__ */ jsx13("div", {
-            className: cn("absolute top-4 right-5 left-3.5 bottom-0 flex flex-col overflow-hidden rounded-t-[10px] border border-b-0 border-border bg-surface-raised p-3 shadow-control transition-transform duration-200 ease-(--within-ease) group-hover:-translate-y-1 motion-reduce:transition-none", sheetClassName),
+            className: cn("absolute top-4 right-5 left-3.5 bottom-0 flex flex-col overflow-hidden rounded-t-[10px] border border-b-0 border-border bg-surface-raised p-3 shadow-control transition-transform duration-200 ease-(--poetic-ease) group-hover:-translate-y-1 motion-reduce:transition-none", sheetClassName),
             children
           })
         ]
@@ -1155,7 +1169,7 @@ function CardStack({
   maxVisible = 3,
   swipeThreshold = 96,
   allowVerticalSwipe = false,
-  dropTargetSelector = "[data-within-drop-target]",
+  dropTargetSelector = "[data-poetic-drop-target]",
   onSwipe,
   onCycle,
   onDropTarget,
@@ -1212,7 +1226,7 @@ function CardStack({
     setDragging(false);
     setOffset({ x: 0, y: 0 });
     clearDropHighlight();
-    document.documentElement.removeAttribute("data-within-dragging");
+    document.documentElement.removeAttribute("data-poetic-dragging");
   }, [clearDropHighlight]);
   useEffect(() => {
     if (!dragging)
@@ -1243,7 +1257,7 @@ function CardStack({
       if (!top)
         return;
       if (target && onDropTarget) {
-        const targetId = target.getAttribute("data-within-drop-target") ?? "";
+        const targetId = target.getAttribute("data-poetic-drop-target") ?? "";
         if (targetId) {
           onDropTarget(top, targetId);
           const label = getLabel?.(top) ?? getKey(top);
@@ -1298,7 +1312,7 @@ function CardStack({
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {}
-    document.documentElement.setAttribute("data-within-dragging", "");
+    document.documentElement.setAttribute("data-poetic-dragging", "");
     setDragging(true);
     setOffset({ x: 0, y: 0 });
   }, [items.length]);
@@ -1375,7 +1389,7 @@ function CardStack({
             WebkitUserSelect: isTop ? "none" : undefined,
             userSelect: isTop ? "none" : undefined
           },
-          className: cn("absolute inset-0 rounded-2xl border border-transparent bg-surface p-4 text-ink shadow-card outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus", isTop && "cursor-grab bg-surface-raised shadow-card-hover active:cursor-grabbing", isTop && dragging && "shadow-overlay", !dragging && "transition-[transform,opacity,box-shadow] duration-260 ease-(--within-ease) motion-reduce:transition-none", cardClassName),
+          className: cn("absolute inset-0 rounded-2xl border border-transparent bg-surface p-4 text-ink shadow-card outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus", isTop && "cursor-grab bg-surface-raised shadow-card-hover active:cursor-grabbing", isTop && dragging && "shadow-overlay", !dragging && "transition-[transform,opacity,box-shadow] duration-260 ease-(--poetic-ease) motion-reduce:transition-none", cardClassName),
           children: renderItem(item, {
             index: depth,
             isTop,
@@ -1400,7 +1414,7 @@ import { jsx as jsx14, jsxs as jsxs6 } from "react/jsx-runtime";
 "use client";
 function Checkbox({ className, children, ...props }) {
   return /* @__PURE__ */ jsx14(SdkCheckbox, {
-    className: cn("group inline-flex h-[18px] w-[18px] shrink-0 cursor-pointer items-center justify-center rounded-[5px] border border-transparent bg-well text-primary-fg shadow-well transition-[background-color,box-shadow,scale] duration-180 ease-(--within-ease) will-change-[scale] select-none hover:bg-well-focus enabled:active:scale-[0.94] enabled:active:duration-75 motion-reduce:active:scale-100 data-checked:bg-primary data-checked:shadow-checkbox-checked data-checked:hover:bg-primary-hover data-indeterminate:bg-primary data-indeterminate:shadow-checkbox-checked data-indeterminate:hover:bg-primary-hover data-disabled:cursor-not-allowed data-disabled:opacity-50", className),
+    className: cn("group inline-flex h-[18px] w-[18px] shrink-0 cursor-pointer items-center justify-center rounded-[5px] border border-transparent bg-well text-primary-fg shadow-well transition-[background-color,box-shadow,scale] duration-180 ease-(--poetic-ease) will-change-[scale] select-none hover:bg-well-focus enabled:active:scale-[0.94] enabled:active:duration-75 motion-reduce:active:scale-100 data-checked:bg-primary data-checked:shadow-checkbox-checked data-checked:hover:bg-primary-hover data-indeterminate:bg-primary data-indeterminate:shadow-checkbox-checked data-indeterminate:hover:bg-primary-hover data-disabled:cursor-not-allowed data-disabled:opacity-50", className),
     ...props,
     children: children ?? /* @__PURE__ */ jsx14(CheckboxIndicator, {})
   });
@@ -1494,7 +1508,7 @@ import { jsx as jsx15, jsxs as jsxs7 } from "react/jsx-runtime";
 "use client";
 function Collapsible({ className, ...props }) {
   return /* @__PURE__ */ jsx15(SdkCollapsible, {
-    className: cn('rounded-xl border border-transparent bg-surface shadow-card transition-[scale] duration-200 ease-(--within-ease) will-change-[scale] has-[[data-slot="collapsible-trigger"]:enabled:active]:scale-(--within-press-scale) has-[[data-slot="collapsible-trigger"]:enabled:active]:duration-75 motion-reduce:has-[[data-slot="collapsible-trigger"]:active]:scale-100', className),
+    className: cn('rounded-xl border border-transparent bg-surface shadow-card transition-[scale] duration-200 ease-(--poetic-ease) will-change-[scale] has-[[data-slot="collapsible-trigger"]:enabled:active]:scale-(--poetic-press-scale) has-[[data-slot="collapsible-trigger"]:enabled:active]:duration-75 motion-reduce:has-[[data-slot="collapsible-trigger"]:active]:scale-100', className),
     ...props
   });
 }
@@ -1710,7 +1724,7 @@ function FileDropzone({ className, ...props }) {
 }
 function FileUploadTrigger({ className, ...props }) {
   return /* @__PURE__ */ jsx18(SdkFileInputTrigger, {
-    className: cn("inline-flex min-h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent bg-surface-raised px-3 text-[13px] font-medium tracking-[-0.01em] text-ink shadow-control transition-[box-shadow,background-color,scale] duration-200 ease-(--within-ease) select-none hover:shadow-control-hover enabled:active:scale-(--within-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 data-disabled:cursor-not-allowed data-disabled:opacity-50", className),
+    className: cn("inline-flex min-h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent bg-surface-raised px-3 text-[13px] font-medium tracking-[-0.01em] text-ink shadow-control transition-[box-shadow,background-color,scale] duration-200 ease-(--poetic-ease) select-none hover:shadow-control-hover enabled:active:scale-(--poetic-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 data-disabled:cursor-not-allowed data-disabled:opacity-50", className),
     ...props
   });
 }
@@ -1784,7 +1798,7 @@ function FileUpload({
                 children: file.name
               }),
               /* @__PURE__ */ jsx18("span", {
-                className: "within-data shrink-0 text-xs text-ink-muted",
+                className: "poetic-data shrink-0 text-xs text-ink-muted",
                 children: formatFileSize(file.size)
               }),
               /* @__PURE__ */ jsx18(FileUploadItemRemove, {})
@@ -1937,9 +1951,9 @@ function FloatingPreview({
       maxWidth: `calc(100vw - ${padding * 2}px)`,
       padding: "8px 12px",
       borderRadius: 12,
-      background: "var(--within-overlay)",
-      boxShadow: "var(--within-shadow-overlay), 0 0 0 var(--within-overlay-edge-width) var(--within-overlay-edge)",
-      color: "var(--within-ink)",
+      background: "var(--poetic-overlay)",
+      boxShadow: "var(--poetic-shadow-overlay), 0 0 0 var(--poetic-overlay-edge-width) var(--poetic-overlay-edge)",
+      color: "var(--poetic-ink)",
       pointerEvents: open ? undefined : "none",
       willChange: "transform, opacity",
       ...style
@@ -2166,7 +2180,7 @@ function HighlightPill({ className }) {
     "data-visible": pill.visible ? "" : undefined,
     "data-instant": pill.instant ? "" : undefined,
     "data-tone": pill.danger ? "danger" : undefined,
-    className: cn("within-highlight-pill pointer-events-none absolute inset-x-1 top-0 z-[-1] rounded-md", pill.danger ? "bg-danger-soft" : "bg-well", className),
+    className: cn("poetic-highlight-pill pointer-events-none absolute inset-x-1 top-0 z-[-1] rounded-md", pill.danger ? "bg-danger-soft" : "bg-well", className),
     style: {
       transform: `translateY(${pill.top}px)`,
       height: `${pill.height}px`,
@@ -2432,7 +2446,7 @@ function ProgressLabel({ className, ...props }) {
 }
 function ProgressValue({ className, ...props }) {
   return /* @__PURE__ */ jsx25(SdkProgressValue, {
-    className: cn("within-data text-xs text-ink-muted", className),
+    className: cn("poetic-data text-xs text-ink-muted", className),
     ...props
   });
 }
@@ -2448,7 +2462,7 @@ function ProgressIndicator({
   ...props
 }) {
   return /* @__PURE__ */ jsx25(SdkProgressIndicator, {
-    className: cn("h-full rounded-full transition-[width] duration-300 ease-(--within-ease) motion-reduce:transition-none", INDICATOR_TONE[tone], className),
+    className: cn("h-full rounded-full transition-[width] duration-300 ease-(--poetic-ease) motion-reduce:transition-none", INDICATOR_TONE[tone], className),
     ...props
   });
 }
@@ -2499,7 +2513,7 @@ function StackedProgressBar({
         return null;
       return /* @__PURE__ */ jsx25("span", {
         title: seg.label ? `${seg.label}: ${seg.value}` : undefined,
-        className: cn("h-full first:rounded-l-full last:rounded-r-full transition-[width] duration-300 ease-(--within-ease) motion-reduce:transition-none", !seg.color && INDICATOR_TONE[seg.tone ?? "primary"]),
+        className: cn("h-full first:rounded-l-full last:rounded-r-full transition-[width] duration-300 ease-(--poetic-ease) motion-reduce:transition-none", !seg.color && INDICATOR_TONE[seg.tone ?? "primary"]),
         style: {
           width: `${pct}%`,
           backgroundColor: seg.color
@@ -2561,7 +2575,7 @@ function ProgressRing({
             strokeDasharray: circumference,
             strokeDashoffset: dashOffset,
             style: color ? { stroke: color } : undefined,
-            className: cn("transition-[stroke-dashoffset] duration-300 ease-(--within-ease) motion-reduce:transition-none", !color && RING_STROKE_TONE[tone])
+            className: cn("transition-[stroke-dashoffset] duration-300 ease-(--poetic-ease) motion-reduce:transition-none", !color && RING_STROKE_TONE[tone])
           })
         ]
       }),
@@ -2703,7 +2717,7 @@ function SelectLabel({ className, ...props }) {
 }
 function SelectTrigger({ className, children, ...props }) {
   return /* @__PURE__ */ jsxs15(SdkSelectTrigger, {
-    className: cn("group inline-flex min-h-8 cursor-pointer items-center justify-between gap-2 rounded-md border border-transparent bg-surface-raised px-3 text-[13px] font-medium tracking-[-0.01em] text-ink shadow-control transition-[box-shadow,background-color,scale] duration-200 ease-(--within-ease) will-change-[scale] hover:shadow-control-hover enabled:active:scale-(--within-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 data-disabled:cursor-not-allowed data-disabled:opacity-45", className),
+    className: cn("group inline-flex min-h-8 cursor-pointer items-center justify-between gap-2 rounded-md border border-transparent bg-surface-raised px-3 text-[13px] font-medium tracking-[-0.01em] text-ink shadow-control transition-[box-shadow,background-color,scale] duration-200 ease-(--poetic-ease) will-change-[scale] hover:shadow-control-hover enabled:active:scale-(--poetic-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 data-disabled:cursor-not-allowed data-disabled:opacity-45", className),
     ...props,
     children: [
       /* @__PURE__ */ jsx28("span", {
@@ -2884,7 +2898,7 @@ function TabsList({
         "data-tabs-hover-pill": "",
         "data-visible": hoverRect.visible ? "" : undefined,
         "data-instant": hoverRect.instant ? "" : undefined,
-        className: "within-tabs-hover-pill pointer-events-none absolute inset-x-0 top-0 z-[-2] rounded-lg bg-well/55",
+        className: "poetic-tabs-hover-pill pointer-events-none absolute inset-x-0 top-0 z-[-2] rounded-lg bg-well/55",
         style: {
           transform: `translateY(${hoverRect.top}px)`,
           height: `${hoverRect.height}px`,
@@ -3201,7 +3215,7 @@ function SortableTree({
     dragRef.current = null;
     dropTargetRef.current = null;
     indicatorMountedRef.current = false;
-    document.documentElement.removeAttribute("data-within-dragging");
+    document.documentElement.removeAttribute("data-poetic-dragging");
     const src = items.find((it) => it.id === drag.id);
     const shouldAnimateSettle = !prefersReducedMotion() && typeof HTMLElement !== "undefined" && typeof HTMLElement.prototype.animate === "function";
     if (projection && src) {
@@ -3436,7 +3450,7 @@ function SortableTree({
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {}
-    document.documentElement.setAttribute("data-within-dragging", "");
+    document.documentElement.setAttribute("data-poetic-dragging", "");
     setDraggingId(item.id);
     setDraggingSubtreeIds(subtreeIds);
     setDropTarget(null);
@@ -3551,7 +3565,7 @@ function SortableTree({
           left: `${dropTarget.projectedDepth * indentPx + 4}px`,
           right: "4px"
         },
-        className: cn("pointer-events-none absolute top-0 z-20 -mt-[1px] flex items-center", shouldAnimateIndicator && "transition-[transform,left,opacity] duration-150 ease-(--within-ease) motion-reduce:transition-none"),
+        className: cn("pointer-events-none absolute top-0 z-20 -mt-[1px] flex items-center", shouldAnimateIndicator && "transition-[transform,left,opacity] duration-150 ease-(--poetic-ease) motion-reduce:transition-none"),
         children: [
           /* @__PURE__ */ jsx31("span", {
             className: "-ml-[3px] h-[6px] w-[6px] shrink-0 rounded-full border-[1.5px] border-ink bg-canvas"
@@ -3576,7 +3590,7 @@ function SortableTree({
             else
               itemRefs.current.delete(item.id);
           },
-          "data-within-drop-target": onExternalDrop ? item.id : undefined,
+          "data-poetic-drop-target": onExternalDrop ? item.id : undefined,
           "data-dragging": isDragging ? "" : undefined,
           "data-grabbed": isGrabbed ? "" : undefined,
           "data-drop-position": dropPosition ?? undefined,
@@ -3590,7 +3604,7 @@ function SortableTree({
           onDrop: onExternalDrop ? (e) => {
             e.preventDefault();
             e.currentTarget.removeAttribute("data-drop-active");
-            const raw = e.dataTransfer?.getData("application/x-within-card");
+            const raw = e.dataTransfer?.getData("application/x-poetic-card");
             let payload = raw;
             if (raw) {
               try {
@@ -3603,7 +3617,7 @@ function SortableTree({
             paddingLeft: depth > 0 ? `${depth * indentPx}px` : undefined,
             opacity: isSettling ? 0 : isInDraggedSubtree ? 0.3 : undefined
           },
-          className: cn("relative rounded-lg transition-[padding-left,background-color,box-shadow,opacity] duration-150 ease-(--within-ease) motion-reduce:transition-none data-grabbed:bg-surface-raised data-grabbed:shadow-control data-drop-active:bg-accent-soft data-drop-active:ring-1 data-drop-active:ring-accent-edge data-[drop-position=inside]:bg-well/65", itemClassName),
+          className: cn("relative rounded-lg transition-[padding-left,background-color,box-shadow,opacity] duration-150 ease-(--poetic-ease) motion-reduce:transition-none data-grabbed:bg-surface-raised data-grabbed:shadow-control data-drop-active:bg-accent-soft data-drop-active:ring-1 data-drop-active:ring-accent-edge data-[drop-position=inside]:bg-well/65", itemClassName),
           children: renderItem(item, {
             isDragging,
             isGrabbed,
@@ -3672,7 +3686,7 @@ import { jsx as jsx32 } from "react/jsx-runtime";
 "use client";
 function Switch({ className, ...props }) {
   return /* @__PURE__ */ jsx32(SdkSwitch, {
-    className: cn("group inline-flex h-6 w-10.5 shrink-0 cursor-pointer items-center rounded-[7.5px] border border-transparent bg-well p-0.5 shadow-well transition-[background-color,border-color,box-shadow] duration-300 ease-(--within-ease) select-none data-checked:bg-primary data-checked:shadow-well-checked data-disabled:cursor-not-allowed data-disabled:opacity-50", className),
+    className: cn("group inline-flex h-6 w-10.5 shrink-0 cursor-pointer items-center rounded-[7.5px] border border-transparent bg-well p-0.5 shadow-well transition-[background-color,border-color,box-shadow] duration-300 ease-(--poetic-ease) select-none data-checked:bg-primary data-checked:shadow-well-checked data-disabled:cursor-not-allowed data-disabled:opacity-50", className),
     ...props,
     children: /* @__PURE__ */ jsx32(SwitchThumb, {})
   });
@@ -3746,14 +3760,14 @@ import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext
 import { useEffect as useEffect5 } from "react";
 "use client";
 var HIGHLIGHT_NAMES = {
-  provenance: "within-hl-provenance",
-  "cloze-hint": "within-hl-cloze-hint",
-  "cloze-active": "within-hl-cloze-active",
-  "entity-a": "within-hl-entity-a",
-  "entity-b": "within-hl-entity-b",
-  coach: "within-hl-coach",
-  deck: "within-hl-deck",
-  operator: "within-hl-operator"
+  provenance: "poetic-hl-provenance",
+  "cloze-hint": "poetic-hl-cloze-hint",
+  "cloze-active": "poetic-hl-cloze-active",
+  "entity-a": "poetic-hl-entity-a",
+  "entity-b": "poetic-hl-entity-b",
+  coach: "poetic-hl-coach",
+  deck: "poetic-hl-deck",
+  operator: "poetic-hl-operator"
 };
 var ALL_HIGHLIGHT_NAMES = Object.values(HIGHLIGHT_NAMES);
 var activeInstanceHighlights = new Map;
@@ -3792,9 +3806,9 @@ function collectTextSegments(root) {
       return;
     const htmlEl = el;
     if (htmlEl.getAttribute("data-lexical-decorator") === "true") {
-      const mathEl = htmlEl.querySelector("[data-within-math-len]");
+      const mathEl = htmlEl.querySelector("[data-poetic-math-len]");
       if (mathEl)
-        offset += Number(mathEl.dataset.withinMathLen ?? "0");
+        offset += Number(mathEl.dataset.poeticMathLen ?? "0");
       return;
     }
     const tag = htmlEl.tagName;
@@ -4131,7 +4145,7 @@ function MathEditPopover({
     ref: popRef,
     popover: "manual",
     "data-testid": "math-popover",
-    className: "within-math-popover",
+    className: "poetic-math-popover",
     style: {
       position: "fixed",
       inset: "0 auto auto 0",
@@ -4150,13 +4164,13 @@ function MathEditPopover({
     },
     children: /* @__PURE__ */ jsxs19("div", {
       ref: cardRef,
-      className: "within-math-popover-card",
+      className: "poetic-math-popover-card",
       style: {
         borderRadius: 12,
         padding: "10px 12px",
-        background: "var(--within-overlay, var(--within-surface, #ffffff))",
-        boxShadow: "var(--within-shadow-overlay, 0 12px 32px rgba(0, 0, 0, 0.14)), 0 0 0 var(--within-overlay-edge-width, 1px) var(--within-overlay-edge, rgba(0, 0, 0, 0.08))",
-        color: "var(--within-ink, #111111)"
+        background: "var(--poetic-overlay, var(--poetic-surface, #ffffff))",
+        boxShadow: "var(--poetic-shadow-overlay, 0 12px 32px rgba(0, 0, 0, 0.14)), 0 0 0 var(--poetic-overlay-edge-width, 1px) var(--poetic-overlay-edge, rgba(0, 0, 0, 0.08))",
+        color: "var(--poetic-ink, #111111)"
       },
       children: [
         /* @__PURE__ */ jsx34("textarea", {
@@ -4213,7 +4227,7 @@ function MathEditPopover({
           children: error
         }),
         /* @__PURE__ */ jsxs19("div", {
-          className: "within-math-popover-footer mt-2 flex items-center justify-between gap-2 border-t border-border pt-1.5",
+          className: "poetic-math-popover-footer mt-2 flex items-center justify-between gap-2 border-t border-border pt-1.5",
           children: [
             /* @__PURE__ */ jsx34("button", {
               type: "button",
@@ -4367,7 +4381,7 @@ function MathComponent({
         "data-editing": editing ? "true" : undefined,
         "data-stale": isStale ? "true" : undefined,
         "data-tex": previewTex,
-        "data-within-math-len": serializedLen,
+        "data-poetic-math-len": serializedLen,
         title: previewTex ? `${openDelim}${previewTex}${closeDelim} (click to edit)` : "Empty equation (click to edit)",
         onClick: (e) => {
           e.stopPropagation();
@@ -4380,7 +4394,7 @@ function MathComponent({
             openMath(nodeKey, { caret: "end" });
           }
         },
-        className: activeDisplay ? `within-math-display my-1.5 block cursor-pointer rounded-md px-2.5 py-2 text-center transition-colors ${editing ? "bg-surface-subtle ring-1 ring-border-strong" : "hover:bg-surface-subtle"}` : `within-math-inline inline-block cursor-pointer rounded px-1 align-baseline transition-colors ${editing ? "bg-surface-subtle ring-1 ring-border-strong" : "hover:bg-surface-subtle"}`,
+        className: activeDisplay ? `poetic-math-display my-1.5 block cursor-pointer rounded-md px-2.5 py-2 text-center transition-colors ${editing ? "bg-surface-subtle ring-1 ring-border-strong" : "hover:bg-surface-subtle"}` : `poetic-math-inline inline-block cursor-pointer rounded px-1 align-baseline transition-colors ${editing ? "bg-surface-subtle ring-1 ring-border-strong" : "hover:bg-surface-subtle"}`,
         children: displayHtml ? /* @__PURE__ */ jsx34("span", {
           className: isStale ? "opacity-45" : undefined,
           dangerouslySetInnerHTML: { __html: displayHtml }
@@ -4430,11 +4444,11 @@ class MathNode extends DecoratorNode {
   static importDOM() {
     return {
       span: (el) => {
-        if (!el.hasAttribute("data-within-math"))
+        if (!el.hasAttribute("data-poetic-math"))
           return null;
         return {
           conversion: (node) => ({
-            node: $createMathNode(node.getAttribute("data-within-math") ?? "", node.getAttribute("data-within-math-display") === "true")
+            node: $createMathNode(node.getAttribute("data-poetic-math") ?? "", node.getAttribute("data-poetic-math-display") === "true")
           }),
           priority: 2
         };
@@ -4443,8 +4457,8 @@ class MathNode extends DecoratorNode {
   }
   exportDOM() {
     const el = document.createElement("span");
-    el.setAttribute("data-within-math", this.__tex);
-    el.setAttribute("data-within-math-display", String(this.__display));
+    el.setAttribute("data-poetic-math", this.__tex);
+    el.setAttribute("data-poetic-math-display", String(this.__display));
     el.textContent = this.__display ? `$$${this.__tex}$$` : `$${this.__tex}$`;
     return { element: el };
   }
@@ -4469,7 +4483,7 @@ class MathNode extends DecoratorNode {
   }
   createDOM(_config) {
     const el = document.createElement(this.__display ? "div" : "span");
-    el.className = this.__display ? "within-math-block-wrap" : "within-math-inline-wrap";
+    el.className = this.__display ? "poetic-math-block-wrap" : "poetic-math-inline-wrap";
     return el;
   }
   updateDOM(prevNode) {
@@ -4782,7 +4796,7 @@ var TABLE_TRANSFORMER = {
   },
   type: "multiline-element"
 };
-function createWithinMarkdownTransformers(delimiters = DEFAULT_MATH_DELIMITERS) {
+function createPoeticMarkdownTransformers(delimiters = DEFAULT_MATH_DELIMITERS) {
   return [
     TABLE_TRANSFORMER,
     CHECK_LIST,
@@ -4792,47 +4806,47 @@ function createWithinMarkdownTransformers(delimiters = DEFAULT_MATH_DELIMITERS) 
     ...TEXT_MATCH_TRANSFORMERS
   ];
 }
-var WITHIN_MARKDOWN_TRANSFORMERS = createWithinMarkdownTransformers(DEFAULT_MATH_DELIMITERS);
-function exportWithinMarkdown(delimiters = DEFAULT_MATH_DELIMITERS) {
-  const transformers = delimiters === DEFAULT_MATH_DELIMITERS ? WITHIN_MARKDOWN_TRANSFORMERS : createWithinMarkdownTransformers(delimiters);
+var POETIC_MARKDOWN_TRANSFORMERS = createPoeticMarkdownTransformers(DEFAULT_MATH_DELIMITERS);
+function exportPoeticMarkdown(delimiters = DEFAULT_MATH_DELIMITERS) {
+  const transformers = delimiters === DEFAULT_MATH_DELIMITERS ? POETIC_MARKDOWN_TRANSFORMERS : createPoeticMarkdownTransformers(delimiters);
   return $convertToMarkdownString(transformers);
 }
-function importWithinMarkdown(markdown, delimiters = DEFAULT_MATH_DELIMITERS) {
-  const transformers = delimiters === DEFAULT_MATH_DELIMITERS ? WITHIN_MARKDOWN_TRANSFORMERS : createWithinMarkdownTransformers(delimiters);
+function importPoeticMarkdown(markdown, delimiters = DEFAULT_MATH_DELIMITERS) {
+  const transformers = delimiters === DEFAULT_MATH_DELIMITERS ? POETIC_MARKDOWN_TRANSFORMERS : createPoeticMarkdownTransformers(delimiters);
   $convertFromMarkdownString(markdown, transformers);
 }
 
 // src/components/rich-editor/rich-editor.tsx
 import { jsx as jsx35, jsxs as jsxs20 } from "react/jsx-runtime";
 "use client";
-var WITHIN_EDITOR_THEME = {
-  paragraph: "within-ed-p",
-  quote: "within-ed-quote",
+var POETIC_EDITOR_THEME = {
+  paragraph: "poetic-ed-p",
+  quote: "poetic-ed-quote",
   heading: {
-    h1: "within-ed-h1",
-    h2: "within-ed-h2",
-    h3: "within-ed-h3"
+    h1: "poetic-ed-h1",
+    h2: "poetic-ed-h2",
+    h3: "poetic-ed-h3"
   },
   list: {
-    ul: "within-ed-ul",
-    ol: "within-ed-ol",
-    listitem: "within-ed-li",
-    listitemChecked: "within-ed-li-checked",
-    listitemUnchecked: "within-ed-li-unchecked",
-    nested: { listitem: "within-ed-li-nested" }
+    ul: "poetic-ed-ul",
+    ol: "poetic-ed-ol",
+    listitem: "poetic-ed-li",
+    listitemChecked: "poetic-ed-li-checked",
+    listitemUnchecked: "poetic-ed-li-unchecked",
+    nested: { listitem: "poetic-ed-li-nested" }
   },
-  link: "within-ed-link",
-  code: "within-ed-codeblock",
-  table: "within-ed-table",
-  tableRow: "within-ed-tr",
-  tableCell: "within-ed-td",
-  tableCellHeader: "within-ed-th",
+  link: "poetic-ed-link",
+  code: "poetic-ed-codeblock",
+  table: "poetic-ed-table",
+  tableRow: "poetic-ed-tr",
+  tableCell: "poetic-ed-td",
+  tableCellHeader: "poetic-ed-th",
   text: {
     bold: "font-semibold",
     italic: "italic",
     underline: "underline underline-offset-2",
     strikethrough: "line-through",
-    code: "within-ed-inline-code"
+    code: "poetic-ed-inline-code"
   }
 };
 var CORE_NODES = [
@@ -4965,7 +4979,7 @@ function EditorControllerPlugin({
       if (format === "plain") {
         writePlainTextToRoot(value);
       } else {
-        importWithinMarkdown(value, mathDelimiters);
+        importPoeticMarkdown(value, mathDelimiters);
       }
     });
   }, [editor, value, format, lastEmittedRef, mathDelimiters]);
@@ -4982,14 +4996,14 @@ function EditorControllerPlugin({
   useImperativeHandle(editorRef, () => ({
     focus: () => editor.focus(),
     getText: () => editor.getEditorState().read(() => readPlainTextFromRoot(mathDelimiters)),
-    getMarkdown: () => editor.getEditorState().read(() => format === "plain" ? readPlainTextFromRoot(mathDelimiters) : exportWithinMarkdown(mathDelimiters)),
+    getMarkdown: () => editor.getEditorState().read(() => format === "plain" ? readPlainTextFromRoot(mathDelimiters) : exportPoeticMarkdown(mathDelimiters)),
     setValue: (next) => {
       lastEmittedRef.current = next;
       editor.update(() => {
         if (format === "plain")
           writePlainTextToRoot(next);
         else
-          importWithinMarkdown(next, mathDelimiters);
+          importPoeticMarkdown(next, mathDelimiters);
       });
     },
     insertText: (text) => {
@@ -5026,7 +5040,7 @@ function EditorControllerPlugin({
         if (format === "plain")
           writePlainTextToRoot(next);
         else
-          importWithinMarkdown(next, mathDelimiters);
+          importPoeticMarkdown(next, mathDelimiters);
       });
     },
     insertTable: (rows = 3, columns = 3) => {
@@ -5122,10 +5136,10 @@ function RichEditor({
     closeMath,
     delimiters: mathDelimiters
   }), [activeMathKey, mathOpenOpts, openMath, closeMath, mathDelimiters]);
-  const markdownTransformers = useMemo2(() => createWithinMarkdownTransformers(mathDelimiters), [mathDelimiters]);
+  const markdownTransformers = useMemo2(() => createPoeticMarkdownTransformers(mathDelimiters), [mathDelimiters]);
   const initialConfig = useMemo2(() => ({
-    namespace: "WithinRichEditor",
-    theme: WITHIN_EDITOR_THEME,
+    namespace: "PoeticRichEditor",
+    theme: POETIC_EDITOR_THEME,
     editable: !disabled && !readOnly,
     nodes: [...CORE_NODES, ...extraNodes ?? []],
     editorState: () => {
@@ -5134,10 +5148,10 @@ function RichEditor({
       if (format === "plain")
         writePlainTextToRoot(initialValue);
       else
-        importWithinMarkdown(initialValue, mathDelimiters);
+        importPoeticMarkdown(initialValue, mathDelimiters);
     },
     onError: (err) => {
-      console.error("[WithinRichEditor]", err);
+      console.error("[PoeticRichEditor]", err);
     }
   }), []);
   const handleChange = (state) => {
@@ -5145,7 +5159,7 @@ function RichEditor({
       return;
     state.read(() => {
       const plain = readPlainTextFromRoot(mathDelimiters);
-      const serialized = format === "plain" ? plain : exportWithinMarkdown(mathDelimiters);
+      const serialized = format === "plain" ? plain : exportPoeticMarkdown(mathDelimiters);
       if (serialized === lastEmittedRef.current)
         return;
       lastEmittedRef.current = serialized;
@@ -5177,7 +5191,7 @@ function RichEditor({
     children: /* @__PURE__ */ jsx35(LexicalComposer, {
       initialConfig,
       children: /* @__PURE__ */ jsxs20("div", {
-        className: cn("within-editor relative w-full text-ink", !isCanvas && "rounded-lg border border-border bg-well transition-[background-color,border-color,box-shadow] duration-150 focus-within:border-border-strong focus-within:bg-well-focus", isMono && "font-mono text-[12.5px] leading-[1.55] tabular-nums", variant === "code" && "bg-surface-subtle tracking-[-0.01em]", disabled && "cursor-not-allowed opacity-50", className),
+        className: cn("poetic-editor relative w-full text-ink", !isCanvas && "rounded-lg border border-border bg-well transition-[background-color,border-color,box-shadow] duration-150 focus-within:border-border-strong focus-within:bg-well-focus", isMono && "font-mono text-[12.5px] leading-[1.55] tabular-nums", variant === "code" && "bg-surface-subtle tracking-[-0.01em]", disabled && "cursor-not-allowed opacity-50", className),
         "data-disabled": disabled || undefined,
         "data-variant": variant,
         onKeyDown,
@@ -5196,7 +5210,7 @@ function RichEditor({
                 className: cn("pointer-events-none absolute inset-x-0 top-0 select-none text-ink-subtle", isCanvas ? "text-[15px] leading-[1.7]" : "px-3.5 py-2.5 text-[13px] leading-relaxed"),
                 children: placeholder
               }) : () => null,
-              className: cn("within-ed-content outline-none", isCanvas ? "min-h-[240px] w-full text-[15px] leading-[1.7]" : "min-h-[84px] w-full px-3.5 py-2.5 text-[13px] leading-relaxed", contentClassName)
+              className: cn("poetic-ed-content outline-none", isCanvas ? "min-h-[240px] w-full text-[15px] leading-[1.7]" : "min-h-[84px] w-full px-3.5 py-2.5 text-[13px] leading-relaxed", contentClassName)
             }),
             ErrorBoundary: LexicalErrorBoundary
           }),
@@ -5245,7 +5259,7 @@ function RichEditor({
 import { useCallback as useCallback7, useEffect as useEffect8, useState as useState9 } from "react";
 import { jsx as jsx36, jsxs as jsxs21 } from "react/jsx-runtime";
 "use client";
-var STORAGE_KEY = "within-theme";
+var STORAGE_KEY = "poetic-theme";
 var themeListeners = new Set;
 var prefListeners = new Set;
 function resolveSystemTheme() {
@@ -5253,7 +5267,7 @@ function resolveSystemTheme() {
     return "paper";
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "ink" : "paper";
 }
-function readWithinThemePreference() {
+function readPoeticThemePreference() {
   if (typeof document === "undefined")
     return "paper";
   try {
@@ -5266,13 +5280,13 @@ function readWithinThemePreference() {
     return attr;
   return "paper";
 }
-function readWithinTheme() {
+function readPoeticTheme() {
   if (typeof document === "undefined")
     return "paper";
   const attr = document.documentElement.getAttribute("data-theme");
   if (attr === "ink" || attr === "paper")
     return attr;
-  const pref = readWithinThemePreference();
+  const pref = readPoeticThemePreference();
   return pref === "system" ? resolveSystemTheme() : pref;
 }
 function applyResolvedTheme(resolved) {
@@ -5294,7 +5308,7 @@ function applyResolvedTheme(resolved) {
     listener(resolved);
   }
 }
-function applyWithinThemePreference(pref) {
+function applyPoeticThemePreference(pref) {
   if (typeof document === "undefined")
     return;
   try {
@@ -5306,15 +5320,15 @@ function applyWithinThemePreference(pref) {
     listener(pref);
   }
 }
-function applyWithinTheme(theme) {
-  applyWithinThemePreference(theme);
+function applyPoeticTheme(theme) {
+  applyPoeticThemePreference(theme);
 }
-function useWithinTheme() {
+function usePoeticTheme() {
   const [theme, setThemeState] = useState9("paper");
   const [preference, setPreferenceState] = useState9("paper");
   useEffect8(() => {
-    const currentPref = readWithinThemePreference();
-    const currentTheme = currentPref === "system" ? resolveSystemTheme() : readWithinTheme();
+    const currentPref = readPoeticThemePreference();
+    const currentTheme = currentPref === "system" ? resolveSystemTheme() : readPoeticTheme();
     setPreferenceState(currentPref);
     setThemeState(currentTheme);
     if (currentTheme === "ink") {
@@ -5324,7 +5338,7 @@ function useWithinTheme() {
     prefListeners.add(setPreferenceState);
     const mq = typeof window !== "undefined" && typeof window.matchMedia === "function" ? window.matchMedia("(prefers-color-scheme: dark)") : null;
     const onSystemChange = () => {
-      if (readWithinThemePreference() === "system") {
+      if (readPoeticThemePreference() === "system") {
         applyResolvedTheme(resolveSystemTheme());
       }
     };
@@ -5338,17 +5352,17 @@ function useWithinTheme() {
   const setTheme = useCallback7((next) => {
     setPreferenceState(next);
     setThemeState(next);
-    applyWithinThemePreference(next);
+    applyPoeticThemePreference(next);
   }, []);
   const setPreference = useCallback7((next) => {
     setPreferenceState(next);
     setThemeState(next === "system" ? resolveSystemTheme() : next);
-    applyWithinThemePreference(next);
+    applyPoeticThemePreference(next);
   }, []);
   return { theme, setTheme, preference, setPreference };
 }
 function ThemeToggle({ className }) {
-  const { theme, setTheme } = useWithinTheme();
+  const { theme, setTheme } = usePoeticTheme();
   return /* @__PURE__ */ jsxs21(SegmentedControl, {
     "aria-label": "Theme",
     value: theme,
@@ -5428,7 +5442,7 @@ function ToastDescription({ className, ...props }) {
 }
 function ToastAction({ className, ...props }) {
   return /* @__PURE__ */ jsx37(SdkToastAction, {
-    className: cn("inline-flex min-h-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-transparent bg-primary px-2.5 text-xs font-medium tracking-[-0.01em] text-primary-fg shadow-primary transition-[background-color,scale] duration-150 hover:bg-primary-hover active:scale-(--within-press-scale) motion-reduce:active:scale-100", className),
+    className: cn("inline-flex min-h-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-transparent bg-primary px-2.5 text-xs font-medium tracking-[-0.01em] text-primary-fg shadow-primary transition-[background-color,scale] duration-150 hover:bg-primary-hover active:scale-(--poetic-press-scale) motion-reduce:active:scale-100", className),
     ...props
   });
 }
@@ -5464,7 +5478,7 @@ function StatusBanner({
   return /* @__PURE__ */ jsxs22("div", {
     role: "status",
     "aria-live": "polite",
-    className: cn("within-enter inline-flex items-center gap-2.5 rounded-full border px-3.5 py-1.5 text-xs font-medium tracking-[-0.01em]", floating && "fixed bottom-5 left-1/2 z-50 -translate-x-1/2", BANNER_TONE_CLASSES[tone], className),
+    className: cn("poetic-enter inline-flex items-center gap-2.5 rounded-full border px-3.5 py-1.5 text-xs font-medium tracking-[-0.01em]", floating && "fixed bottom-5 left-1/2 z-50 -translate-x-1/2", BANNER_TONE_CLASSES[tone], className),
     ...props,
     children: [
       /* @__PURE__ */ jsx37("span", {
@@ -5488,7 +5502,7 @@ import { jsx as jsx38 } from "react/jsx-runtime";
 "use client";
 function Toggle({ className, ...props }) {
   return /* @__PURE__ */ jsx38(SdkToggle, {
-    className: cn("inline-flex min-h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent bg-surface px-2.5 text-xs font-medium tracking-[-0.01em] text-ink-muted shadow-control transition-[color,background-color,box-shadow,scale] duration-200 ease-(--within-ease) will-change-[scale] select-none hover:text-ink hover:shadow-control-hover enabled:active:scale-(--within-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 data-pressed:bg-primary data-pressed:text-primary-fg data-pressed:shadow-primary data-disabled:cursor-not-allowed data-disabled:opacity-50", className),
+    className: cn("inline-flex min-h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent bg-surface px-2.5 text-xs font-medium tracking-[-0.01em] text-ink-muted shadow-control transition-[color,background-color,box-shadow,scale] duration-200 ease-(--poetic-ease) will-change-[scale] select-none hover:text-ink hover:shadow-control-hover enabled:active:scale-(--poetic-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 data-pressed:bg-primary data-pressed:text-primary-fg data-pressed:shadow-primary data-disabled:cursor-not-allowed data-disabled:opacity-50", className),
     ...props
   });
 }
@@ -5518,7 +5532,7 @@ function Toolbar({ className, ...props }) {
 }
 function ToolbarButton({ className, ...props }) {
   return /* @__PURE__ */ jsx39(SdkToolbarButton, {
-    className: cn("inline-flex min-h-7 min-w-7 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent bg-transparent px-2 text-xs font-medium tracking-[-0.01em] text-ink-muted transition-[color,background-color,box-shadow,scale] duration-150 ease-(--within-ease) select-none hover:bg-well hover:text-ink enabled:active:scale-(--within-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 data-pressed:bg-surface-raised data-pressed:text-ink data-pressed:shadow-control data-disabled:cursor-not-allowed data-disabled:opacity-40", className),
+    className: cn("inline-flex min-h-7 min-w-7 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent bg-transparent px-2 text-xs font-medium tracking-[-0.01em] text-ink-muted transition-[color,background-color,box-shadow,scale] duration-150 ease-(--poetic-ease) select-none hover:bg-well hover:text-ink enabled:active:scale-(--poetic-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 data-pressed:bg-surface-raised data-pressed:text-ink data-pressed:shadow-control data-disabled:cursor-not-allowed data-disabled:opacity-40", className),
     ...props
   });
 }
@@ -5728,12 +5742,12 @@ function TooltipGroup({
       const target = triggerRect.left + triggerRect.width / 2 - contentRect.left;
       const max = Math.max(arrowPadding, contentRect.width - arrowPadding);
       const clamped = Math.min(Math.max(target, arrowPadding), max);
-      contentEl.style.setProperty("--within-group-arrow-pos", `${clamped}px`);
+      contentEl.style.setProperty("--poetic-group-arrow-pos", `${clamped}px`);
     } else {
       const target = triggerRect.top + triggerRect.height / 2 - contentRect.top;
       const max = Math.max(arrowPadding, contentRect.height - arrowPadding);
       const clamped = Math.min(Math.max(target, arrowPadding), max);
-      contentEl.style.setProperty("--within-group-arrow-pos", `${clamped}px`);
+      contentEl.style.setProperty("--poetic-group-arrow-pos", `${clamped}px`);
     }
   }, [anchor, activePayload, arrowPadding]);
   useLayoutEffect5(() => {
@@ -5881,7 +5895,7 @@ function Chip({
   onClick,
   ...props
 }) {
-  const base = cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-[color,background-color,border-color,scale] duration-150 ease-(--within-ease) select-none", active ? "border-accent-edge bg-accent-soft text-accent-ink" : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink", className);
+  const base = cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-[color,background-color,border-color,scale] duration-150 ease-(--poetic-ease) select-none", active ? "border-accent-edge bg-accent-soft text-accent-ink" : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink", className);
   if (onRemove && !onClick) {
     return /* @__PURE__ */ jsxs24("span", {
       className: base,
@@ -5906,7 +5920,7 @@ function Chip({
   return /* @__PURE__ */ jsxs24("button", {
     type: "button",
     onClick,
-    className: cn(base, "cursor-pointer enabled:active:scale-(--within-press-scale)"),
+    className: cn(base, "cursor-pointer enabled:active:scale-(--poetic-press-scale)"),
     ...props,
     children: [
       icon,
@@ -6180,9 +6194,9 @@ function AnimatedModalOutlet({ activeKey, render, exitMs = 190 }) {
   });
 }
 var STAGE_CLASSES = {
-  stage: "within-stage-enter",
-  enter: "within-enter",
-  pop: "within-pop-in"
+  stage: "poetic-stage-enter",
+  enter: "poetic-enter",
+  pop: "poetic-pop-in"
 };
 function TransitionStage({
   stageKey,
@@ -6273,7 +6287,7 @@ function StatCard({
         ]
       }),
       /* @__PURE__ */ jsx47("div", {
-        className: "within-data text-2xl font-semibold tracking-[-0.02em] text-ink",
+        className: "poetic-data text-2xl font-semibold tracking-[-0.02em] text-ink",
         children: value
       }),
       hint && /* @__PURE__ */ jsx47("div", {
@@ -6289,9 +6303,9 @@ import { jsx as jsx48, jsxs as jsxs30 } from "react/jsx-runtime";
 "use client";
 var SOFT_BLUR_MASK = "linear-gradient(to bottom, black 0%, black 65%, transparent 100%)";
 var STRONG_BLUR_MASK = "linear-gradient(to bottom, black 0%, black 42%, transparent 82%)";
-var CANVAS_FADE = "linear-gradient(to bottom, color-mix(in oklch, var(--within-canvas) 92%, transparent) 0%, color-mix(in oklch, var(--within-canvas) 74%, transparent) 52%, transparent 100%)";
+var CANVAS_FADE = "linear-gradient(to bottom, color-mix(in oklch, var(--poetic-canvas) 92%, transparent) 0%, color-mix(in oklch, var(--poetic-canvas) 74%, transparent) 52%, transparent 100%)";
 var ROW_BASE = "flex min-h-15 items-center gap-2.5 px-7 pt-3.5 pb-2";
-var LAYER_TRANSITION = "transition-[opacity,transform] duration-200 ease-(--within-ease) motion-reduce:transition-none";
+var LAYER_TRANSITION = "transition-[opacity,transform] duration-200 ease-(--poetic-ease) motion-reduce:transition-none";
 var TopBar = forwardRef2(function TopBar({
   blur = true,
   sticky = true,
@@ -6506,6 +6520,17 @@ export {
   MenuSubTrigger,
   SdkMenuTrigger as MenuTrigger,
   Modal,
+  POETIC_APP_ICON_PATH,
+  POETIC_APP_ICON_VIEWBOX,
+  POETIC_MARKDOWN_TRANSFORMERS,
+  POETIC_MARK_PATH,
+  POETIC_MARK_VIEWBOX,
+  POETIC_WORDMARK_PATH,
+  POETIC_WORDMARK_VIEWBOX,
+  PoeticAppIcon,
+  PoeticDot,
+  PoeticMark,
+  PoeticWordmark,
   SdkPopover as Popover,
   PopoverArrow,
   SdkPopoverClose as PopoverClose,
@@ -6585,16 +6610,8 @@ export {
   SdkTooltipTrigger as TooltipTrigger,
   TopBar,
   TransitionStage,
-  WITHIN_MARKDOWN_TRANSFORMERS,
-  WITHIN_MARK_PATH,
-  WITHIN_MARK_VIEWBOX,
-  WITHIN_WORDMARK_PATH,
-  WITHIN_WORDMARK_VIEWBOX,
-  WithinDot,
-  WithinMark,
-  WithinWordmark,
-  applyWithinTheme,
-  applyWithinThemePreference,
+  applyPoeticTheme,
+  applyPoeticThemePreference,
   avatarInitials,
   avatarToneClass,
   caretRect,
@@ -6609,19 +6626,19 @@ export {
   createInputController,
   createMathTransformers,
   createMenuController,
+  createPoeticMarkdownTransformers,
   createResizableController,
   createSegmentedControlController,
   createTabsController,
   createToaster,
   createToolbarController,
   createTooltipController,
-  createWithinMarkdownTransformers,
-  exportWithinMarkdown,
+  exportPoeticMarkdown,
   formatFileSize,
-  importWithinMarkdown,
+  importPoeticMarkdown,
   placeFloating,
-  readWithinTheme,
-  readWithinThemePreference,
+  readPoeticTheme,
+  readPoeticThemePreference,
   renderTex,
   renderTexToMathML,
   reorderTreeItems,
@@ -6629,5 +6646,5 @@ export {
   toast,
   useFieldControl,
   useModalOpen,
-  useWithinTheme
+  usePoeticTheme
 };

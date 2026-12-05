@@ -52,7 +52,7 @@ export function LayeredCard({
               try {
                 e.dataTransfer.effectAllowed = 'move'
                 e.dataTransfer.setData(
-                  'application/x-within-card',
+                  'application/x-poetic-card',
                   JSON.stringify(draggablePayload),
                 )
               } catch {}
@@ -70,7 +70,7 @@ export function LayeredCard({
           : undefined
       }
       className={cn(
-        'group flex flex-col overflow-hidden rounded-xl border border-transparent bg-surface text-left shadow-card transition-[box-shadow,transform,opacity] duration-200 ease-(--within-ease) data-dragging:opacity-55',
+        'group flex flex-col overflow-hidden rounded-xl border border-transparent bg-surface text-left shadow-card transition-[box-shadow,transform,opacity] duration-200 ease-(--poetic-ease) data-dragging:opacity-55',
         interactive && 'cursor-pointer hover:shadow-card-hover',
         isDraggable && 'cursor-grab active:cursor-grabbing',
         className,
@@ -87,18 +87,18 @@ export function LayeredCard({
         {layers >= 3 && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-7 top-1.5 bottom-0 rounded-t-[10px] border border-b-0 border-border bg-surface-subtle opacity-70 transition-transform duration-200 ease-(--within-ease) group-hover:-translate-y-0.5 motion-reduce:transition-none"
+            className="pointer-events-none absolute inset-x-7 top-1.5 bottom-0 rounded-t-[10px] border border-b-0 border-border bg-surface-subtle opacity-70 transition-transform duration-200 ease-(--poetic-ease) group-hover:-translate-y-0.5 motion-reduce:transition-none"
           />
         )}
         {layers >= 2 && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-2.5 right-3.5 left-6 bottom-0 rounded-t-[10px] border border-b-0 border-border bg-surface-subtle transition-transform duration-200 ease-(--within-ease) group-hover:-translate-y-0.5 motion-reduce:transition-none"
+            className="pointer-events-none absolute top-2.5 right-3.5 left-6 bottom-0 rounded-t-[10px] border border-b-0 border-border bg-surface-subtle transition-transform duration-200 ease-(--poetic-ease) group-hover:-translate-y-0.5 motion-reduce:transition-none"
           />
         )}
         <div
           className={cn(
-            'absolute top-4 right-5 left-3.5 bottom-0 flex flex-col overflow-hidden rounded-t-[10px] border border-b-0 border-border bg-surface-raised p-3 shadow-control transition-transform duration-200 ease-(--within-ease) group-hover:-translate-y-1 motion-reduce:transition-none',
+            'absolute top-4 right-5 left-3.5 bottom-0 flex flex-col overflow-hidden rounded-t-[10px] border border-b-0 border-border bg-surface-raised p-3 shadow-control transition-transform duration-200 ease-(--poetic-ease) group-hover:-translate-y-1 motion-reduce:transition-none',
             sheetClassName,
           )}
         >
@@ -144,7 +144,7 @@ export function CardStack<T>({
   maxVisible = 3,
   swipeThreshold = 96,
   allowVerticalSwipe = false,
-  dropTargetSelector = '[data-within-drop-target]',
+  dropTargetSelector = '[data-poetic-drop-target]',
   onSwipe,
   onCycle,
   onDropTarget,
@@ -209,7 +209,7 @@ export function CardStack<T>({
     setDragging(false)
     setOffset({ x: 0, y: 0 })
     clearDropHighlight()
-    document.documentElement.removeAttribute('data-within-dragging')
+    document.documentElement.removeAttribute('data-poetic-dragging')
   }, [clearDropHighlight])
 
   useEffect(() => {
@@ -241,7 +241,7 @@ export function CardStack<T>({
 
       if (!top) return
       if (target && onDropTarget) {
-        const targetId = target.getAttribute('data-within-drop-target') ?? ''
+        const targetId = target.getAttribute('data-poetic-drop-target') ?? ''
         if (targetId) {
           onDropTarget(top, targetId)
           const label = getLabel?.(top) ?? getKey(top)
@@ -299,7 +299,7 @@ export function CardStack<T>({
     try {
       e.currentTarget.setPointerCapture(e.pointerId)
     } catch {}
-    document.documentElement.setAttribute('data-within-dragging', '')
+    document.documentElement.setAttribute('data-poetic-dragging', '')
     setDragging(true)
     setOffset({ x: 0, y: 0 })
   }, [items.length])
@@ -395,7 +395,7 @@ export function CardStack<T>({
               isTop && 'cursor-grab bg-surface-raised shadow-card-hover active:cursor-grabbing',
               isTop && dragging && 'shadow-overlay',
               !dragging &&
-                'transition-[transform,opacity,box-shadow] duration-260 ease-(--within-ease) motion-reduce:transition-none',
+                'transition-[transform,opacity,box-shadow] duration-260 ease-(--poetic-ease) motion-reduce:transition-none',
               cardClassName,
             )}
           >

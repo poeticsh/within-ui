@@ -20,7 +20,7 @@ export function Collapsible({ className, ...props }: CollapsibleProps) {
   return (
     <SdkCollapsible
       className={cn(
-        'rounded-xl border border-transparent bg-surface shadow-card transition-[scale] duration-200 ease-(--within-ease) will-change-[scale] has-[[data-slot="collapsible-trigger"]:enabled:active]:scale-(--within-press-scale) has-[[data-slot="collapsible-trigger"]:enabled:active]:duration-75 motion-reduce:has-[[data-slot="collapsible-trigger"]:active]:scale-100',
+        'rounded-xl border border-transparent bg-surface shadow-card transition-[scale] duration-200 ease-(--poetic-ease) will-change-[scale] has-[[data-slot="collapsible-trigger"]:enabled:active]:scale-(--poetic-press-scale) has-[[data-slot="collapsible-trigger"]:enabled:active]:duration-75 motion-reduce:has-[[data-slot="collapsible-trigger"]:active]:scale-100',
         className,
       )}
       {...props}

@@ -261,7 +261,7 @@ function MathEditPopover({
       ref={popRef}
       popover="manual"
       data-testid="math-popover"
-      className="within-math-popover"
+      className="poetic-math-popover"
       style={{
         position: 'fixed',
         inset: '0 auto auto 0',
@@ -280,14 +280,14 @@ function MathEditPopover({
     >
       <div
         ref={cardRef}
-        className="within-math-popover-card"
+        className="poetic-math-popover-card"
         style={{
           borderRadius: 12,
           padding: '10px 12px',
-          background: 'var(--within-overlay, var(--within-surface, #ffffff))',
+          background: 'var(--poetic-overlay, var(--poetic-surface, #ffffff))',
           boxShadow:
-            'var(--within-shadow-overlay, 0 12px 32px rgba(0, 0, 0, 0.14)), 0 0 0 var(--within-overlay-edge-width, 1px) var(--within-overlay-edge, rgba(0, 0, 0, 0.08))',
-          color: 'var(--within-ink, #111111)',
+            'var(--poetic-shadow-overlay, 0 12px 32px rgba(0, 0, 0, 0.14)), 0 0 0 var(--poetic-overlay-edge-width, 1px) var(--poetic-overlay-edge, rgba(0, 0, 0, 0.08))',
+          color: 'var(--poetic-ink, #111111)',
         }}
       >
         <textarea
@@ -353,7 +353,7 @@ function MathEditPopover({
             {error}
           </div>
         )}
-        <div className="within-math-popover-footer mt-2 flex items-center justify-between gap-2 border-t border-border pt-1.5">
+        <div className="poetic-math-popover-footer mt-2 flex items-center justify-between gap-2 border-t border-border pt-1.5">
           <button
             type="button"
             tabIndex={-1}
@@ -512,7 +512,7 @@ function MathComponent({
         data-editing={editing ? 'true' : undefined}
         data-stale={isStale ? 'true' : undefined}
         data-tex={previewTex}
-        data-within-math-len={serializedLen}
+        data-poetic-math-len={serializedLen}
         title={previewTex ? `${openDelim}${previewTex}${closeDelim} (click to edit)` : 'Empty equation (click to edit)'}
         onClick={(e) => {
           e.stopPropagation()
@@ -526,10 +526,10 @@ function MathComponent({
         }}
         className={
           activeDisplay
-            ? `within-math-display my-1.5 block cursor-pointer rounded-md px-2.5 py-2 text-center transition-colors ${
+            ? `poetic-math-display my-1.5 block cursor-pointer rounded-md px-2.5 py-2 text-center transition-colors ${
                 editing ? 'bg-surface-subtle ring-1 ring-border-strong' : 'hover:bg-surface-subtle'
               }`
-            : `within-math-inline inline-block cursor-pointer rounded px-1 align-baseline transition-colors ${
+            : `poetic-math-inline inline-block cursor-pointer rounded px-1 align-baseline transition-colors ${
                 editing ? 'bg-surface-subtle ring-1 ring-border-strong' : 'hover:bg-surface-subtle'
               }`
         }
@@ -592,12 +592,12 @@ export class MathNode extends DecoratorNode<ReactElement> {
   static importDOM(): DOMConversionMap | null {
     return {
       span: (el: HTMLElement) => {
-        if (!el.hasAttribute('data-within-math')) return null
+        if (!el.hasAttribute('data-poetic-math')) return null
         return {
           conversion: (node: HTMLElement) => ({
             node: $createMathNode(
-              node.getAttribute('data-within-math') ?? '',
-              node.getAttribute('data-within-math-display') === 'true',
+              node.getAttribute('data-poetic-math') ?? '',
+              node.getAttribute('data-poetic-math-display') === 'true',
             ),
           }),
           priority: 2,
@@ -608,8 +608,8 @@ export class MathNode extends DecoratorNode<ReactElement> {
 
   exportDOM(): DOMExportOutput {
     const el = document.createElement('span')
-    el.setAttribute('data-within-math', this.__tex)
-    el.setAttribute('data-within-math-display', String(this.__display))
+    el.setAttribute('data-poetic-math', this.__tex)
+    el.setAttribute('data-poetic-math-display', String(this.__display))
     el.textContent = this.__display ? `$$${this.__tex}$$` : `$${this.__tex}$`
     return { element: el }
   }
@@ -640,7 +640,7 @@ export class MathNode extends DecoratorNode<ReactElement> {
 
   createDOM(_config: EditorConfig): HTMLElement {
     const el = document.createElement(this.__display ? 'div' : 'span')
-    el.className = this.__display ? 'within-math-block-wrap' : 'within-math-inline-wrap'
+    el.className = this.__display ? 'poetic-math-block-wrap' : 'poetic-math-inline-wrap'
     return el
   }
 

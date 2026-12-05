@@ -39,7 +39,7 @@ export function ToolbarButton({ className, ...props }: ToolbarButtonProps) {
   return (
     <SdkToolbarButton
       className={cn(
-        'inline-flex min-h-7 min-w-7 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent bg-transparent px-2 text-xs font-medium tracking-[-0.01em] text-ink-muted transition-[color,background-color,box-shadow,scale] duration-150 ease-(--within-ease) select-none hover:bg-well hover:text-ink enabled:active:scale-(--within-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 data-pressed:bg-surface-raised data-pressed:text-ink data-pressed:shadow-control data-disabled:cursor-not-allowed data-disabled:opacity-40',
+        'inline-flex min-h-7 min-w-7 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent bg-transparent px-2 text-xs font-medium tracking-[-0.01em] text-ink-muted transition-[color,background-color,box-shadow,scale] duration-150 ease-(--poetic-ease) select-none hover:bg-well hover:text-ink enabled:active:scale-(--poetic-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 data-pressed:bg-surface-raised data-pressed:text-ink data-pressed:shadow-control data-disabled:cursor-not-allowed data-disabled:opacity-40',
         className,
       )}
       {...props}

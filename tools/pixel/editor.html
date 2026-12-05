@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pixel editor</title>
+<style>
+  :root { --paper: #f4efe5; --ink: #212122; --muted: #6b6b6b; --line: #d9d2c4; --accent: #24619c; font: 13px/1.4 ui-sans-serif, system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: grid; grid-template-columns: 1fr 260px; grid-template-rows: 1fr auto; }
+  main { overflow: auto; display: grid; place-items: center; padding: 24px; }
+  canvas#board { cursor: crosshair; touch-action: none; box-shadow: 0 0 0 1px var(--line); }
+  aside { border-left: 1px solid var(--line); padding: 16px; overflow: auto; display: flex; flex-direction: column; gap: 18px; }
+  footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding: 6px 16px; display: flex; justify-content: space-between; font: 12px ui-monospace, monospace; color: var(--muted); }
+  h2 { margin: 0 0 8px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  button { font: inherit; border: 1px solid var(--line); background: #fffdf8; border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+  button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  #iconButton { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; }
+  #iconButton > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; }
+  #iconStatus, .pick small { color: #b4320c; font-size: 11px; }
+  canvas.thumb, #iconThumb { width: 32px; height: 32px; image-rendering: pixelated; }
+  #picker { position: fixed; inset: 56px 16px auto auto; margin: 0; width: 340px; max-height: calc(100vh - 80px); overflow: auto; border: 1px solid var(--line); border-radius: 10px; background: #fffdf8; color: var(--ink); padding: 14px; box-shadow: 0 12px 32px rgba(0, 0, 0, .14); }
+  #picker h2:not(:first-child) { margin-top: 14px; }
+  .picks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .picks:empty::before { content: 'None'; color: var(--muted); grid-column: 1 / -1; }
+  .pick { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; font-size: 11px; overflow-wrap: anywhere; }
+  .pick canvas { width: 40px; height: 40px; image-rendering: pixelated; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .swatch { width: 28px; height: 28px; padding: 0; position: relative; font: 10px ui-monospace, monospace; }
+  .swatch span { position: absolute; right: 2px; bottom: 1px; color: #fff; text-shadow: 0 0 2px #000; }
+  .clear { background: repeating-conic-gradient(#ddd 0 25%, #fff 0 50%) 0 0 / 8px 8px; }
+  label { display: flex; align-items: center; gap: 8px; }
+  input[type="range"] { flex: 1; }
+  .previews { display: grid; grid-template-columns: auto auto; gap: 8px; justify-content: start; }
+  .previews canvas { image-rendering: pixelated; display: block; padding: 6px; border-radius: 6px; }
+  .light { background: #fffdf8; } .dark { background: #1d1d1f; }
+  kbd { font: 11px ui-monospace, monospace; color: var(--muted); }
+  #message[data-tone="warn"] { color: #b4320c; }
+  @media (max-width: 720px) {
+    body { grid-template-columns: 1fr; grid-template-rows: auto auto auto; height: auto; }
+    main { padding: 12px; }
+    aside { border-left: 0; border-top: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<main><canvas id="board" aria-label="Pixel grid. Hover shows coordinates."></canvas></main>
+<aside>
+  <section>
+    <h2>Icon</h2>
+    <button id="iconButton" popovertarget="picker" aria-haspopup="dialog">
+      <canvas id="iconThumb"></canvas><span><span id="iconName">–</span><small id="iconStatus"></small></span><span aria-hidden="true">▾</span>
+    </button>
+    <div id="picker" popover aria-label="Icons">
+      <h2>Needs tracing</h2><div class="picks" id="todo"></div>
+      <h2>Done</h2><div class="picks" id="finished"></div>
+    </div>
+    <div class="row" style="margin-top:8px"><button id="export">Save to icon set</button></div>
+  </section>
+  <section>
+    <h2>Tool</h2>
+    <div class="row" id="tools">
+      <button data-tool="pencil">Pencil <kbd>B</kbd></button>
+      <button data-tool="eraser">Erase <kbd>E</kbd></button>
+      <button data-tool="fill">Fill <kbd>G</kbd></button>
+      <button data-tool="picker">Pick <kbd>I</kbd></button>
+    </div>
+  </section>
+  <section>
+    <h2>Palette <kbd>[ ]</kbd></h2>
+    <div class="row" id="palette"></div>
+    <div class="row" style="margin-top:8px">
+      <input type="color" id="color" aria-label="Color of selected symbol">
+      <button id="add">Add color</button>
+    </div>
+  </section>
+  <section>
+    <h2>View</h2>
+    <label>Reference <input type="range" id="refOpacity" min="0" max="1" step="0.05" value="1"> <kbd>R</kbd></label>
+    <label><input type="checkbox" id="dim" checked> Dim reference under paint <kbd>D</kbd></label>
+    <label>Paint <input type="range" id="paintOpacity" min="0" max="1" step="0.05" value="1"> <kbd>W</kbd></label>
+    <label><input type="checkbox" id="lines" checked> Grid lines <kbd>#</kbd></label>
+  </section>
+  <section>
+    <h2>Actual size</h2>
+    <div class="previews">
+      <canvas class="light" data-scale="1"></canvas><canvas class="dark" data-scale="1"></canvas>
+      <canvas class="light" data-scale="2"></canvas><canvas class="dark" data-scale="2"></canvas>
+    </div>
+  </section>
+  <section>
+    <h2>Keys</h2>
+    <div><kbd>⌘Z</kbd> undo · <kbd>⇧⌘Z</kbd> redo · <kbd>Alt-click</kbd> pick</div>
+  </section>
+</aside>
+<footer><span id="cursor">–</span><span id="message" role="status" aria-live="polite">Loading…</span></footer>
+<script>
+const SYMBOLS = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
+const board = document.getElementById('board'), ctx = board.getContext('2d')
+const $ = (id) => document.getElementById(id)
+let icon = decodeURIComponent(location.hash.slice(1)), doc = null, rows = [], etag = null, tool = 'pencil', current = '.', zoom = 12
+let undo = [], redo = [], pending = null, saving = false, stroke = null, hover = null
+const ref = new Image()
+
+const snapshot = () => JSON.stringify({ palette: doc.palette, rows: rows.map((r) => r.join('')) })
+function restore(json) {
+  const s = JSON.parse(json)
+  doc.palette = s.palette
+  rows = s.rows.map((r) => [...r])
+}
+function remember() { undo.push(snapshot()); if (undo.length > 200) undo.shift(); redo = [] }
+const W = () => rows[0].length, H = () => rows.length
+const say = (text, tone = '') => { $('message').textContent = text; $('message').dataset.tone = tone }
+
+function load(json, tag, external) {
+  if (external && doc) remember()
+  doc = json
+  rows = json.rows.map((r) => [...r])
+  etag = tag
+  if (!(current in doc.palette)) current = Object.keys(doc.palette)[0] ?? '.'
+  ref.src = `/reference.png?icon=${encodeURIComponent(icon)}&v=${encodeURIComponent(tag)}`
+  $('export').disabled = !doc.target
+  $('export').title = doc.target ? `Replaces ${doc.target}` : 'No target: add "target" to this grid JSON'
+  fit(); renderPalette(); draw()
+  say(external ? 'Reloaded: file changed on disk (⌘Z to undo the change)' : 'Ready')
+}
+
+function fit() {
+  const main = document.querySelector('main')
+  zoom = Math.max(4, Math.floor(Math.min((main.clientWidth - 24) / W(), (innerHeight - 100) / H())))
+  const dpr = devicePixelRatio || 1
+  board.width = W() * zoom * dpr; board.height = H() * zoom * dpr
+  board.style.width = W() * zoom + 'px'; board.style.height = H() * zoom + 'px'
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+}
+
+function draw() {
+  const w = W(), h = H()
+  const opacity = +$('refOpacity').value, showRef = opacity && ref.complete && ref.naturalWidth, dim = $('dim').checked
+  const drawRef = () => {
+    ctx.globalAlpha = opacity
+    ctx.imageSmoothingEnabled = true
+    ctx.drawImage(ref, 0, 0, w * zoom, h * zoom)
+    ctx.globalAlpha = 1
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    ctx.fillStyle = (x + y) % 2 ? '#e8e4dc' : '#f7f5f0'
+    ctx.fillRect(x * zoom, y * zoom, zoom, zoom)
+  }
+  if (showRef && dim) {
+    drawRef()
+    ctx.fillStyle = 'rgba(244,239,229,.6)'
+    ctx.fillRect(0, 0, w * zoom, h * zoom)
+  }
+  ctx.globalAlpha = +$('paintOpacity').value
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const s = rows[y][x]
+    if (s !== '.') { ctx.fillStyle = doc.palette[s]; ctx.fillRect(x * zoom, y * zoom, zoom, zoom) }
+  }
+  ctx.globalAlpha = 1
+  if (showRef && !dim) drawRef()
+  if ($('lines').checked && zoom >= 6) {
+    for (let i = 0; i <= Math.max(w, h); i++) {
+      ctx.fillStyle = i % 8 ? 'rgba(0,0,0,.08)' : 'rgba(0,0,0,.28)'
+      if (i <= w) ctx.fillRect(i * zoom, 0, 1, h * zoom)
+      if (i <= h) ctx.fillRect(0, i * zoom, w * zoom, 1)
+    }
+  }
+  if (hover) {
+    ctx.strokeStyle = '#212122'; ctx.lineWidth = 1
+    ctx.strokeRect(hover.x * zoom + .5, hover.y * zoom + .5, zoom - 1, zoom - 1)
+  }
+  const pic = art(doc.palette, rows)
+  paintThumb($('iconThumb'), pic)
+  for (const c of document.querySelectorAll('.previews canvas')) {
+    const k = +c.dataset.scale
+    c.width = w * k; c.height = h * k
+    c.style.width = w * k + 'px'; c.style.height = h * k + 'px'
+    const p = c.getContext('2d'); p.imageSmoothingEnabled = false; p.drawImage(pic, 0, 0, w * k, h * k)
+  }
+}
+
+function art(palette, grid) {
+  const pic = new OffscreenCanvas(grid[0].length, grid.length), g = pic.getContext('2d')
+  grid.forEach((row, y) => [...row].forEach((s, x) => { if (s !== '.') { g.fillStyle = palette[s]; g.fillRect(x, y, 1, 1) } }))
+  return pic
+}
+function paintThumb(canvas, pic) {
+  canvas.width = pic.width; canvas.height = pic.height
+  canvas.getContext('2d').drawImage(pic, 0, 0)
+}
+function renderPalette() {
+  const box = $('palette'); box.replaceChildren()
+  for (const s of ['.', ...Object.keys(doc.palette)]) {
+    const b = document.createElement('button')
+    b.className = 'swatch' + (s === '.' ? ' clear' : '')
+    if (s !== '.') b.style.background = doc.palette[s]
+    b.innerHTML = `<span>${s}</span>`
+    b.setAttribute('aria-label', s === '.' ? 'Transparent' : `Symbol ${s}, ${doc.palette[s]}`)
+    b.setAttribute('aria-pressed', String(s === current))
+    b.onclick = () => select(s)
+    box.append(b)
+  }
+  $('color').value = (doc.palette[current] ?? '#000000').slice(0, 7)
+  $('color').disabled = current === '.'
+  for (const b of document.querySelectorAll('#tools button')) b.setAttribute('aria-pressed', String(b.dataset.tool === tool))
+}
+const select = (s) => { current = s; renderPalette() }
+const setTool = (t) => { tool = t; renderPalette() }
+
+function cellAt(e) {
+  const r = board.getBoundingClientRect()
+  const x = Math.floor((e.clientX - r.left) / zoom), y = Math.floor((e.clientY - r.top) / zoom)
+  return x >= 0 && y >= 0 && x < W() && y < H() ? { x, y } : null
+}
+function plot(x, y, s) { if (rows[y][x] !== s) { rows[y][x] = s; stroke.changed = true } }
+function line(a, b, s) {
+  let { x, y } = a; const dx = Math.abs(b.x - x), dy = -Math.abs(b.y - y), sx = x < b.x ? 1 : -1, sy = y < b.y ? 1 : -1
+  let err = dx + dy
+  for (;;) {
+    plot(x, y, s)
+    if (x === b.x && y === b.y) break
+    const e2 = 2 * err
+    if (e2 >= dy) { err += dy; x += sx }
+    if (e2 <= dx) { err += dx; y += sy }
+  }
+}
+function fill({ x, y }, s) {
+  const target = rows[y][x]
+  if (target === s) return
+  const queue = [[x, y]]
+  while (queue.length) {
+    const [cx, cy] = queue.pop()
+    if (cx < 0 || cy < 0 || cx >= W() || cy >= H() || rows[cy][cx] !== target) continue
+    plot(cx, cy, s)
+    queue.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1])
+  }
+}
+
+board.addEventListener('pointerdown', (e) => {
+  const c = cellAt(e); if (!c || !doc) return
+  if (e.altKey || tool === 'picker' || e.button === 2) { pick(c); return }
+  board.setPointerCapture(e.pointerId)
+  const s = tool === 'eraser' || (tool === 'pencil' && rows[c.y][c.x] === current) ? '.' : current
+  stroke = { before: snapshot(), last: c, changed: false, symbol: s }
+  tool === 'fill' ? fill(c, s) : plot(c.x, c.y, s)
+  draw()
+})
+board.addEventListener('pointermove', (e) => {
+  const c = cellAt(e)
+  hover = c
+  $('cursor').textContent = c ? `x ${c.x}, y ${c.y} · ${rows[c.y][c.x]} ${doc.palette[rows[c.y][c.x]] ?? 'transparent'}` : '–'
+  if (stroke && c && tool !== 'fill') line(stroke.last, c, stroke.symbol), stroke.last = c
+  draw()
+})
+board.addEventListener('pointerleave', () => { hover = null; $('cursor').textContent = '–'; draw() })
+board.addEventListener('contextmenu', (e) => e.preventDefault())
+addEventListener('pointerup', () => {
+  if (!stroke) return
+  if (stroke.changed) { undo.push(stroke.before); redo = []; schedule() }
+  stroke = null
+})
+
+const gridUrl = () => '/grid?icon=' + encodeURIComponent(icon)
+async function openIcon(name) {
+  if (pending) { clearTimeout(pending); await save() }
+  icon = name; location.hash = name
+  renderIcons()
+  doc = null; etag = null; undo = []; redo = []
+  $('refOpacity').disabled = false
+  await poll()
+}
+function schedule() { clearTimeout(pending); pending = setTimeout(save, 300); say('Unsaved…') }
+async function save() {
+  pending = null; saving = true
+  try {
+    const body = JSON.stringify({ ...doc, rows: rows.map((r) => r.join('')) })
+    const res = await fetch(gridUrl(), { method: 'PUT', body, headers: { 'If-Match': etag, 'Content-Type': 'application/json' } })
+    if (res.status === 409) { say('File changed on disk; your last stroke was replaced by the file', 'warn'); etag = null; return }
+    if (!res.ok) { say('Save failed: ' + (await res.text()), 'warn'); return }
+    etag = res.headers.get('ETag'); doc.rows = rows.map((r) => r.join('')); say('Saved')
+  } catch { say('Save failed: is pixel.py serve still running?', 'warn') }
+  finally { saving = false }
+}
+async function poll() {
+  if (pending || saving || stroke || !icon) return
+  try {
+    const asked = icon
+    const res = await fetch(gridUrl(), { headers: etag ? { 'If-None-Match': etag } : {} })
+    if (res.status === 200 && asked === icon) load(await res.json(), res.headers.get('ETag'), doc !== null)
+  } catch { say('Disconnected from pixel.py serve', 'warn') }
+}
+
+function step(stack, other) {
+  if (!stack.length) return
+  other.push(snapshot()); restore(stack.pop())
+  if (!(current in doc.palette)) current = '.'
+  renderPalette(); draw(); schedule()
+}
+addEventListener('keydown', (e) => {
+  if (e.target instanceof HTMLInputElement && e.target.type !== 'range' && e.target.type !== 'checkbox') return
+  const mod = e.metaKey || e.ctrlKey
+  if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? step(redo, undo) : step(undo, redo); return }
+  if (mod) return
+  const keys = { b: 'pencil', e: 'eraser', g: 'fill', i: 'picker' }
+  if (keys[e.key]) setTool(keys[e.key])
+  else if (e.key === '[' || e.key === ']') {
+    const all = ['.', ...Object.keys(doc.palette)], i = all.indexOf(current)
+    select(all[(i + (e.key === ']' ? 1 : all.length - 1)) % all.length])
+  } else if (e.key === 'r') { $('refOpacity').value = +$('refOpacity').value ? 0 : 0.5; draw() }
+  else if (e.key === 'd') { $('dim').checked = !$('dim').checked; draw() }
+  else if (e.key === 'w') { $('paintOpacity').value = +$('paintOpacity').value < 1 ? 1 : 0.4; draw() }
+  else if (e.key === '#') { $('lines').checked = !$('lines').checked; draw() }
+})
+for (const b of document.querySelectorAll('#tools button')) b.onclick = () => setTool(b.dataset.tool)
+let colorBefore = null
+$('color').addEventListener('focus', () => { colorBefore = snapshot() })
+$('color').addEventListener('input', (e) => { if (current !== '.') { doc.palette[current] = e.target.value; draw() } })
+$('color').addEventListener('change', () => { if (colorBefore) undo.push(colorBefore), redo = []; colorBefore = snapshot(); renderPalette(); schedule() })
+function addColor(hex) {
+  const s = [...SYMBOLS].find((k) => !(k in doc.palette))
+  if (!s) return say('Palette is full (62 colors)', 'warn')
+  remember(); doc.palette[s] = hex; select(s); schedule()
+}
+$('add').onclick = () => addColor($('color').value)
+let refData = null
+function refColor(x, y) {
+  if (!refData) {
+    const c = new OffscreenCanvas(ref.naturalWidth, ref.naturalHeight), g = c.getContext('2d', { willReadFrequently: true })
+    g.drawImage(ref, 0, 0); refData = g.getImageData(0, 0, c.width, c.height)
+  }
+  // Average the middle half of the cell: edges blur into neighbours and JPEG noise is per pixel.
+  const sx = refData.width / W(), sy = refData.height / H(), sum = [0, 0, 0, 0]
+  let n = 0
+  for (let py = Math.floor((y + .25) * sy); py < (y + .75) * sy; py++)
+    for (let px = Math.floor((x + .25) * sx); px < (x + .75) * sx; px++, n++)
+      for (let k = 0; k < 4; k++) sum[k] += refData.data[(py * refData.width + px) * 4 + k]
+  return sum.map((v) => Math.round(v / n))
+}
+function pick({ x, y }) {
+  if (rows[y][x] !== '.' || !ref.complete || !ref.naturalWidth) return select(rows[y][x])
+  const [r, g, b, a] = refColor(x, y), rgb = [r, g, b]
+  if (a < 128) return select('.')
+  const distance = (hex) => Math.hypot(...rgb.map((v, k) => v - parseInt(hex.slice(1 + k * 2, 3 + k * 2), 16)))
+  const [nearest] = Object.keys(doc.palette).sort((a, b) => distance(doc.palette[a]) - distance(doc.palette[b]))
+  // ponytail: fixed RGB distance; switch to OKLab deltaE if near-but-wrong matches show up.
+  if (nearest && distance(doc.palette[nearest]) < 24) return select(nearest)
+  addColor('#' + rgb.map((v) => v.toString(16).padStart(2, '0')).join(''))
+}
+$('export').onclick = async () => {
+  if (pending) { clearTimeout(pending); await save() }
+  const res = await fetch('/export?icon=' + encodeURIComponent(icon), { method: 'POST' })
+  if (!res.ok) return say('Save to icon set failed: ' + (await res.text()), 'warn')
+  const saved = icon
+  await loadIcons()
+  const todo = icons.filter((i) => !i.done).map((i) => i.name), names = icons.map((i) => i.name)
+  const next = todo.find((n) => names.indexOf(n) > names.indexOf(saved)) ?? todo[0]
+  if (!next || next === saved) return say(`Saved ${saved} to the icon set. Commit it to move it to Done`)
+  await openIcon(next)
+  say(`Saved ${saved} to the icon set (Done once committed). Next to trace: ${next}`)
+}
+$('refOpacity').oninput = draw
+$('lines').onchange = draw
+$('dim').onchange = draw
+$('paintOpacity').oninput = draw
+ref.onload = () => { refData = null; draw() }
+ref.onerror = () => { $('refOpacity').disabled = true }
+addEventListener('resize', () => doc && (fit(), draw()))
+let icons = []
+async function loadIcons() {
+  icons = await (await fetch('/icons')).json()
+  renderIcons()
+}
+function renderIcons() {
+  const entry = icons.find((i) => i.name === icon)
+  $('iconName').textContent = icon || '–'
+  $('iconStatus').textContent = entry && !entry.done ? 'Needs tracing' : ''
+  const tile = ({ name, done, palette, rows: grid }) => {
+    const b = document.createElement('button'), c = document.createElement('canvas')
+    b.className = 'pick'; c.className = 'thumb'
+    paintThumb(c, art(palette, grid))
+    b.append(c, name)
+    if (!done) b.append(Object.assign(document.createElement('small'), { textContent: 'Needs tracing' }))
+    if (name === icon) b.setAttribute('aria-current', 'true'), b.style.boxShadow = 'inset 0 0 0 1px var(--ink)'
+    b.onclick = () => { $('picker').hidePopover(); if (name !== icon) openIcon(name) }
+    return b
+  }
+  $('todo').replaceChildren(...icons.filter((i) => !i.done).map(tile))
+  $('finished').replaceChildren(...icons.filter((i) => i.done).map(tile))
+}
+$('picker').addEventListener('toggle', (e) => { if (e.newState === 'open') loadIcons() })
+loadIcons().then(() => {
+  if (!icons.some((i) => i.name === icon)) icon = (icons.find((i) => !i.done) ?? icons[0])?.name ?? ''
+  location.hash = icon
+  renderIcons()
+  poll(); setInterval(poll, 1000)
+})
+</script>
+</body>
+</html>

@@ -37,7 +37,7 @@ export function EmptyState({ className, ...props }: EmptyStateProps) {
   return (
     <div
       className={cn(
-        'within-playful rounded-xl border border-dashed border-border-strong bg-surface-subtle p-8 text-[13px] font-medium leading-relaxed text-ink-muted',
+        'poetic-playful rounded-xl border border-dashed border-border-strong bg-surface-subtle p-8 text-[13px] font-medium leading-relaxed text-ink-muted',
         className,
       )}
       {...props}

@@ -121,7 +121,7 @@ export function HighlightPill({ className }: { className?: string | undefined })
       data-instant={pill.instant ? '' : undefined}
       data-tone={pill.danger ? 'danger' : undefined}
       className={cn(
-        'within-highlight-pill pointer-events-none absolute inset-x-1 top-0 z-[-1] rounded-md',
+        'poetic-highlight-pill pointer-events-none absolute inset-x-1 top-0 z-[-1] rounded-md',
         pill.danger ? 'bg-danger-soft' : 'bg-well',
         className,
       )}

@@ -22,7 +22,7 @@ export function Checkbox({ className, children, ...props }: CheckboxProps) {
   return (
     <SdkCheckbox
       className={cn(
-        'group inline-flex h-[18px] w-[18px] shrink-0 cursor-pointer items-center justify-center rounded-[5px] border border-transparent bg-well text-primary-fg shadow-well transition-[background-color,box-shadow,scale] duration-180 ease-(--within-ease) will-change-[scale] select-none hover:bg-well-focus enabled:active:scale-[0.94] enabled:active:duration-75 motion-reduce:active:scale-100 data-checked:bg-primary data-checked:shadow-checkbox-checked data-checked:hover:bg-primary-hover data-indeterminate:bg-primary data-indeterminate:shadow-checkbox-checked data-indeterminate:hover:bg-primary-hover data-disabled:cursor-not-allowed data-disabled:opacity-50',
+        'group inline-flex h-[18px] w-[18px] shrink-0 cursor-pointer items-center justify-center rounded-[5px] border border-transparent bg-well text-primary-fg shadow-well transition-[background-color,box-shadow,scale] duration-180 ease-(--poetic-ease) will-change-[scale] select-none hover:bg-well-focus enabled:active:scale-[0.94] enabled:active:duration-75 motion-reduce:active:scale-100 data-checked:bg-primary data-checked:shadow-checkbox-checked data-checked:hover:bg-primary-hover data-indeterminate:bg-primary data-indeterminate:shadow-checkbox-checked data-indeterminate:hover:bg-primary-hover data-disabled:cursor-not-allowed data-disabled:opacity-50',
         className,
       )}
       {...props}

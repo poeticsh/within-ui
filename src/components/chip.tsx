@@ -22,7 +22,7 @@ export function Chip({
   ...props
 }: ChipProps) {
   const base = cn(
-    'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-[color,background-color,border-color,scale] duration-150 ease-(--within-ease) select-none',
+    'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-[color,background-color,border-color,scale] duration-150 ease-(--poetic-ease) select-none',
     active
       ? 'border-accent-edge bg-accent-soft text-accent-ink'
       : 'border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink',
@@ -48,7 +48,7 @@ export function Chip({
     <button
       type="button"
       onClick={onClick}
-      className={cn(base, 'cursor-pointer enabled:active:scale-(--within-press-scale)')}
+      className={cn(base, 'cursor-pointer enabled:active:scale-(--poetic-press-scale)')}
       {...props}
     >
       {icon}

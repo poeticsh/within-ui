@@ -158,7 +158,7 @@ export function TabsList({
         data-tabs-hover-pill=""
         data-visible={hoverRect.visible ? '' : undefined}
         data-instant={hoverRect.instant ? '' : undefined}
-        className="within-tabs-hover-pill pointer-events-none absolute inset-x-0 top-0 z-[-2] rounded-lg bg-well/55"
+        className="poetic-tabs-hover-pill pointer-events-none absolute inset-x-0 top-0 z-[-2] rounded-lg bg-well/55"
         style={{
           transform: `translateY(${hoverRect.top}px)`,
           height: `${hoverRect.height}px`,

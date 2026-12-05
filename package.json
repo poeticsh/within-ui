@@ -1,11 +1,11 @@
 {
-  "name": "@within/ui",
+  "name": "@poetic/ui",
   "version": "0.1.0",
   "type": "module",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/feltwithin/within-ui.git"
+    "url": "git+https://github.com/feltwithin/poetic-ui.git"
   },
   "files": [
     "dist",
@@ -31,8 +31,9 @@
   ],
   "scripts": {
     "dev": "vite",
+    "pixel": "tools/pixel/pixel.py serve tools/pixel/trace",
     "build": "rm -rf dist && bun build src/index.ts --outdir dist --target browser --format esm --packages external --banner \"'use client';\" && bun build src/agent.ts --outdir dist --target browser --format esm --packages external && bun build src/icons.ts --outdir dist --target browser --format esm --packages external --banner \"'use client';\" && tsc -p tsconfig.build.json && mkdir -p dist/styles && cp src/styles/tokens.css dist/styles/tokens.css",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p workbench",
     "test": "bun test",
     "check:quality": "bun scripts/check-quality.ts",
     "prepublishOnly": "bun run typecheck && bun test && bun run check:quality && bun run build"
@@ -77,5 +78,6 @@
     "tailwindcss": "4.3.5",
     "typescript": "^5.8.2",
     "vite": "8.3.8"
-  }
+  },
+  "packageManager": "pnpm@12.23.0+sha512.02da94ffaf133f46074322afe552f90d40b5f71ae259aefbccdacc5085b1d617e98d65e0131f5748b9b67445978ee5055d7d59a473f1eef0d504854fefcd5975"
 }

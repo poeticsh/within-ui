@@ -56,7 +56,7 @@ function CheckIcon({ visible }: { visible: boolean }) {
       size={14}
       data-checked={visible ? '' : undefined}
       className={cn(
-        'within-account-check ml-auto text-ink',
+        'poetic-account-check ml-auto text-ink',
         visible ? 'opacity-100 scale-100' : 'pointer-events-none opacity-0 scale-50',
       )}
     />
@@ -134,7 +134,7 @@ function HoverGroup({
         aria-hidden="true"
         data-visible={rect.visible ? '' : undefined}
         data-instant={rect.instant ? '' : undefined}
-        className="within-account-hover-pill pointer-events-none absolute inset-x-1 top-0 z-[1] rounded-xl bg-ink/[0.06]"
+        className="poetic-account-hover-pill pointer-events-none absolute inset-x-1 top-0 z-[1] rounded-xl bg-ink/[0.06]"
         style={{
           transform: `translateY(${rect.top}px)`,
           height: `${rect.height}px`,
@@ -233,7 +233,7 @@ export function AccountMenu({
         aria-label={userLabel}
         data-testid={triggerTestId}
         className={cn(
-          'group relative inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-transparent bg-surface p-[2.5px] shadow-control transition-[box-shadow,scale] duration-200 ease-(--within-ease) will-change-[scale] select-none hover:shadow-control-hover enabled:active:scale-(--within-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 data-open:shadow-[0_0_0_1.5px_var(--within-ink),0_1px_2px_0_oklch(0_0_0/0.10)] data-disabled:cursor-not-allowed data-disabled:opacity-50',
+          'group relative inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-transparent bg-surface p-[2.5px] shadow-control transition-[box-shadow,scale] duration-200 ease-(--poetic-ease) will-change-[scale] select-none hover:shadow-control-hover enabled:active:scale-(--poetic-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 data-open:shadow-[0_0_0_1.5px_var(--poetic-ink),0_1px_2px_0_oklch(0_0_0/0.10)] data-disabled:cursor-not-allowed data-disabled:opacity-50',
           className,
         )}
       >
@@ -285,7 +285,7 @@ export function AccountMenu({
                             if (item.closeOnSelect !== false) handleOpenChange(false)
                           }}
                           className={cn(
-                            'relative z-10 flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-[13px] font-normal tracking-[-0.01em] text-ink transition-transform duration-150 ease-out select-none active:scale-(--within-press-scale) motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-40',
+                            'relative z-10 flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-[13px] font-normal tracking-[-0.01em] text-ink transition-transform duration-150 ease-out select-none active:scale-(--poetic-press-scale) motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-40',
                             item.tone === 'danger' && 'text-danger-ink',
                           )}
                         >

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How @poetic/ui works — a simple guide</title>
+<style>
+  :root{--bg:#faf9f7;--card:#fff;--ink:#171717;--muted:#5f5f5f;--subtle:#8a8a8a;--line:#e7e4df;--accent:#171717;--soft:#f1efe b}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  a{color:inherit} code{font-family:ui-monospace,Menlo,monospace;font-size:.86em;background:#f1efe9;padding:.12em .35em;border-radius:5px}
+  .wrap{max-width:880px;margin:0 auto;padding:32px 20px 80px}
+  header{padding:28px 0 8px} .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--subtle);font-weight:700}
+  h1{font-size:42px;line-height:1.05;margin:10px 0 12px;letter-spacing:-.03em} .lead{font-size:19px;color:var(--muted);max-width:640px}
+  .toc{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0} .toc a{text-decoration:none;border:1px solid var(--line);background:#fff;padding:7px 12px;border-radius:999px;font-size:13px}
+  .toc a:hover{border-color:#171717}
+  section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;margin:18px 0}
+  h2{font-size:24px;margin:0 0 8px;letter-spacing:-.02em} h3{font-size:16px;margin:22px 0 6px} p{margin:8px 0;color:#333} .muted{color:var(--muted)}
+  .num{display:inline-flex;width:28px;height:28px;border-radius:50%;background:#171717;color:#fff;align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-right:8px;vertical-align:2px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}
+  .mini{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fcfbfa} .mini b{display:block;margin-bottom:4px} .mini p{font-size:14px;color:var(--muted);margin:0}
+  .flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:16px 0}
+  .step{flex:1 1 150px;border:1px solid var(--line);border-radius:14px;padding:14px;background:#fcfbfa} .step b{font-size:14px} .step p{font-size:13px;color:var(--muted);margin:4px 0 0}
+  .arrow{align-self:center;color:var(--subtle);font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px} th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top} th{color:var(--subtle);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+  pre{background:#171717;color:#f5f5f5;padding:16px;border-radius:12px;overflow:auto;font-size:13px;line-height:1.55} pre code{background:none;color:inherit;padding:0}
+  .callout{border-left:4px solid #171717;background:#f6f4f0;padding:14px 16px;border-radius:0 12px 12px 0;margin:14px 0} .callout p{margin:0}
+  .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin:0 4px 4px 0;background:#fff}
+  details{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;background:#fcfbfa} summary{cursor:pointer;font-weight:650}
+  .checklist li{margin:6px 0} footer{color:var(--subtle);font-size:13px;text-align:center;padding:20px}
+  @media(max-width:600px){h1{font-size:32px} section{padding:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">@poetic/ui · codebase guide</div>
+  <h1>How this app works,<br>in plain English.</h1>
+  <p class="lead">This is not a finished product like Milo. It is a <b>box of reusable building blocks</b> — buttons, menus, dialogs, editors — that other apps import and use.</p>
+  <nav class="toc">
+    <a href="#big">1. The big picture</a><a href="#layers">2. The 4 layers</a><a href="#component">3. One component, step by step</a>
+    <a href="#map">4. Map of every folder</a><a href="#themes">5. Colour &amp; themes</a><a href="#use">6. How another app uses it</a>
+    <a href="#workbench">7. The Workbench</a><a href="#checks">8. Tests &amp; checks</a><a href="#add">9. Add a component</a>
+  </nav>
+</header>
+
+<section id="big">
+  <h2><span class="num">1</span>The big picture</h2>
+  <p>Think of it like a Lego set, not a built house.</p>
+  <div class="flow">
+    <div class="step"><b>You pick a piece</b><p>An app imports <code>Button</code>, <code>Dialog</code>, <code>Menu</code>…</p></div><div class="arrow">→</div>
+    <div class="step"><b>The piece already knows behaviour</b><p>Keyboard, focus, open/close, ARIA — handled underneath.</p></div><div class="arrow">→</div>
+    <div class="step"><b>It looks “Poetic”</b><p>Shared colours, fonts and shadows make every app look the same.</p></div>
+  </div>
+  <div class="callout"><p><b>One sentence:</b> <code>@poetic/ui</code> wraps a low-level engine (<code>@ui-sdk</code>) with Poetic’s look and feel, and exports about <b>45 components</b> for React apps.</p></div>
+  <p><span class="tag">React 19</span><span class="tag">Tailwind CSS v4</span><span class="tag">TypeScript</span><span class="tag">Bun</span><span class="tag">@ui-sdk</span><span class="tag">Lexical (editor)</span></p>
+</section>
+
+<section id="layers">
+  <h2><span class="num">2</span>The 4 layers</h2>
+  <p>Every component is built in the same stack. Read it top to bottom:</p>
+  <div class="grid">
+    <div class="mini"><b>① Your app</b><p>Writes <code>&lt;Button variant="primary"&gt;Save&lt;/Button&gt;</code>. It never touches the engine directly.</p></div>
+    <div class="mini"><b>② @poetic/ui — <code>src/components/</code></b><p>The skin. Picks colours, sizes, radius and shadows. Example: <code>button.tsx</code> maps <code>primary</code> → black background.</p></div>
+    <div class="mini"><b>③ @ui-sdk — external package</b><p>The brain. Handles clicks, keyboard, focus, popups, ARIA. Poetic does <i>not</i> rewrite this.</p></div>
+    <div class="mini"><b>④ Tokens — <code>src/styles/tokens.css</code></b><p>The paint box. CSS variables for colour, font, shadow. Changing one variable re-skins everything.</p></div>
+  </div>
+  <h3>Why split it this way?</h3>
+  <p>Behaviour is hard and easy to get wrong for accessibility. Style is what makes it “Poetic”. So the SDK does behaviour once, and this repo only adds style + a friendly API. That is why most files here are short.</p>
+</section>
+
+<section id="component">
+  <h2><span class="num">3</span>One component, step by step: Button</h2>
+  <p>Open <code>src/components/button.tsx</code>. It is only about 70 lines. Here is what happens when an app renders a button:</p>
+  <div class="flow">
+    <div class="step"><b>1. App calls it</b><p><code>&lt;Button variant="primary" size="sm"&gt;</code></p></div><div class="arrow">→</div>
+    <div class="step"><b>2. Poetic translates</b><p><code>primary</code> → class string <code>bg-primary text-primary-fg shadow-primary</code></p></div><div class="arrow">→</div>
+    <div class="step"><b>3. <code>cn()</code> merges classes</b><p><code>src/lib/cn.ts</code> joins Poetic classes + any custom <code>className</code>, resolving Tailwind conflicts.</p></div><div class="arrow">→</div>
+    <div class="step"><b>4. SDK renders</b><p><code>@ui-sdk/react/button</code> outputs the real <code>&lt;button&gt;</code> with disabled / pending / keyboard behaviour.</p></div>
+  </div>
+  <pre><code>// src/components/button.tsx (simplified)
+import { Button as SdkButton } from '@ui-sdk/react/button'
+import { cn } from '../lib/cn'
+
+export function Button({ variant = 'outline', size = 'sm', className, ...props }) {
+  return &lt;SdkButton className={cn(baseStyles, VARIANTS[variant], SIZES[size], className)} {...props} /&gt;
+}</code></pre>
+  <p class="muted">Almost every file in <code>src/components/</code> follows this pattern: import SDK piece → add Poetic classes → re-export with nicer props. Some add a <b>controller</b> (e.g. <code>createMenuController</code>) so code outside React can open/close it.</p>
+  <h3>Compound components</h3>
+  <p>Big pieces come in parts that you compose, like sentences:</p>
+  <pre><code>&lt;Dialog&gt;
+  &lt;DialogTrigger&gt;Open&lt;/DialogTrigger&gt;
+  &lt;DialogContent&gt;&lt;DialogTitle&gt;Hello&lt;/DialogTitle&gt;…&lt;/DialogContent&gt;
+&lt;/Dialog&gt;</code></pre>
+  <p>Each part is a small file export. The SDK keeps them in sync (focus, closing, labelling) so you do not wire it by hand.</p>
+</section>
+
+<section id="map">
+  <h2><span class="num">4</span>Map of every folder</h2>
+  <table>
+    <tr><th>Path</th><th>What it is, simply</th></tr>
+    <tr><td><code>src/index.ts</code></td><td><b>The front door.</b> A 456-line list of everything public. If it is not exported here, apps cannot use it.</td></tr>
+    <tr><td><code>src/components/</code></td><td><b>The pieces (45 files).</b> One file per component family.</td></tr>
+    <tr><td><code>src/components/rich-editor/</code></td><td>The text editor, built on Lexical. Adds math (KaTeX), highlights, Markdown import/export.</td></tr>
+    <tr><td><code>src/lib/</code></td><td>Tiny helpers: <code>cn()</code> (merge classes), <code>caret-rect</code>, <code>bubble-path</code> (speech-bubble shape).</td></tr>
+    <tr><td><code>src/styles/tokens.css</code></td><td>All colours, fonts, shadows. Two themes: <b>Paper</b> (light) and <b>Ink</b> (dark).</td></tr>
+    <tr><td><code>src/agent.ts</code></td><td>One line: re-exports <code>@ui-sdk</code> agent tools so AI agents can find and operate controls in an app.</td></tr>
+    <tr><td><code>src/icons.ts</code></td><td>One line: re-exports <code>kubai-icons-react</code>. <code>components/icon.tsx</code> gives them the layered Poetic style.</td></tr>
+    <tr><td><code>workbench/</code></td><td>A demo app (port 5180) that shows every component live. Not shipped.</td></tr>
+    <tr><td><code>scripts/check-quality.ts</code></td><td>Guard: fails if code is copy-pasted (10+ same lines) or an export is dead / unused.</td></tr>
+    <tr><td><code>dist/</code></td><td>Built output. Committed to git so consuming apps can install a tagged version from GitHub.</td></tr>
+  </table>
+
+  <h3>Components by job</h3>
+  <div class="grid">
+    <div class="mini"><b>Actions</b><p>Button, IconButton, Toggle, CopyButton, Chip</p></div>
+    <div class="mini"><b>Forms</b><p>Input, SearchInput, Textarea, Checkbox, Switch, Select, Field, FileUpload, SegmentedControl</p></div>
+    <div class="mini"><b>Popups</b><p>Dialog, AlertDialog, Modal, Menu, Popover, Tooltip, FloatingPreview, PopupBubble</p></div>
+    <div class="mini"><b>Layout</b><p>Card, CardStack, Tabs, Collapsible, Resizable / SplitPane, Separator, TopBar, SettingsSidebar, SortableTree</p></div>
+    <div class="mini"><b>Feedback</b><p>Toast, Progress, Badge, Avatar, StatCard, Kbd, Breadcrumb</p></div>
+    <div class="mini"><b>Special</b><p>RichEditor (Lexical + math), AccountMenu, Brand (Poetic logo), ThemeToggle, EditableList, Toolbar / FormattingBar</p></div>
+  </div>
+</section>
+
+<section id="themes">
+  <h2><span class="num">5</span>Colour &amp; themes — Paper and Ink</h2>
+  <p>Components never write raw colours like <code>#171717</code>. They use names like <code>bg-canvas</code>, <code>text-ink-muted</code>, <code>shadow-card</code>.</p>
+  <div class="flow">
+    <div class="step"><b>Primitive</b><p><code>--poetic-sand-1…12</code> — a grey scale, white → black.</p></div><div class="arrow">→</div>
+    <div class="step"><b>Meaning</b><p><code>--poetic-canvas</code>, <code>--poetic-ink</code>, <code>--poetic-danger-*</code> — what the colour is <i>for</i>.</p></div><div class="arrow">→</div>
+    <div class="step"><b>Tailwind name</b><p><code>@theme inline</code> turns it into <code>bg-canvas</code>, <code>text-danger-ink</code>…</p></div>
+  </div>
+  <p>Switching theme only changes the variables. <code>theme.tsx</code> sets <code>data-theme="ink"</code> on <code>&lt;html&gt;</code>, saves the choice to <code>localStorage</code> (<code>poetic-theme</code>), and can follow the system (<code>paper | ink | system</code>). No component re-renders with new colours — CSS does it.</p>
+  <div class="callout"><p><b>Rule to remember:</b> need a new colour? Add a <i>semantic</i> token in <code>tokens.css</code> for both Paper and Ink. Do not hard-code a hex in a component.</p></div>
+</section>
+
+<section id="use">
+  <h2><span class="num">6</span>How another app uses it</h2>
+  <pre><code>// 1. Install (pinned to a tag)
+bun add github:feltwithin/poetic-ui#v0.1.0
+
+// 2. Import tokens ONCE, before Tailwind, in the app's CSS
+@import "@poetic/ui/tokens.css";
+@import "tailwindcss";
+
+// 3. Use components anywhere
+import { Button, Dialog } from '@poetic/ui'</code></pre>
+  <p>There are three entry points in <code>package.json</code>:</p>
+  <table>
+    <tr><th>Import</th><th>Gives you</th></tr>
+    <tr><td><code>@poetic/ui</code></td><td>All components (<code>src/index.ts</code>)</td></tr>
+    <tr><td><code>@poetic/ui/agent</code></td><td>Agent tools (<code>createAgent</code>, <code>registerTools</code>)</td></tr>
+    <tr><td><code>@poetic/ui/icons</code></td><td>All Kubai icons</td></tr>
+    <tr><td><code>@poetic/ui/tokens.css</code></td><td>The design tokens (CSS only)</td></tr>
+  </table>
+  <p class="muted">Local dev across repos: <code>bun link</code> in this repo, then <code>bun link @poetic/ui</code> in the app (see README).</p>
+</section>
+
+<section id="workbench">
+  <h2><span class="num">7</span>The Workbench — your playground</h2>
+  <p><code>workbench/Workbench.tsx</code> is a single big demo page. It imports from <code>../src/index</code> (not from <code>dist/</code>), so edits show instantly.</p>
+  <pre><code>bun run dev        # → http://localhost:5180</code></pre>
+  <p>Use it to: see every variant, toggle Paper / Ink / split view, copy a token name by clicking a swatch, and try drag-and-drop (<code>SortableTree</code>, <code>CardStack</code>). If a component looks wrong, reproduce it here first.</p>
+</section>
+
+<section id="checks">
+  <h2><span class="num">8</span>Tests &amp; checks</h2>
+  <table>
+    <tr><th>Command</th><th>What it proves</th></tr>
+    <tr><td><code>bun run typecheck</code></td><td>TypeScript is happy everywhere.</td></tr>
+    <tr><td><code>bun test</code></td><td>Behaviour works. Main file: <code>src/ui.test.tsx</code> (renders components in jsdom, clicks them, also drives them via the agent bridge). Plus small unit tests in <code>src/lib/</code> and the rich editor.</td></tr>
+    <tr><td><code>bun run check:quality</code></td><td>No duplicated 10-line blocks, no dead exports.</td></tr>
+    <tr><td><code>bun run build</code></td><td>Rebuilds <code>dist/</code> (JS + types + tokens.css). Run before tagging a release.</td></tr>
+  </table>
+  <div class="callout"><p><b>Release flow:</b> change → <code>typecheck &amp;&amp; bun test &amp;&amp; build</code> → commit <code>dist/</code> → tag → bump the tag in the consuming app.</p></div>
+</section>
+
+<section id="add">
+  <h2><span class="num">9</span>Add a new component (checklist)</h2>
+  <ol class="checklist">
+    <li><b>Check first:</b> does <code>@ui-sdk</code> already have the behaviour? If yes, do not rebuild it — wrap it.</li>
+    <li>Create <code>src/components/my-thing.tsx</code> starting with <code>'use client'</code>. Import the SDK piece, add Poetic classes with <code>cn()</code>, use token classes only (<code>bg-surface</code>, <code>text-ink</code>…).</li>
+    <li>Export it from <code>src/index.ts</code> (component + its <code>Props</code> type).</li>
+    <li>Add it to <code>workbench/Workbench.tsx</code> so humans can see it.</li>
+    <li>Add a test in <code>src/ui.test.tsx</code>: render, click / type, assert.</li>
+    <li>Run <code>bun run typecheck &amp;&amp; bun test &amp;&amp; bun run check:quality &amp;&amp; bun run build</code>.</li>
+  </ol>
+  <details><summary>Words you will meet (plain meanings)</summary>
+    <p><b>Token</b> — a named CSS variable, e.g. <code>--poetic-canvas</code>. <b>Variant</b> — a named style choice, e.g. <code>variant="danger"</code>. <b>Controller</b> — an object created outside React (<code>createXController()</code>) that can open/close/control a component. <b>Compound component</b> — several small parts (<code>Dialog</code> + <code>DialogTrigger</code> + …) that work as one. <b><code>data-slot</code></b> — an attribute the SDK puts on elements; <code>tokens.css</code> uses it for shared animation.</p>
+  </details>
+  <details><summary>Where do I look first when something breaks?</summary>
+    <p>Wrong colour / spacing → <code>tokens.css</code> or the component’s class strings. Wrong behaviour (focus, keys, closing) → it is probably the SDK or how the parts are composed, not the classes. Type error in an app → check the export in <code>src/index.ts</code> and rebuild <code>dist/</code>.</p>
+  </details>
+</section>
+
+<footer>Generated from the current codebase · @poetic/ui v0.1.0 · Open <code>workbench</code> at localhost:5180 to see it live</footer>
+</div>
+</body>
+</html>

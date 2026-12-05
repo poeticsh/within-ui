@@ -30,7 +30,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   ghost:
     'border-transparent bg-transparent text-ink-muted hover:bg-well/75 hover:text-ink',
   pill:
-    'within-playful rounded-full! border-transparent bg-surface-raised text-ink shadow-control hover:shadow-control-hover',
+    'poetic-playful rounded-full! border-transparent bg-surface-raised text-ink shadow-control hover:shadow-control-hover',
   success:
     'border-success-edge bg-success-soft text-success-ink hover:brightness-97',
   danger:
@@ -66,9 +66,9 @@ export function Button({
   return (
     <SdkButton
       className={cn(
-        'inline-flex shrink-0 cursor-pointer items-center justify-center border font-medium tracking-[-0.01em] transition-[color,background-color,box-shadow,scale] duration-200 ease-(--within-ease) select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-pending:cursor-wait data-pending:opacity-75',
+        'inline-flex shrink-0 cursor-pointer items-center justify-center border font-medium tracking-[-0.01em] transition-[color,background-color,box-shadow,scale] duration-200 ease-(--poetic-ease) select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-pending:cursor-wait data-pending:opacity-75',
         !staticPress &&
-          'will-change-[scale] enabled:active:scale-(--within-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100',
+          'will-change-[scale] enabled:active:scale-(--poetic-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100',
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
         className,

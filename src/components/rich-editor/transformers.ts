@@ -112,7 +112,7 @@ export const TABLE_TRANSFORMER: MultilineElementTransformer = {
   type: 'multiline-element',
 }
 
-export function createWithinMarkdownTransformers(
+export function createPoeticMarkdownTransformers(
   delimiters: MathDelimiters = DEFAULT_MATH_DELIMITERS,
 ): Transformer[] {
   return [
@@ -125,20 +125,20 @@ export function createWithinMarkdownTransformers(
   ]
 }
 
-export const WITHIN_MARKDOWN_TRANSFORMERS: Transformer[] = createWithinMarkdownTransformers(DEFAULT_MATH_DELIMITERS)
+export const POETIC_MARKDOWN_TRANSFORMERS: Transformer[] = createPoeticMarkdownTransformers(DEFAULT_MATH_DELIMITERS)
 
-export function exportWithinMarkdown(delimiters: MathDelimiters = DEFAULT_MATH_DELIMITERS): string {
+export function exportPoeticMarkdown(delimiters: MathDelimiters = DEFAULT_MATH_DELIMITERS): string {
   const transformers =
     delimiters === DEFAULT_MATH_DELIMITERS
-      ? WITHIN_MARKDOWN_TRANSFORMERS
-      : createWithinMarkdownTransformers(delimiters)
+      ? POETIC_MARKDOWN_TRANSFORMERS
+      : createPoeticMarkdownTransformers(delimiters)
   return $convertToMarkdownString(transformers)
 }
 
-export function importWithinMarkdown(markdown: string, delimiters: MathDelimiters = DEFAULT_MATH_DELIMITERS): void {
+export function importPoeticMarkdown(markdown: string, delimiters: MathDelimiters = DEFAULT_MATH_DELIMITERS): void {
   const transformers =
     delimiters === DEFAULT_MATH_DELIMITERS
-      ? WITHIN_MARKDOWN_TRANSFORMERS
-      : createWithinMarkdownTransformers(delimiters)
+      ? POETIC_MARKDOWN_TRANSFORMERS
+      : createPoeticMarkdownTransformers(delimiters)
   $convertFromMarkdownString(markdown, transformers)
 }

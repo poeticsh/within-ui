@@ -133,7 +133,7 @@ export function ConfirmDialog({
         <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <SdkAlertDialogClose
             disabled={pending}
-            className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-lg border border-transparent bg-surface-raised px-3.5 text-[13px] font-medium tracking-[-0.01em] text-ink shadow-control transition-[background-color,box-shadow,scale] duration-200 ease-(--within-ease) hover:shadow-control-hover enabled:active:scale-(--within-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-lg border border-transparent bg-surface-raised px-3.5 text-[13px] font-medium tracking-[-0.01em] text-ink shadow-control transition-[background-color,box-shadow,scale] duration-200 ease-(--poetic-ease) hover:shadow-control-hover enabled:active:scale-(--poetic-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {cancelLabel}
           </SdkAlertDialogClose>
@@ -142,7 +142,7 @@ export function ConfirmDialog({
             disabled={pending || confirmDisabled}
             action={() => onConfirm()}
             className={cn(
-              'inline-flex min-h-9 cursor-pointer items-center justify-center rounded-lg border border-transparent px-3.5 text-[13px] font-medium tracking-[-0.01em] shadow-primary transition-[background-color,box-shadow,scale] duration-200 ease-(--within-ease) enabled:active:scale-(--within-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-50',
+              'inline-flex min-h-9 cursor-pointer items-center justify-center rounded-lg border border-transparent px-3.5 text-[13px] font-medium tracking-[-0.01em] shadow-primary transition-[background-color,box-shadow,scale] duration-200 ease-(--poetic-ease) enabled:active:scale-(--poetic-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-50',
               tone === 'danger'
                 ? 'bg-danger-solid text-danger-fg hover:bg-danger-hover'
                 : 'bg-primary text-primary-fg hover:bg-primary-hover',

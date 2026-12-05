@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "@within/ui",
+      "name": "@poetic/ui",
       "dependencies": {
         "@lexical/code": "0.53.0",
         "@lexical/history": "0.53.0",

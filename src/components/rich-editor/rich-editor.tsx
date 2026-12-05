@@ -61,9 +61,9 @@ import {
   MathPlugin,
 } from './math-node'
 import {
-  createWithinMarkdownTransformers,
-  exportWithinMarkdown,
-  importWithinMarkdown,
+  createPoeticMarkdownTransformers,
+  exportPoeticMarkdown,
+  importPoeticMarkdown,
 } from './transformers'
 
 export type RichEditorVariant = 'well' | 'canvas' | 'mono' | 'code'
@@ -116,34 +116,34 @@ export interface RichEditorProps {
   'data-testid'?: string | undefined
 }
 
-const WITHIN_EDITOR_THEME: EditorThemeClasses = {
-  paragraph: 'within-ed-p',
-  quote: 'within-ed-quote',
+const POETIC_EDITOR_THEME: EditorThemeClasses = {
+  paragraph: 'poetic-ed-p',
+  quote: 'poetic-ed-quote',
   heading: {
-    h1: 'within-ed-h1',
-    h2: 'within-ed-h2',
-    h3: 'within-ed-h3',
+    h1: 'poetic-ed-h1',
+    h2: 'poetic-ed-h2',
+    h3: 'poetic-ed-h3',
   },
   list: {
-    ul: 'within-ed-ul',
-    ol: 'within-ed-ol',
-    listitem: 'within-ed-li',
-    listitemChecked: 'within-ed-li-checked',
-    listitemUnchecked: 'within-ed-li-unchecked',
-    nested: { listitem: 'within-ed-li-nested' },
+    ul: 'poetic-ed-ul',
+    ol: 'poetic-ed-ol',
+    listitem: 'poetic-ed-li',
+    listitemChecked: 'poetic-ed-li-checked',
+    listitemUnchecked: 'poetic-ed-li-unchecked',
+    nested: { listitem: 'poetic-ed-li-nested' },
   },
-  link: 'within-ed-link',
-  code: 'within-ed-codeblock',
-  table: 'within-ed-table',
-  tableRow: 'within-ed-tr',
-  tableCell: 'within-ed-td',
-  tableCellHeader: 'within-ed-th',
+  link: 'poetic-ed-link',
+  code: 'poetic-ed-codeblock',
+  table: 'poetic-ed-table',
+  tableRow: 'poetic-ed-tr',
+  tableCell: 'poetic-ed-td',
+  tableCellHeader: 'poetic-ed-th',
   text: {
     bold: 'font-semibold',
     italic: 'italic',
     underline: 'underline underline-offset-2',
     strikethrough: 'line-through',
-    code: 'within-ed-inline-code',
+    code: 'poetic-ed-inline-code',
   },
 }
 
@@ -292,7 +292,7 @@ function EditorControllerPlugin({
       if (format === 'plain') {
         writePlainTextToRoot(value)
       } else {
-        importWithinMarkdown(value, mathDelimiters)
+        importPoeticMarkdown(value, mathDelimiters)
       }
     })
   }, [editor, value, format, lastEmittedRef, mathDelimiters])
@@ -319,13 +319,13 @@ function EditorControllerPlugin({
         editor
           .getEditorState()
           .read(() =>
-            format === 'plain' ? readPlainTextFromRoot(mathDelimiters) : exportWithinMarkdown(mathDelimiters),
+            format === 'plain' ? readPlainTextFromRoot(mathDelimiters) : exportPoeticMarkdown(mathDelimiters),
           ),
       setValue: (next: string) => {
         lastEmittedRef.current = next
         editor.update(() => {
           if (format === 'plain') writePlainTextToRoot(next)
-          else importWithinMarkdown(next, mathDelimiters)
+          else importPoeticMarkdown(next, mathDelimiters)
         })
       },
       insertText: (text: string) => {
@@ -357,7 +357,7 @@ function EditorControllerPlugin({
           let next = current.slice(0, safeStart) + replacement + current.slice(safeEnd)
           next = next.replace(/\n{3,}/g, '\n\n').replace(/^\n+/, '')
           if (format === 'plain') writePlainTextToRoot(next)
-          else importWithinMarkdown(next, mathDelimiters)
+          else importPoeticMarkdown(next, mathDelimiters)
         })
       },
       insertTable: (rows = 3, columns = 3) => {
@@ -463,23 +463,23 @@ export function RichEditor({
   )
 
   const markdownTransformers = useMemo(
-    () => createWithinMarkdownTransformers(mathDelimiters),
+    () => createPoeticMarkdownTransformers(mathDelimiters),
     [mathDelimiters],
   )
 
   const initialConfig = useMemo(
     () => ({
-      namespace: 'WithinRichEditor',
-      theme: WITHIN_EDITOR_THEME,
+      namespace: 'PoeticRichEditor',
+      theme: POETIC_EDITOR_THEME,
       editable: !disabled && !readOnly,
       nodes: [...CORE_NODES, ...(extraNodes ?? [])],
       editorState: () => {
         if (!initialValue) return
         if (format === 'plain') writePlainTextToRoot(initialValue)
-        else importWithinMarkdown(initialValue, mathDelimiters)
+        else importPoeticMarkdown(initialValue, mathDelimiters)
       },
       onError: (err: Error) => {
-        console.error('[WithinRichEditor]', err)
+        console.error('[PoeticRichEditor]', err)
       },
     }),
     // LexicalComposer reads initialConfig once on mount
@@ -491,7 +491,7 @@ export function RichEditor({
     if (!onChange) return
     state.read(() => {
       const plain = readPlainTextFromRoot(mathDelimiters)
-      const serialized = format === 'plain' ? plain : exportWithinMarkdown(mathDelimiters)
+      const serialized = format === 'plain' ? plain : exportPoeticMarkdown(mathDelimiters)
       if (serialized === lastEmittedRef.current) return
       lastEmittedRef.current = serialized
       onChange(serialized, plain)
@@ -523,7 +523,7 @@ export function RichEditor({
       <LexicalComposer initialConfig={initialConfig}>
         <div
           className={cn(
-            'within-editor relative w-full text-ink',
+            'poetic-editor relative w-full text-ink',
             !isCanvas &&
               'rounded-lg border border-border bg-well transition-[background-color,border-color,box-shadow] duration-150 focus-within:border-border-strong focus-within:bg-well-focus',
             isMono && 'font-mono text-[12.5px] leading-[1.55] tabular-nums',
@@ -561,7 +561,7 @@ export function RichEditor({
                   )
                 }
                 className={cn(
-                  'within-ed-content outline-none',
+                  'poetic-ed-content outline-none',
                   isCanvas
                     ? 'min-h-[240px] w-full text-[15px] leading-[1.7]'
                     : 'min-h-[84px] w-full px-3.5 py-2.5 text-[13px] leading-relaxed',

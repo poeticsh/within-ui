@@ -25,7 +25,7 @@ export function StatCard({
         <span>{label}</span>
         {icon}
       </div>
-      <div className="within-data text-2xl font-semibold tracking-[-0.02em] text-ink">{value}</div>
+      <div className="poetic-data text-2xl font-semibold tracking-[-0.02em] text-ink">{value}</div>
       {hint && <div className="text-[11.5px] text-ink-subtle">{hint}</div>}
     </Card>
   )

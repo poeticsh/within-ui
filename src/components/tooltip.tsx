@@ -232,12 +232,12 @@ export function TooltipGroup({
       const target = triggerRect.left + triggerRect.width / 2 - contentRect.left
       const max = Math.max(arrowPadding, contentRect.width - arrowPadding)
       const clamped = Math.min(Math.max(target, arrowPadding), max)
-      contentEl.style.setProperty('--within-group-arrow-pos', `${clamped}px`)
+      contentEl.style.setProperty('--poetic-group-arrow-pos', `${clamped}px`)
     } else {
       const target = triggerRect.top + triggerRect.height / 2 - contentRect.top
       const max = Math.max(arrowPadding, contentRect.height - arrowPadding)
       const clamped = Math.min(Math.max(target, arrowPadding), max)
-      contentEl.style.setProperty('--within-group-arrow-pos', `${clamped}px`)
+      contentEl.style.setProperty('--poetic-group-arrow-pos', `${clamped}px`)
     }
   }, [anchor, activePayload, arrowPadding])
 

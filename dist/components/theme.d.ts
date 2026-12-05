@@ -1,14 +1,14 @@
-export type WithinTheme = 'paper' | 'ink';
-export type WithinThemePreference = WithinTheme | 'system';
-export declare function readWithinThemePreference(): WithinThemePreference;
-export declare function readWithinTheme(): WithinTheme;
-export declare function applyWithinThemePreference(pref: WithinThemePreference): void;
-export declare function applyWithinTheme(theme: WithinTheme): void;
-export declare function useWithinTheme(): {
-    theme: WithinTheme;
-    setTheme: (next: WithinTheme) => void;
-    preference: WithinThemePreference;
-    setPreference: (next: WithinThemePreference) => void;
+export type PoeticTheme = 'paper' | 'ink';
+export type PoeticThemePreference = PoeticTheme | 'system';
+export declare function readPoeticThemePreference(): PoeticThemePreference;
+export declare function readPoeticTheme(): PoeticTheme;
+export declare function applyPoeticThemePreference(pref: PoeticThemePreference): void;
+export declare function applyPoeticTheme(theme: PoeticTheme): void;
+export declare function usePoeticTheme(): {
+    theme: PoeticTheme;
+    setTheme: (next: PoeticTheme) => void;
+    preference: PoeticThemePreference;
+    setPreference: (next: PoeticThemePreference) => void;
 };
 export interface ThemeToggleProps {
     className?: string | undefined;

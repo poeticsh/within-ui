@@ -63,7 +63,7 @@ for (const f of prodFiles) {
 }
 
 if (errors.length) {
-  console.error(`within-ui quality check failed (${errors.length}):\n` + errors.map((e) => `  - ${e}`).join('\n'))
+  console.error(`poetic-ui quality check failed (${errors.length}):\n` + errors.map((e) => `  - ${e}`).join('\n'))
   process.exit(1)
 }
-console.log(`within-ui quality check passed (${prodFiles.length} source files, 0 clones, 0 dead internal exports)`)
+console.log(`poetic-ui quality check passed (${prodFiles.length} source files, 0 clones, 0 dead internal exports)`)

@@ -39,7 +39,7 @@ export function SelectTrigger({ className, children, ...props }: SelectTriggerPr
   return (
     <SdkSelectTrigger
       className={cn(
-        'group inline-flex min-h-8 cursor-pointer items-center justify-between gap-2 rounded-md border border-transparent bg-surface-raised px-3 text-[13px] font-medium tracking-[-0.01em] text-ink shadow-control transition-[box-shadow,background-color,scale] duration-200 ease-(--within-ease) will-change-[scale] hover:shadow-control-hover enabled:active:scale-(--within-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 data-disabled:cursor-not-allowed data-disabled:opacity-45',
+        'group inline-flex min-h-8 cursor-pointer items-center justify-between gap-2 rounded-md border border-transparent bg-surface-raised px-3 text-[13px] font-medium tracking-[-0.01em] text-ink shadow-control transition-[box-shadow,background-color,scale] duration-200 ease-(--poetic-ease) will-change-[scale] hover:shadow-control-hover enabled:active:scale-(--poetic-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 data-disabled:cursor-not-allowed data-disabled:opacity-45',
         className,
       )}
       {...props}

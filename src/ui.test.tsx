@@ -60,6 +60,18 @@ globalThis.ResizeObserver = class {
   unobserve() {}
   disconnect() {}
 }
+// The dither engine behind ProgressIndicator reads these; jsdom ships neither.
+globalThis.IntersectionObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+} as unknown as typeof IntersectionObserver
+dom.window.matchMedia = ((query: string) => ({
+  matches: false,
+  media: query,
+  addEventListener() {},
+  removeEventListener() {},
+})) as unknown as typeof dom.window.matchMedia
 dom.window.document.head.append(
   Object.assign(dom.window.document.createElement('style'), {
     textContent: '[popover] { display: block !important }',
@@ -182,7 +194,7 @@ afterAll(() => {
   }
 })
 
-describe('@within/ui', () => {
+describe('@poetic/ui', () => {
   test('Button runs click handler, supports focusableWhenDisabled, and renders links', async () => {
     const user = userEvent.setup({ document: dom.window.document })
     let clicks = 0
@@ -310,7 +322,7 @@ describe('@within/ui', () => {
     await user.click(screen.getByRole('button', { name: 'Close details' }))
   })
 
-  test('agent bridge discovers and operates @within/ui controls', async () => {
+  test('agent bridge discovers and operates @poetic/ui controls', async () => {
     let published = false
 
     function AgentHarness() {
@@ -1246,7 +1258,7 @@ describe('@within/ui', () => {
     expect(selectPill.style.height).toBe('30px')
   })
 
-  test('Icon renders Within Layered Soft and Line SVGs for every registered icon', () => {
+  test('Icon renders Poetic Layered Soft and Line SVGs for every registered icon', () => {
     const { container } = render(
       <div>
         {ICON_NAMES.map((name) => (
@@ -1254,10 +1266,10 @@ describe('@within/ui', () => {
         ))}
       </div>,
     )
-    const svgs = container.querySelectorAll('svg.within-icon')
+    const svgs = container.querySelectorAll('svg.poetic-icon')
     expect(svgs.length).toBe(ICON_NAMES.length)
-    expect(container.querySelectorAll('svg.within-icon-layered').length).toBeGreaterThan(25)
-    expect(container.querySelectorAll('svg.within-icon-line').length).toBeGreaterThan(5)
+    expect(container.querySelectorAll('svg.poetic-icon-layered').length).toBeGreaterThan(25)
+    expect(container.querySelectorAll('svg.poetic-icon-line').length).toBeGreaterThan(5)
     for (const svg of svgs) {
       expect(svg.getAttribute('aria-hidden')).toBe('true')
     }

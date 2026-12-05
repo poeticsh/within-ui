@@ -354,7 +354,7 @@ export function SortableTree<T extends SortableTreeItemData = SortableTreeItemDa
     dragRef.current = null
     dropTargetRef.current = null
     indicatorMountedRef.current = false
-    document.documentElement.removeAttribute('data-within-dragging')
+    document.documentElement.removeAttribute('data-poetic-dragging')
 
     const src = items.find((it) => it.id === drag.id)
     const shouldAnimateSettle =
@@ -638,7 +638,7 @@ export function SortableTree<T extends SortableTreeItemData = SortableTreeItemDa
       try {
         e.currentTarget.setPointerCapture(e.pointerId)
       } catch {}
-      document.documentElement.setAttribute('data-within-dragging', '')
+      document.documentElement.setAttribute('data-poetic-dragging', '')
       setDraggingId(item.id)
       setDraggingSubtreeIds(subtreeIds)
       setDropTarget(null)
@@ -772,7 +772,7 @@ export function SortableTree<T extends SortableTreeItemData = SortableTreeItemDa
           className={cn(
             'pointer-events-none absolute top-0 z-20 -mt-[1px] flex items-center',
             shouldAnimateIndicator &&
-              'transition-[transform,left,opacity] duration-150 ease-(--within-ease) motion-reduce:transition-none',
+              'transition-[transform,left,opacity] duration-150 ease-(--poetic-ease) motion-reduce:transition-none',
           )}
         >
           <span className="-ml-[3px] h-[6px] w-[6px] shrink-0 rounded-full border-[1.5px] border-ink bg-canvas" />
@@ -798,7 +798,7 @@ export function SortableTree<T extends SortableTreeItemData = SortableTreeItemDa
               if (node) itemRefs.current.set(item.id, node)
               else itemRefs.current.delete(item.id)
             }}
-            data-within-drop-target={onExternalDrop ? item.id : undefined}
+            data-poetic-drop-target={onExternalDrop ? item.id : undefined}
             data-dragging={isDragging ? '' : undefined}
             data-grabbed={isGrabbed ? '' : undefined}
             data-drop-position={dropPosition ?? undefined}
@@ -822,7 +822,7 @@ export function SortableTree<T extends SortableTreeItemData = SortableTreeItemDa
                 ? (e) => {
                     e.preventDefault()
                     e.currentTarget.removeAttribute('data-drop-active')
-                    const raw = e.dataTransfer?.getData('application/x-within-card')
+                    const raw = e.dataTransfer?.getData('application/x-poetic-card')
                     let payload: unknown = raw
                     if (raw) {
                       try {
@@ -838,7 +838,7 @@ export function SortableTree<T extends SortableTreeItemData = SortableTreeItemDa
               opacity: isSettling ? 0 : isInDraggedSubtree ? 0.3 : undefined,
             }}
             className={cn(
-              'relative rounded-lg transition-[padding-left,background-color,box-shadow,opacity] duration-150 ease-(--within-ease) motion-reduce:transition-none data-grabbed:bg-surface-raised data-grabbed:shadow-control data-drop-active:bg-accent-soft data-drop-active:ring-1 data-drop-active:ring-accent-edge data-[drop-position=inside]:bg-well/65',
+              'relative rounded-lg transition-[padding-left,background-color,box-shadow,opacity] duration-150 ease-(--poetic-ease) motion-reduce:transition-none data-grabbed:bg-surface-raised data-grabbed:shadow-control data-drop-active:bg-accent-soft data-drop-active:ring-1 data-drop-active:ring-accent-edge data-[drop-position=inside]:bg-well/65',
               itemClassName,
             )}
           >

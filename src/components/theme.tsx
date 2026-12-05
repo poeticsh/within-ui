@@ -3,19 +3,19 @@
 import { useCallback, useEffect, useState } from 'react'
 import { SegmentedControl, SegmentedControlItem } from './segmented-control'
 
-export type WithinTheme = 'paper' | 'ink'
-export type WithinThemePreference = WithinTheme | 'system'
+export type PoeticTheme = 'paper' | 'ink'
+export type PoeticThemePreference = PoeticTheme | 'system'
 
-const STORAGE_KEY = 'within-theme'
-const themeListeners = new Set<(theme: WithinTheme) => void>()
-const prefListeners = new Set<(pref: WithinThemePreference) => void>()
+const STORAGE_KEY = 'poetic-theme'
+const themeListeners = new Set<(theme: PoeticTheme) => void>()
+const prefListeners = new Set<(pref: PoeticThemePreference) => void>()
 
-function resolveSystemTheme(): WithinTheme {
+function resolveSystemTheme(): PoeticTheme {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return 'paper'
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'ink' : 'paper'
 }
 
-export function readWithinThemePreference(): WithinThemePreference {
+export function readPoeticThemePreference(): PoeticThemePreference {
   if (typeof document === 'undefined') return 'paper'
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY)
@@ -26,15 +26,15 @@ export function readWithinThemePreference(): WithinThemePreference {
   return 'paper'
 }
 
-export function readWithinTheme(): WithinTheme {
+export function readPoeticTheme(): PoeticTheme {
   if (typeof document === 'undefined') return 'paper'
   const attr = document.documentElement.getAttribute('data-theme')
   if (attr === 'ink' || attr === 'paper') return attr
-  const pref = readWithinThemePreference()
+  const pref = readPoeticThemePreference()
   return pref === 'system' ? resolveSystemTheme() : pref
 }
 
-function applyResolvedTheme(resolved: WithinTheme) {
+function applyResolvedTheme(resolved: PoeticTheme) {
   if (typeof document === 'undefined') return
   const root = document.documentElement
   root.setAttribute('data-theme-switching', '')
@@ -56,7 +56,7 @@ function applyResolvedTheme(resolved: WithinTheme) {
   }
 }
 
-export function applyWithinThemePreference(pref: WithinThemePreference) {
+export function applyPoeticThemePreference(pref: PoeticThemePreference) {
   if (typeof document === 'undefined') return
   try {
     window.localStorage.setItem(STORAGE_KEY, pref)
@@ -68,17 +68,34 @@ export function applyWithinThemePreference(pref: WithinThemePreference) {
   }
 }
 
-export function applyWithinTheme(theme: WithinTheme) {
-  applyWithinThemePreference(theme)
+export function applyPoeticTheme(theme: PoeticTheme) {
+  applyPoeticThemePreference(theme)
 }
 
-export function useWithinTheme() {
-  const [theme, setThemeState] = useState<WithinTheme>('paper')
-  const [preference, setPreferenceState] = useState<WithinThemePreference>('paper')
+const SEED_PROPS = ['--poetic-hue-accent', '--poetic-hue-ink', '--poetic-hue-stock'] as const
+
+/**
+ * Re-tints every Poetic surface, ink and accent from one OKLCH hue (0-360), in Paper and Ink alike;
+ * lightness and chroma stay as designed so contrast holds. Pass null to restore the house colours.
+ * Pair with seedHueFromImage to theme from a picture. The app owns persisting the returned hue.
+ */
+export function applyPoeticSeed(hue: number | null): number | null {
+  if (typeof document === 'undefined') return hue
+  const el = document.documentElement
+  for (const prop of SEED_PROPS) {
+    if (hue === null) el.style.removeProperty(prop)
+    else el.style.setProperty(prop, String(hue))
+  }
+  return hue
+}
+
+export function usePoeticTheme() {
+  const [theme, setThemeState] = useState<PoeticTheme>('paper')
+  const [preference, setPreferenceState] = useState<PoeticThemePreference>('paper')
 
   useEffect(() => {
-    const currentPref = readWithinThemePreference()
-    const currentTheme = currentPref === 'system' ? resolveSystemTheme() : readWithinTheme()
+    const currentPref = readPoeticThemePreference()
+    const currentTheme = currentPref === 'system' ? resolveSystemTheme() : readPoeticTheme()
     setPreferenceState(currentPref)
     setThemeState(currentTheme)
     if (currentTheme === 'ink') {
@@ -92,7 +109,7 @@ export function useWithinTheme() {
         ? window.matchMedia('(prefers-color-scheme: dark)')
         : null
     const onSystemChange = () => {
-      if (readWithinThemePreference() === 'system') {
+      if (readPoeticThemePreference() === 'system') {
         applyResolvedTheme(resolveSystemTheme())
       }
     }
@@ -105,16 +122,16 @@ export function useWithinTheme() {
     }
   }, [])
 
-  const setTheme = useCallback((next: WithinTheme) => {
+  const setTheme = useCallback((next: PoeticTheme) => {
     setPreferenceState(next)
     setThemeState(next)
-    applyWithinThemePreference(next)
+    applyPoeticThemePreference(next)
   }, [])
 
-  const setPreference = useCallback((next: WithinThemePreference) => {
+  const setPreference = useCallback((next: PoeticThemePreference) => {
     setPreferenceState(next)
     setThemeState(next === 'system' ? resolveSystemTheme() : next)
-    applyWithinThemePreference(next)
+    applyPoeticThemePreference(next)
   }, [])
 
   return { theme, setTheme, preference, setPreference }
@@ -125,7 +142,7 @@ export interface ThemeToggleProps {
 }
 
 export function ThemeToggle({ className }: ThemeToggleProps) {
-  const { theme, setTheme } = useWithinTheme()
+  const { theme, setTheme } = usePoeticTheme()
   return (
     <SegmentedControl
       aria-label="Theme"

@@ -7,8 +7,10 @@ import {
   ProgressTrack as SdkProgressTrack,
   ProgressValue as SdkProgressValue,
 } from '@ui-sdk/react/progress'
+import { useEffect, useRef, useState } from 'react'
 import type { ComponentProps, HTMLAttributes, ReactNode } from 'react'
 import { cn } from '../lib/cn'
+import { DitherShader, usePrefersReducedMotion } from '../lib/dither'
 
 export type ProgressTone = 'primary' | 'accent' | 'success' | 'warning' | 'danger' | 'info'
 export type ProgressSize = 'xs' | 'sm' | 'md'
@@ -27,6 +29,35 @@ const INDICATOR_TONE: Record<ProgressTone, string> = {
   danger: 'bg-danger-solid',
   info: 'bg-info-ink',
 }
+
+// Same colours as INDICATOR_TONE, as variables the dither engine can resolve.
+const DITHER_TONE: Record<ProgressTone, string> = {
+  primary: '--color-primary',
+  accent: '--color-accent',
+  success: '--color-success-ink',
+  warning: '--color-warning-ink',
+  danger: '--color-danger-solid',
+  info: '--color-info-ink',
+}
+
+// Seconds the arriving stretch takes to crash in and settle; the swap waits ~400ms more because
+// a fresh WebGL context takes a few hundred ms to draw its first frame.
+const SURGE_SECONDS = 0.8
+
+// One-shot, over only the stretch that just arrived: a curl crashes from the old edge to the new
+// one, foam at its lip, water settling to solid behind it. Ends fully solid so the swap is seamless.
+const SURGE_FIELD = `
+float field(vec2 uv, vec2 res, float t) {
+  float p = clamp(t / surgeDuration, 0.0, 1.0);
+  float run = 1.0 - pow(1.0 - p, 3.0);
+  float lean = res.y * 1.2;
+  float x = uv.x * res.x - uv.y * lean;
+  float behind = run * (res.x + lean + 12.0) - x;
+  float lip = exp(-behind * behind / 6.0) * mix(0.55, 1.0, fbm(vec2(x * 0.4, uv.y * 2.0 - t * 3.0)));
+  float wash = behind < 0.0 ? 0.3 * exp(behind / 2.0) : mix(0.35, 1.0, smoothstep(0.0, 12.0, behind));
+  return max(max(wash, lip * 0.9), smoothstep(0.8, 1.0, p));
+}
+`
 
 const RING_STROKE_TONE: Record<ProgressTone, string> = {
   primary: 'stroke-primary',
@@ -67,7 +98,7 @@ export interface ProgressValueProps
 export function ProgressValue({ className, ...props }: ProgressValueProps) {
   return (
     <SdkProgressValue
-      className={cn('within-data text-xs text-ink-muted', className)}
+      className={cn('poetic-data text-xs text-ink-muted', className)}
       {...props}
     />
   )
@@ -83,7 +114,7 @@ export function ProgressTrack({ size = 'sm', className, ...props }: ProgressTrac
   return (
     <SdkProgressTrack
       className={cn(
-        'relative w-full overflow-hidden rounded-full bg-well',
+        'relative w-full overflow-hidden rounded-xs bg-well',
         TRACK_SIZE[size],
         className,
       )}
@@ -105,13 +136,56 @@ export function ProgressIndicator({
 }: ProgressIndicatorProps) {
   return (
     <SdkProgressIndicator
-      className={cn(
-        'h-full rounded-full transition-[width] duration-300 ease-(--within-ease) motion-reduce:transition-none',
-        INDICATOR_TONE[tone],
-        className,
-      )}
+      className={cn('relative h-full overflow-hidden', className)}
       {...props}
-    />
+    >
+      {({ percent }) => <ProgressFill percent={percent} tone={tone} />}
+    </SdkProgressIndicator>
+  )
+}
+
+/**
+ * Solid ink at rest. When the value rises, only the new stretch arrives as pixels and settles to
+ * solid; falls, the first render and reduced motion just snap.
+ */
+function ProgressFill({ percent, tone }: { percent: number | null; tone: ProgressTone }) {
+  const reducedMotion = usePrefersReducedMotion()
+  const [surge, setSurge] = useState<{ from: number; id: number } | null>(null)
+  const last = useRef(percent)
+
+  useEffect(() => {
+    const from = last.current
+    last.current = percent
+    if (reducedMotion || percent == null || from == null || percent <= from) {
+      setSurge(null)
+      return
+    }
+    setSurge((s) => ({ from, id: (s?.id ?? 0) + 1 }))
+    const timer = setTimeout(() => setSurge(null), SURGE_SECONDS * 1000 + 400)
+    return () => clearTimeout(timer)
+  }, [percent, reducedMotion])
+
+  // Share of the indicator (which already spans the new value) that is settled ink.
+  const settled = surge && percent ? `${(surge.from / percent) * 100}%` : '100%'
+  return (
+    <>
+      <span
+        className={cn('absolute inset-y-0 start-0', INDICATOR_TONE[tone])}
+        // 1px under the dither so the two antialiased edges never leave a hairline between them.
+        style={{ width: surge ? `calc(${settled} + 1px)` : settled }}
+      />
+      {surge && (
+        <DitherShader
+          key={surge.id}
+          className="absolute inset-y-0 end-0 rtl:-scale-x-100 [&_canvas]:transition-none"
+          style={{ insetInlineStart: settled }}
+          field={SURGE_FIELD}
+          palette={['transparent', DITHER_TONE[tone]]}
+          uniforms={{ surgeDuration: SURGE_SECONDS }}
+          cell={2}
+        />
+      )}
+    </>
   )
 }
 
@@ -171,7 +245,7 @@ export function StackedProgressBar({
     <div
       role="img"
       className={cn(
-        'flex w-full gap-0.5 overflow-hidden rounded-full bg-well',
+        'flex w-full gap-0.5 overflow-hidden rounded-xs bg-well',
         TRACK_SIZE[size],
         className,
       )}
@@ -185,7 +259,7 @@ export function StackedProgressBar({
             key={seg.label ?? i}
             title={seg.label ? `${seg.label}: ${seg.value}` : undefined}
             className={cn(
-              'h-full first:rounded-l-full last:rounded-r-full transition-[width] duration-300 ease-(--within-ease) motion-reduce:transition-none',
+              'h-full transition-[width] duration-300 ease-(--poetic-ease) motion-reduce:transition-none',
               !seg.color && INDICATOR_TONE[seg.tone ?? 'primary'],
             )}
             style={{
@@ -267,7 +341,7 @@ export function ProgressRing({
             strokeDashoffset={dashOffset}
             style={color ? { stroke: color } : undefined}
             className={cn(
-              'transition-[stroke-dashoffset] duration-300 ease-(--within-ease) motion-reduce:transition-none',
+              'transition-[stroke-dashoffset] duration-300 ease-(--poetic-ease) motion-reduce:transition-none',
               !color && RING_STROKE_TONE[tone],
             )}
           />

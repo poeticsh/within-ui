@@ -63,7 +63,7 @@ export function PopupBubble({
       const radius = Number.parseFloat(computed.borderTopLeftRadius) || 0
 
       const rawOffset =
-        parent.style.getPropertyValue('--within-group-arrow-pos') ||
+        parent.style.getPropertyValue('--poetic-group-arrow-pos') ||
         parent.style.getPropertyValue('--arrow-offset') ||
         computed.getPropertyValue('--arrow-offset')
       const arrowOffset = parseOffset(rawOffset, edgeLength)
@@ -110,7 +110,7 @@ export function PopupBubble({
       data-slot="popup-bubble"
       data-tone={tone}
       data-arrow={arrow ? '' : undefined}
-      className="within-popup-bubble pointer-events-none absolute inset-0 -z-10 h-full w-full overflow-visible"
+      className="poetic-popup-bubble pointer-events-none absolute inset-0 -z-10 h-full w-full overflow-visible"
     >
       <path ref={pathRef} vectorEffect="non-scaling-stroke" />
     </svg>

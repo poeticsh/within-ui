@@ -38,18 +38,22 @@ export {
 } from './components/avatar'
 export { Badge, type BadgeProps, type BadgeSize, type BadgeTone } from './components/badge'
 export {
-  WITHIN_MARK_PATH,
-  WITHIN_MARK_VIEWBOX,
-  WITHIN_WORDMARK_PATH,
-  WITHIN_WORDMARK_VIEWBOX,
-  WithinDot,
-  WithinMark,
-  WithinWordmark,
-  type WithinDotProps,
-  type WithinDotSize,
-  type WithinDotTone,
-  type WithinMarkProps,
-  type WithinWordmarkProps,
+  POETIC_APP_ICON_PATH,
+  POETIC_APP_ICON_VIEWBOX,
+  POETIC_MARK_PATH,
+  POETIC_MARK_VIEWBOX,
+  POETIC_WORDMARK_PATH,
+  POETIC_WORDMARK_VIEWBOX,
+  PoeticDot,
+  PoeticAppIcon,
+  PoeticMark,
+  PoeticWordmark,
+  type PoeticDotProps,
+  type PoeticDotSize,
+  type PoeticDotTone,
+  type PoeticAppIconProps,
+  type PoeticMarkProps,
+  type PoeticWordmarkProps,
 } from './components/brand'
 export {
   Breadcrumb,
@@ -358,22 +362,23 @@ export {
   type TexRenderResult,
 } from './components/rich-editor/math-node'
 export {
-  createWithinMarkdownTransformers,
-  exportWithinMarkdown,
-  importWithinMarkdown,
+  createPoeticMarkdownTransformers,
+  exportPoeticMarkdown,
+  importPoeticMarkdown,
   TABLE_TRANSFORMER,
-  WITHIN_MARKDOWN_TRANSFORMERS,
+  POETIC_MARKDOWN_TRANSFORMERS,
 } from './components/rich-editor/transformers'
 export {
-  applyWithinTheme,
-  applyWithinThemePreference,
-  readWithinTheme,
-  readWithinThemePreference,
+  applyPoeticSeed,
+  applyPoeticTheme,
+  applyPoeticThemePreference,
+  readPoeticTheme,
+  readPoeticThemePreference,
   ThemeToggle,
-  useWithinTheme,
+  usePoeticTheme,
   type ThemeToggleProps,
-  type WithinTheme,
-  type WithinThemePreference,
+  type PoeticTheme,
+  type PoeticThemePreference,
 } from './components/theme'
 export {
   createToaster,
@@ -454,3 +459,13 @@ export { StatCard, type StatCardProps } from './components/stat-card'
 export { TopBar, type TopBarProps } from './components/top-bar'
 export { caretRect, type CaretRect } from './lib/caret-rect'
 export { cn } from './lib/cn'
+export { seedHueFromImage, seedHueFromPixels } from './lib/seed'
+export {
+  Shoreline,
+  TideField,
+  TideLoader,
+  shorelineCells,
+  type ShorelineProps,
+  type TideFieldProps,
+  type TideLoaderProps,
+} from './components/tide'
