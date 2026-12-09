@@ -1,6 +1,5 @@
 import type { HTMLAttributes } from 'react'
 import { cn } from '../lib/cn'
-import { DewLayers } from '../lib/dew'
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   interactive?: boolean | undefined
@@ -8,9 +7,9 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const CARD_VARIANTS = {
-  raised: 'rounded-2xl bg-surface shadow-card',
-  well: 'poetic-dew-well rounded-2xl',
-  frame: 'rounded-[20px] bg-surface shadow-frame',
+  raised: 'border-border bg-surface',
+  well: 'border-transparent bg-well',
+  frame: 'border-border bg-surface shadow-frame',
 }
 
 export function Card({
@@ -22,9 +21,10 @@ export function Card({
   return (
     <div
       className={cn(
+        'rounded-[22px] border',
         CARD_VARIANTS[variant],
         interactive &&
-          'transition-[box-shadow,background-color] duration-200 ease-out hover:shadow-card-hover',
+          'transition-[border-color,background-color] duration-150 ease-out hover:border-border-strong hover:bg-surface-subtle',
         className,
       )}
       {...props}
@@ -38,7 +38,7 @@ export function EmptyState({ className, ...props }: EmptyStateProps) {
   return (
     <div
       className={cn(
-        'rounded-2xl bg-surface-subtle p-6 text-[13.5px] leading-[1.45] text-pretty text-ink-muted shadow-[inset_0_0_0_0.5px_var(--poetic-border)]',
+        'rounded-2xl border border-border bg-surface-subtle p-6 text-[13.5px] leading-[1.45] text-pretty text-ink-muted',
         className,
       )}
       {...props}
@@ -47,6 +47,13 @@ export function EmptyState({ className, ...props }: EmptyStateProps) {
 }
 
 export type AlertTone = 'danger' | 'warning' | 'info' | 'success'
+
+const ALERT_DOT: Record<AlertTone, string> = {
+  danger: 'bg-danger-solid',
+  warning: 'bg-warning-solid',
+  info: 'bg-info-solid',
+  success: 'bg-success-solid',
+}
 
 export interface AlertProps extends HTMLAttributes<HTMLDivElement> {
   tone?: AlertTone | undefined
@@ -58,18 +65,15 @@ export function Alert({ tone = 'danger', className, children, ...props }: AlertP
       role="alert"
       data-tone={tone}
       className={cn(
-        'flex items-start gap-2.5 rounded-xl bg-surface px-3.5 py-2.5 text-[13px] leading-[1.45] text-ink shadow-card',
+        'flex items-start gap-2.5 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-[13px] leading-[1.45] text-ink',
         className,
       )}
       {...props}
     >
       <span
         aria-hidden="true"
-        data-dew-tone={tone}
-        className="poetic-dew mt-[5px] size-2 shrink-0 rounded-full [--poetic-dew-drop:transparent]"
-      >
-        <DewLayers />
-      </span>
+        className={cn('mt-[6px] size-2 shrink-0 rounded-full', ALERT_DOT[tone])}
+      />
       <div className="min-w-0 flex-1 text-pretty">{children}</div>
     </div>
   )

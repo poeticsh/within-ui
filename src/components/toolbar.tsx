@@ -52,8 +52,8 @@ export function Toolbar({ size = 'sm', material = 'bar', start = 'cap', end = 'c
       <SdkToolbar
         {...(orientation !== undefined ? { orientation } : {})}
         className={cn(
-          material === 'bar' ? 'poetic-tl-bar' : 'poetic-tl-secondary',
-          'relative isolate inline-flex flex-wrap items-center gap-0.5 data-[orientation=vertical]:flex-col',
+          'relative isolate inline-flex flex-wrap items-center gap-0.5 border border-border bg-surface text-ink data-[orientation=vertical]:flex-col',
+          material === 'bar' && 'shadow-bar',
           size === 'sm' ? 'p-[2px]' : 'p-[3px]',
           END_RADII[axis][start].start[size],
           END_RADII[axis][end].end[size],
@@ -76,10 +76,11 @@ export function ToolbarButton({ size: sizeProp, icon = false, selected = false, 
   return (
     <SdkToolbarButton
       aria-pressed={selected ? true : props['aria-pressed']}
+      data-selected={selected ? '' : undefined}
       className={cn(
-        'inline-flex shrink-0 cursor-pointer items-center justify-center border border-transparent bg-transparent font-medium tracking-[-0.01em] whitespace-nowrap text-ink-muted transition-[color,background-color,box-shadow,scale] duration-150 ease-out select-none hover:bg-well/75 hover:text-ink enabled:active:scale-(--poetic-press-scale) enabled:active:duration-100 motion-reduce:active:scale-100 data-pressed:bg-well data-pressed:text-ink data-disabled:cursor-not-allowed data-disabled:opacity-40',
+        'inline-flex shrink-0 cursor-pointer items-center justify-center border border-transparent bg-transparent font-medium tracking-[-0.01em] whitespace-nowrap text-ink-muted transition-[color,background-color,scale] duration-150 ease-out select-none hover:bg-well/75 hover:text-ink enabled:active:scale-(--poetic-press-scale) enabled:active:duration-100 motion-reduce:active:scale-100 data-pressed:bg-well data-pressed:text-ink data-disabled:cursor-not-allowed data-disabled:opacity-40',
         icon ? ITEM_ICON[size] : ITEM_SHAPE[size],
-        selected && 'poetic-tl-selected hover:bg-accent hover:text-accent-fg',
+        selected && 'bg-accent text-accent-fg hover:bg-accent-hover hover:text-accent-fg',
         className,
       )}
       {...props}
@@ -96,7 +97,7 @@ export function ToolbarAction({ size: sizeProp, className, ...props }: ToolbarAc
   return (
     <SdkToolbarButton
       className={cn(
-        'poetic-tl-well inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full font-medium tracking-[-0.015em] whitespace-nowrap transition-[color,background-color,box-shadow,scale] duration-150 ease-out select-none enabled:active:scale-(--poetic-press-scale) enabled:active:duration-100 motion-reduce:active:scale-100 data-disabled:cursor-not-allowed data-disabled:opacity-45',
+        'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full border border-border/70 bg-well font-medium tracking-[-0.015em] whitespace-nowrap text-ink transition-[color,background-color,border-color,scale] duration-150 ease-out select-none hover:border-border-strong hover:bg-well-focus enabled:active:scale-(--poetic-press-scale) enabled:active:duration-100 motion-reduce:active:scale-100 data-disabled:cursor-not-allowed data-disabled:opacity-45',
         ACTION_SIZE[size],
         className,
       )}
@@ -112,7 +113,7 @@ export function ToolbarHandle({ size = 'md', className, style, ...props }: Toolb
     <div
       aria-hidden="true"
       data-slot="toolbar-handle"
-      className={cn('poetic-tl-handle relative -mr-3 flex shrink-0 cursor-grab touch-none items-center justify-center pr-3 select-none active:cursor-grabbing', className)}
+      className={cn('poetic-bar-handle relative -mr-3 flex shrink-0 cursor-grab touch-none items-center justify-center pr-3 select-none active:cursor-grabbing', className)}
       style={{ height: h, width: Math.round(h * 0.72) + 12, borderStartStartRadius: cap, borderEndStartRadius: cap, ...style }}
       {...props}
     >
@@ -135,7 +136,7 @@ export function ToolbarLink({ className, ...props }: ToolbarLinkProps) {
 
 export interface ToolbarInputProps extends Omit<ComponentProps<typeof SdkToolbarInput>, 'className'> { className?: string | undefined }
 export function ToolbarInput({ className, ...props }: ToolbarInputProps) {
-  return <SdkToolbarInput className={cn('poetic-dew-well h-7 rounded-[8px] border border-transparent px-2 text-xs text-ink placeholder:text-ink-subtle focus:bg-well-focus focus:outline-none', className)} {...props} />
+  return <SdkToolbarInput className={cn('h-7 rounded-[7px] border border-border bg-surface-subtle px-2 text-xs text-ink placeholder:text-ink-subtle transition-colors duration-150 focus:border-ink focus:bg-surface focus:outline-none', className)} {...props} />
 }
 
 export interface ToolbarSeparatorProps extends Omit<ComponentProps<typeof SdkToolbarSeparator>, 'className'> {
@@ -149,7 +150,7 @@ export function ToolbarSeparator({ dashed = false, size: sizeProp, className, st
   if (dashed) {
     return (
       <SdkToolbarSeparator
-        className={cn('poetic-tl-divider-dashed', ctx.vertical ? 'my-1.5 mx-0' : 'mx-1.5', className)}
+        className={cn('poetic-divider-dashed', ctx.vertical ? 'my-1.5 mx-0' : 'mx-1.5', className)}
         style={ctx.vertical ? { width: len, ...style } : { height: len, ...style }}
         {...props}
       />

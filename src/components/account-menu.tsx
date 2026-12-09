@@ -115,7 +115,7 @@ export function AccountMenu({
         aria-label={userLabel}
         data-testid={triggerTestId}
         className={cn(
-          'group relative inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-transparent bg-surface p-[2.5px] shadow-control transition-[box-shadow,scale] duration-200 ease-(--poetic-ease) will-change-[scale] select-none hover:shadow-control-hover enabled:active:scale-(--poetic-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 data-open:shadow-[0_0_0_1.5px_var(--poetic-ink),0_1px_2px_0_oklch(0_0_0/0.10)] data-disabled:cursor-not-allowed data-disabled:opacity-50',
+          'group relative inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-surface p-[2px] transition-[border-color,scale] duration-150 ease-(--poetic-ease) will-change-[scale] select-none hover:border-border-strong enabled:active:scale-(--poetic-press-scale) enabled:active:duration-75 motion-reduce:active:scale-100 data-open:border-ink data-disabled:cursor-not-allowed data-disabled:opacity-50',
           className,
         )}
       >

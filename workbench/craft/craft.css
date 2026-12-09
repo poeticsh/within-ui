@@ -1,0 +1,334 @@
+@font-face {
+  font-family: "Craft Untitled Sans";
+  src: url("/craft/fonts/c8a444ca7e18cf43.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Craft Untitled Sans";
+  src: url("/craft/fonts/795a515e2ffadf7e.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Craft Untitled Serif";
+  src: url("/craft/fonts/e4ce2a394872d71d.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Craft Untitled Serif";
+  src: url("/craft/fonts/03692646d8666928.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Craft Untitled Serif";
+  src: url("/craft/fonts/c4ab86aeaefb6abe.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Craft Untitled Serif";
+  src: url("/craft/fonts/bce52696e5ea4c5b.woff2") format("woff2");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Craft Inter";
+  src: url("/craft/fonts/2605f035fc379c64.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Craft Inter";
+  src: url("/craft/fonts/f28696922d5d359a.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+.craft-root {
+  --craft-font-sans: "Craft Untitled Sans", -apple-system, "Craft Inter", BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --craft-font-serif: "Craft Untitled Serif", apple-system-ui-serif, ui-serif, Georgia, serif;
+  --craft-font-ui: -apple-system, "Craft Inter", BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --craft-glass-gradient: linear-gradient(180deg, #fff9 0%, #ffffff96 25%, #fff9 50%, #ffffffd6 75%);
+  --craft-navbar-gradient: linear-gradient(180deg, #fff6 10%, #fffc 100%);
+  --craft-paper-texture-full: url("/craft/images/paper-texture-full.DsyJyF2w.webp");
+  --craft-paper-texture: url("/craft/images/paper-texture.Drk0_dR-.webp");
+
+  background-color: #fcf9f7;
+  color: #030302;
+  font-family: var(--craft-font-sans);
+  font-feature-settings: "liga" 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+.craft-root .craft-font-serif {
+  font-family: var(--craft-font-serif);
+}
+
+.craft-root .craft-font-ui {
+  font-family: var(--craft-font-ui);
+}
+
+@layer components {
+  .craft-root .craft-h1 {
+    text-align: center;
+    font-family: var(--craft-font-serif);
+    font-size: 48px;
+    line-height: 100%;
+    font-weight: 400;
+    letter-spacing: -0.04em;
+  }
+  @media (min-width: 40rem) {
+    .craft-root .craft-h1 { font-size: 58px; letter-spacing: -0.04em; }
+  }
+  @media (min-width: 64rem) {
+    .craft-root .craft-h1 { font-size: 62px; letter-spacing: -0.04em; }
+  }
+  @media (min-width: 80rem) {
+    .craft-root .craft-h1 { font-size: 66px; letter-spacing: -0.03em; }
+  }
+  @media (min-width: 96rem) {
+    .craft-root .craft-h1 { font-size: 74px; letter-spacing: -0.03em; }
+  }
+
+  .craft-root .craft-h2 {
+    font-family: var(--craft-font-serif);
+    font-size: 38px;
+    line-height: 99%;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+  @media (min-width: 40rem) {
+    .craft-root .craft-h2 { font-size: 46px; }
+  }
+  @media (min-width: 64rem) {
+    .craft-root .craft-h2 { font-size: 50px; line-height: 110%; letter-spacing: -0.015em; }
+  }
+  @media (min-width: 80rem) {
+    .craft-root .craft-h2 { font-size: 54px; letter-spacing: -0.02em; }
+  }
+  @media (min-width: 96rem) {
+    .craft-root .craft-h2 { font-size: 60px; line-height: 100%; letter-spacing: -0.02em; }
+  }
+
+  .craft-root .craft-h3 {
+    vertical-align: top;
+    font-family: var(--craft-font-serif);
+    font-size: 36px;
+    line-height: 122%;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+  @media (min-width: 64rem) {
+    .craft-root .craft-h3 { font-size: 42px; letter-spacing: -0.03em; }
+  }
+  @media (min-width: 80rem) {
+    .craft-root .craft-h3 { font-size: 46px; letter-spacing: -0.03em; }
+  }
+  @media (min-width: 96rem) {
+    .craft-root .craft-h3 { font-size: 50px; letter-spacing: -0.03em; }
+  }
+
+  .craft-root .craft-h4 {
+    font-weight: 500;
+    font-size: 14px;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+  }
+  @media (min-width: 40rem) {
+    .craft-root .craft-h4 { font-size: 15px; }
+  }
+  @media (min-width: 64rem) {
+    .craft-root .craft-h4 { font-size: 16px; }
+  }
+
+  .craft-root .craft-h5 {
+    font-family: var(--craft-font-serif);
+    font-size: 26px;
+    line-height: 120%;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+  @media (min-width: 64rem) {
+    .craft-root .craft-h5 { font-size: 24px; }
+  }
+  @media (min-width: 80rem) {
+    .craft-root .craft-h5 { font-size: 28px; }
+  }
+  @media (min-width: 96rem) {
+    .craft-root .craft-h5 { font-size: 34px; }
+  }
+
+  .craft-root .craft-quote {
+    font-family: var(--craft-font-serif);
+    font-style: italic;
+    letter-spacing: -0.03em;
+  }
+
+  .craft-root .craft-p {
+    font-size: 17px;
+    line-height: 140%;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Glass, shadow, and navigation surfaces */
+.craft-nav-width {
+  width: calc(100% - 48px);
+  max-width: none;
+  margin-inline: auto;
+}
+@media (min-width: 48rem) {
+  .craft-nav-width {
+    width: calc(100% - 96px);
+    max-width: 850px;
+  }
+}
+@media (min-width: 64rem) {
+  .craft-nav-width {
+    max-width: 920px;
+  }
+}
+
+.craft-shadow-block {
+  box-shadow:
+    0 50px 40px #00000003,
+    0 50px 40px #00000005,
+    0 20px 40px #0000000d,
+    0 3px 10px #00000014;
+}
+
+.craft-glass-bg {
+  background: var(--craft-navbar-gradient);
+}
+
+.craft-glass-shadow {
+  box-shadow:
+    0 12px 12px 2px #0000001a,
+    0 2px 4px -1px #0000000f;
+}
+
+.craft-glass-shadow-hover:hover {
+  box-shadow:
+    0 20px 25px 4px #0000001a,
+    0 10px 10px -5px #0000000a;
+}
+
+.craft-glass-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(#ffffffa3 40%, #fff0 75% 95%, #ffffffa3 100%);
+  -webkit-mask-image: linear-gradient(#fff 0 0), linear-gradient(#fff 0 0);
+  mask-image: linear-gradient(#fff 0 0), linear-gradient(#fff 0 0);
+  -webkit-mask-clip: content-box, border-box;
+  mask-clip: content-box, border-box;
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  transition: all 0.5s ease-in-out;
+}
+
+.craft-glass-btn-bg {
+  background-image: var(--craft-glass-gradient);
+  background-position: 50% 0;
+  background-size: 300% 300%;
+  transition: background-position 0.5s;
+}
+a:hover .craft-glass-btn-bg,
+button:hover .craft-glass-btn-bg {
+  background-position: 50% 70%;
+}
+
+.craft-social-icon-border {
+  border-radius: 24px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+
+/* Paper shred masks */
+.craft-paper-sheet-mask {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: url("/craft/decorations/paperSheetMask.svg");
+  mask-image: url("/craft/decorations/paperSheetMask.svg");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.craft-paper-blob-square-mask {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: url("/craft/decorations/paperShredBlobSquareMask.svg");
+  mask-image: url("/craft/decorations/paperShredBlobSquareMask.svg");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.craft-paper-ufo-mask {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: url("/craft/decorations/paperShredUfoMask.svg");
+  mask-image: url("/craft/decorations/paperShredUfoMask.svg");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.craft-paper-flat-back-mask {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: url("/craft/decorations/paperShredFlatBottomBackMask.svg");
+  mask-image: url("/craft/decorations/paperShredFlatBottomBackMask.svg");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.craft-paper-flat-front-mask {
+  position: absolute;
+  top: 3%;
+  left: 3%;
+  scale: 0.84;
+  -webkit-mask-image: url("/craft/decorations/paperShredFlatBottomFrontMask.svg");
+  mask-image: url("/craft/decorations/paperShredFlatBottomFrontMask.svg");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.craft-paper-blob-mask {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: url("/craft/decorations/paperShredBlobMask.svg");
+  mask-image: url("/craft/decorations/paperShredBlobMask.svg");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}

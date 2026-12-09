@@ -9,29 +9,27 @@ import {
 } from '@ui-sdk/react/progress'
 import { useId, useLayoutEffect, useRef, useState, type ComponentProps, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from '../lib/cn'
-import { DewLayers, type DewTone } from '../lib/dew'
 import { getThresholdMap, usePrefersReducedMotion } from '../lib/dither'
 
 export type ProgressTone = 'primary' | 'accent' | 'success' | 'warning' | 'danger' | 'info'
 export type ProgressSize = 'xs' | 'sm' | 'md'
 
 const TRACK_SIZE: Record<ProgressSize, string> = { xs: 'h-1.5', sm: 'h-2', md: 'h-2.5' }
-const DEW_TONE: Partial<Record<ProgressTone, DewTone>> = { accent: 'accent', success: 'success', warning: 'warning', danger: 'danger', info: 'info' }
 const INDICATOR_TONE: Record<ProgressTone, string> = {
   primary: 'bg-primary',
   accent: 'bg-accent',
-  success: 'bg-success-ink',
-  warning: 'bg-warning-ink',
+  success: 'bg-success-solid',
+  warning: 'bg-warning-solid',
   danger: 'bg-danger-solid',
-  info: 'bg-info-ink',
+  info: 'bg-info-solid',
 }
 const RING_STROKE_TONE: Record<ProgressTone, string> = {
   primary: 'stroke-primary',
   accent: 'stroke-accent',
-  success: 'stroke-success-ink',
-  warning: 'stroke-warning-ink',
+  success: 'stroke-success-solid',
+  warning: 'stroke-warning-solid',
   danger: 'stroke-danger-solid',
-  info: 'stroke-info-ink',
+  info: 'stroke-info-solid',
 }
 
 const SURGE_MS = 560
@@ -78,7 +76,7 @@ export interface ProgressTrackProps extends Omit<ComponentProps<typeof SdkProgre
   className?: string | undefined
 }
 export function ProgressTrack({ size = 'sm', className, ...props }: ProgressTrackProps) {
-  return <SdkProgressTrack className={cn('poetic-dew-well relative w-full overflow-hidden rounded-full', TRACK_SIZE[size], className)} {...props} />
+  return <SdkProgressTrack className={cn('relative w-full overflow-hidden rounded-full bg-well', TRACK_SIZE[size], className)} {...props} />
 }
 
 export interface ProgressIndicatorProps extends Omit<ComponentProps<typeof SdkProgressIndicator>, 'className'> {
@@ -152,7 +150,6 @@ function ProgressFill({ percent, tone }: { percent: number | null; tone: Progres
     return () => cancelAnimationFrame(rafRef.current)
   }, [percent, reducedMotion])
 
-  const dewTone = DEW_TONE[tone]
   const maskUrl = surging ? `url(#${maskId})` : undefined
 
   return (
@@ -168,13 +165,9 @@ function ProgressFill({ percent, tone }: { percent: number | null; tone: Progres
       <span
         ref={fillRef}
         data-surging={surging ? '' : undefined}
-        data-dew-tone={dewTone}
-        data-flush={dewTone ? '' : undefined}
-        className={cn('absolute inset-0 rounded-full', dewTone ? 'poetic-dew' : INDICATOR_TONE[tone])}
+        className={cn('absolute inset-0 rounded-full', INDICATOR_TONE[tone])}
         style={maskUrl ? { mask: maskUrl, WebkitMask: maskUrl } : undefined}
-      >
-        {dewTone && <DewLayers />}
-      </span>
+      />
     </>
   )
 }
@@ -216,7 +209,7 @@ export function StackedProgressBar({ segments, total, size = 'sm', className, ..
   const sum = total ?? segments.reduce((acc, s) => acc + Math.max(0, s.value), 0)
   const denom = sum > 0 ? sum : 1
   return (
-    <div role="img" className={cn('poetic-dew-well flex w-full gap-0.5 overflow-hidden rounded-full', TRACK_SIZE[size], className)} {...props}>
+    <div role="img" className={cn('flex w-full gap-0.5 overflow-hidden rounded-full bg-well', TRACK_SIZE[size], className)} {...props}>
       {segments.map((seg, i) => {
         const pct = Math.max(0, Math.min(100, (Math.max(0, seg.value) / denom) * 100))
         if (pct <= 0) return null

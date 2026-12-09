@@ -30,7 +30,7 @@ export function Toast({ className, ...props }: ToastProps) {
   return (
     <SdkToast
       className={cn(
-        'flex items-center gap-3 rounded-xl border border-transparent bg-overlay px-3.5 py-2.5 text-[13px] text-ink shadow-overlay data-[type=danger]:border-danger-edge data-[type=danger]:bg-danger-soft data-[type=danger]:text-danger-ink data-[type=danger]:shadow-banner data-[type=error]:border-danger-edge data-[type=error]:bg-danger-soft data-[type=error]:text-danger-ink data-[type=error]:shadow-banner data-[type=info]:border-info-edge data-[type=info]:bg-info-soft data-[type=info]:text-info-ink data-[type=info]:shadow-banner data-[type=success]:border-success-edge data-[type=success]:bg-success-soft data-[type=success]:text-success-ink data-[type=success]:shadow-banner data-[type=warning]:border-warning-edge data-[type=warning]:bg-warning-soft data-[type=warning]:text-warning-ink data-[type=warning]:shadow-banner',
+        'flex items-center gap-3 rounded-xl border border-border bg-overlay px-3.5 py-2.5 text-[13px] text-ink shadow-overlay data-[type=danger]:border-danger-edge data-[type=danger]:bg-danger-soft data-[type=danger]:text-danger-ink data-[type=danger]:shadow-banner data-[type=error]:border-danger-edge data-[type=error]:bg-danger-soft data-[type=error]:text-danger-ink data-[type=error]:shadow-banner data-[type=info]:border-info-edge data-[type=info]:bg-info-soft data-[type=info]:text-info-ink data-[type=info]:shadow-banner data-[type=success]:border-success-edge data-[type=success]:bg-success-soft data-[type=success]:text-success-ink data-[type=success]:shadow-banner data-[type=warning]:border-warning-edge data-[type=warning]:bg-warning-soft data-[type=warning]:text-warning-ink data-[type=warning]:shadow-banner',
         className,
       )}
       {...props}
@@ -50,7 +50,7 @@ export function ToastDescription({ className, ...props }: ToastDescriptionProps)
 
 export interface ToastActionProps extends Omit<ComponentProps<typeof SdkToastAction>, 'className'> { className?: string | undefined }
 export function ToastAction({ className, ...props }: ToastActionProps) {
-  return <SdkToastAction className={cn('poetic-tl-primary inline-flex min-h-7 shrink-0 cursor-pointer items-center justify-center rounded-[8px] px-2.5 text-xs font-medium tracking-[-0.01em] transition-[background-color,scale] duration-150 active:scale-(--poetic-press-scale) motion-reduce:active:scale-100', className)} {...props} />
+  return <SdkToastAction className={cn('inline-flex min-h-7 shrink-0 cursor-pointer items-center justify-center rounded-[7px] bg-primary px-2.5 text-xs font-medium tracking-[-0.01em] text-primary-fg transition-[background-color,scale] duration-150 hover:bg-primary-hover active:scale-(--poetic-press-scale) motion-reduce:active:scale-100', className)} {...props} />
 }
 
 export interface ToastCloseProps extends Omit<ComponentProps<typeof SdkToastClose>, 'className'> { className?: string | undefined }

@@ -21,7 +21,7 @@ export function Input({ className, ...props }: InputProps) {
   return (
     <SdkInput
       className={cn(
-        'poetic-dew-well w-full rounded-[10px] border border-transparent px-3.5 py-2 text-[13.5px] text-ink placeholder:text-ink-subtle transition-[background-color,box-shadow] duration-150 focus:bg-well-focus focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-disabled:cursor-not-allowed data-disabled:opacity-45',
+        'poetic-field w-full rounded-[8px] px-3 py-2 text-[13.5px] placeholder:text-ink-subtle transition-[border-color,background-color] duration-150 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-disabled:cursor-not-allowed data-disabled:opacity-45',
         className,
       )}
       {...props}
@@ -37,7 +37,7 @@ export function InputGroup({ className, ...props }: InputGroupProps) {
   return (
     <SdkInputGroup
       className={cn(
-        'poetic-dew-well relative flex w-full items-center rounded-[10px] border border-transparent transition-[background-color,box-shadow] duration-150 focus-within:bg-well-focus has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-focus data-disabled:opacity-45',
+        'poetic-field relative flex w-full items-center rounded-[8px] transition-[border-color,background-color] duration-150 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-focus data-disabled:opacity-45',
         className,
       )}
       {...props}

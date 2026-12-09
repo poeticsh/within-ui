@@ -14,6 +14,8 @@ const clientBuild = await Bun.build({
     join(ROOT, 'src/tree.ts'),
     join(ROOT, 'src/icons.ts'),
     join(ROOT, 'src/lib/dither/index.ts'),
+    join(ROOT, 'src/glass.ts'),
+    join(ROOT, 'src/blocks.ts'),
   ],
   outdir: DIST,
   root: join(ROOT, 'src'),

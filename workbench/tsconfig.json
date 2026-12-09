@@ -8,6 +8,8 @@
       "@poetic/ui/charts": ["../src/charts.ts"],
       "@poetic/ui/tree": ["../src/tree.ts"],
       "@poetic/ui/dither": ["../src/lib/dither/index.ts"],
+      "@poetic/ui/glass": ["../src/glass.ts"],
+      "@poetic/ui/blocks": ["../src/blocks.ts"],
       "@poetic/ui/icons": ["../src/icons.ts"],
       "@poetic/ui/agent": ["../src/agent.ts"]
     }

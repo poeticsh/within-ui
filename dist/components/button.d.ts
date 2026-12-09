@@ -11,5 +11,5 @@ export interface ButtonProps extends Omit<SdkButtonProps, 'className'> {
     staticPress?: boolean | undefined;
     className?: string | undefined;
 }
-export declare function Button({ variant, size, material, staticPress, className, children, ...props }: ButtonProps): import("react").JSX.Element;
+export declare function Button({ variant, size, material: _material, staticPress, className, children, ...props }: ButtonProps): import("react").JSX.Element;
 export {};

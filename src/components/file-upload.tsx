@@ -39,7 +39,7 @@ export function FileUploadTrigger({ className, ...props }: FileUploadTriggerProp
   return (
     <SdkFileInputTrigger
       className={cn(
-        'poetic-tl-secondary inline-flex min-h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] px-3 text-[13px] font-medium tracking-[-0.01em] transition-[box-shadow,background-color,scale] duration-150 ease-out select-none enabled:active:scale-(--poetic-press-scale) enabled:active:duration-100 motion-reduce:active:scale-100 data-disabled:cursor-not-allowed data-disabled:opacity-45',
+        'poetic-control inline-flex min-h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[8px] px-3 text-[13px] font-medium tracking-[-0.01em] transition-[border-color,background-color,scale] duration-150 ease-out select-none enabled:active:scale-(--poetic-press-scale) enabled:active:duration-100 motion-reduce:active:scale-100 data-disabled:cursor-not-allowed data-disabled:opacity-45',
         className,
       )}
       {...props}
@@ -54,7 +54,7 @@ export function FileUploadList({ className, ...props }: FileUploadListProps) {
 
 export interface FileUploadItemProps extends Omit<ComponentProps<typeof SdkFileInputItem>, 'className'> { className?: string | undefined }
 export function FileUploadItem({ className, ...props }: FileUploadItemProps) {
-  return <SdkFileInputItem className={cn('flex items-center justify-between gap-2.5 rounded-lg border border-transparent bg-surface px-3 py-2 text-[13px] text-ink shadow-control', className)} {...props} />
+  return <SdkFileInputItem className={cn('flex items-center justify-between gap-2.5 rounded-lg border border-border bg-surface px-3 py-2 text-[13px] text-ink', className)} {...props} />
 }
 
 export interface FileUploadItemRemoveProps extends Omit<ComponentProps<typeof SdkFileInputItemRemove>, 'className'> { className?: string | undefined }

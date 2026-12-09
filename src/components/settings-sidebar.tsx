@@ -27,7 +27,7 @@ export function SettingsSidebarNav({
     <div className={cn('w-56 shrink-0', className)} {...props}>
       <TabsList
         aria-label={ariaLabel}
-        className="w-full data-[orientation=vertical]:rounded-[18px] data-[orientation=vertical]:bg-well/65 data-[orientation=vertical]:p-2 data-[orientation=vertical]:shadow-[inset_0_0_0_0.5px_var(--poetic-border)]"
+        className="w-full data-[orientation=vertical]:rounded-[14px] data-[orientation=vertical]:border data-[orientation=vertical]:border-border data-[orientation=vertical]:bg-well/65 data-[orientation=vertical]:p-1.5"
       >
         {children}
       </TabsList>

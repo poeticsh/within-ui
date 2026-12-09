@@ -26,7 +26,7 @@ export function Textarea({
     <SdkTextarea
       spellCheck={spellCheck ?? (resolvedVariant === 'code' ? false : undefined)}
       className={cn(
-        'poetic-dew-well w-full rounded-[10px] border border-transparent px-3.5 py-2.5 text-[13.5px] leading-[1.48] text-ink placeholder:text-ink-subtle transition-[background-color,box-shadow] duration-150 focus:bg-well-focus focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-invalid:shadow-[inset_0_0_0_1px_var(--poetic-danger-ink)] data-disabled:cursor-not-allowed data-disabled:opacity-45',
+        'poetic-field w-full rounded-[8px] px-3 py-2.5 text-[13.5px] leading-[1.48] placeholder:text-ink-subtle transition-[border-color,background-color] duration-150 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-invalid:border-danger-solid data-disabled:cursor-not-allowed data-disabled:opacity-45',
         isMono && 'font-mono text-[12.5px] leading-[1.55] tabular-nums',
         resolvedVariant === 'code' && 'bg-surface-subtle tracking-[-0.01em]',
         className,

@@ -1,17 +1,17 @@
 import type { HTMLAttributes } from 'react'
 import { cn } from '../lib/cn'
-import { DewLayers, type DewTone } from '../lib/dew'
 
 export type BadgeTone = 'neutral' | 'inverted' | 'success' | 'warning' | 'danger' | 'info' | 'accent'
 export type BadgeSize = 'xs' | 'sm'
 
-const DEW_TONE: Partial<Record<BadgeTone, DewTone>> = {
-  neutral: 'white',
-  success: 'success',
-  warning: 'warning',
-  danger: 'danger',
-  info: 'info',
-  accent: 'accent',
+const TONE_CLASSES: Record<BadgeTone, string> = {
+  neutral: 'border-border bg-well text-ink-muted',
+  inverted: 'border-transparent bg-primary-fg/18 text-primary-fg',
+  accent: 'border-accent-edge/70 bg-accent-soft text-accent-ink',
+  success: 'border-success-edge/70 bg-success-soft text-success-ink',
+  warning: 'border-warning-edge/70 bg-warning-soft text-warning-ink',
+  danger: 'border-danger-edge/70 bg-danger-soft text-danger-ink',
+  info: 'border-info-edge/70 bg-info-soft text-info-ink',
 }
 
 const SIZE_CLASSES: Record<BadgeSize, string> = {
@@ -33,38 +33,19 @@ export function Badge({
   children,
   ...props
 }: BadgeProps) {
-  const dewTone = DEW_TONE[tone]
-
-  if (!dewTone) {
-    return (
-      <span
-        className={cn(
-          'inline-flex items-center gap-1 rounded-full bg-primary-fg/18 font-semibold leading-none whitespace-nowrap text-primary-fg',
-          SIZE_CLASSES[size],
-          mono ? 'font-mono font-medium tabular-nums' : 'poetic-playful',
-          className,
-        )}
-        {...props}
-      >
-        {children}
-      </span>
-    )
-  }
-
   return (
     <span
-      data-dew-tone={dewTone}
+      data-tone={tone}
       className={cn(
-        'poetic-dew inline-flex items-center gap-1 rounded-full font-semibold leading-none whitespace-nowrap [--poetic-dew-drop:transparent] [--poetic-dew-gloss-inset:1px_4px_50%_4px]',
-        tone === 'neutral' && '[--poetic-dew-ink:var(--poetic-ink-muted)]',
+        'inline-flex items-center gap-1 rounded-full border font-medium leading-none whitespace-nowrap',
+        TONE_CLASSES[tone],
         SIZE_CLASSES[size],
-        mono ? 'font-mono font-medium tabular-nums' : 'poetic-playful',
+        mono && 'font-mono tabular-nums',
         className,
       )}
       {...props}
     >
-      <DewLayers />
-      <span className="poetic-dew-ink">{children}</span>
+      {children}
     </span>
   )
 }

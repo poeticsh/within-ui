@@ -9,10 +9,18 @@ import {
 } from '@ui-sdk/react/checkbox'
 import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '../lib/cn'
-import { DewLayers, type DewTone } from '../lib/dew'
+import type { DewTone } from '../lib/dew'
 
 export { createCheckboxController, createCheckboxGroupController }
 export type CheckboxTone = Exclude<DewTone, 'white'>
+
+const FILL_TONE: Record<CheckboxTone, string> = {
+  accent: 'bg-accent text-accent-fg',
+  success: 'bg-success-solid text-success-fg',
+  info: 'bg-info-solid text-info-fg',
+  danger: 'bg-danger-solid text-danger-fg',
+  warning: 'bg-warning-solid text-warning-fg',
+}
 
 export interface CheckboxProps extends Omit<ComponentProps<typeof SdkCheckbox>, 'className' | 'children'> {
   tone?: CheckboxTone | undefined
@@ -22,15 +30,12 @@ export interface CheckboxProps extends Omit<ComponentProps<typeof SdkCheckbox>, 
 export function Checkbox({ tone = 'accent', className, children, ...props }: CheckboxProps) {
   return (
     <SdkCheckbox
-      data-dew-tone="white"
-      data-dew-interactive=""
       className={cn(
-        'poetic-dew group relative inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[6px] transition-[scale,opacity] duration-150 ease-out will-change-[scale] select-none [--poetic-dew-drop:light-dark(oklch(0.2_0.03_265/0.14),oklch(0_0_0/0.65))] enabled:active:scale-[0.94] enabled:active:duration-100 motion-reduce:active:scale-100 data-disabled:cursor-not-allowed data-disabled:opacity-45',
+        'group relative inline-flex h-[18px] w-[18px] shrink-0 cursor-pointer items-center justify-center rounded-[5px] border border-border-strong bg-surface transition-[border-color,scale,opacity] duration-150 ease-out will-change-[scale] select-none hover:border-ink/45 data-checked:border-transparent data-indeterminate:border-transparent enabled:active:scale-[0.94] enabled:active:duration-100 motion-reduce:active:scale-100 data-disabled:cursor-not-allowed data-disabled:opacity-45',
         className,
       )}
       {...props}
     >
-      <DewLayers />
       {children ?? <CheckboxIndicator tone={tone} />}
     </SdkCheckbox>
   )
@@ -45,23 +50,16 @@ export function CheckboxIndicator({ tone = 'accent', className, children, ...pro
   return (
     <SdkCheckboxIndicator
       keepMounted
-      data-dew-tone={tone}
-      data-flush=""
-      className={cn('poetic-dew poetic-checkbox-fill absolute inset-0 inline-flex items-center justify-center rounded-[inherit] [--poetic-dew-gloss-inset:1px_3px_52%_3px]', className)}
+      className={cn('poetic-checkbox-fill absolute -inset-px inline-flex items-center justify-center rounded-[inherit]', FILL_TONE[tone], className)}
       {...props}
     >
-      {({ indeterminate }) => (
-        <>
-          <DewLayers />
-          <span className="poetic-dew-ink">
-            {children ?? (
-              <svg viewBox="0 0 12 12" fill="none" className="h-3 w-3" aria-hidden="true">
-                <path className="poetic-check-stroke" d={indeterminate ? 'M2.5 6h7' : 'M2.5 6.3 4.9 8.7 9.5 3.5'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            )}
-          </span>
-        </>
-      )}
+      {({ indeterminate }) =>
+        children ?? (
+          <svg viewBox="0 0 12 12" fill="none" className="h-3 w-3" aria-hidden="true">
+            <path className="poetic-check-stroke" d={indeterminate ? 'M2.5 6h7' : 'M2.5 6.3 4.9 8.7 9.5 3.5'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        )
+      }
     </SdkCheckboxIndicator>
   )
 }

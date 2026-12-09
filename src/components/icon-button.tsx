@@ -7,10 +7,10 @@ export type IconButtonSize = ButtonSize
 export type IconButtonShape = 'square' | 'round'
 
 const ICON_SIZE_CLASSES: Record<IconButtonSize, string> = {
-  xs: 'h-7 w-7 min-h-0 rounded-[8px] p-0',
-  sm: 'h-8 w-8 min-h-0 rounded-[10px] p-0',
-  md: 'h-9 w-9 min-h-0 rounded-[11px] p-0',
-  lg: 'h-10 w-10 min-h-0 rounded-[12px] p-0',
+  xs: 'h-7 w-7 min-h-0 rounded-[7px] p-0',
+  sm: 'h-8 w-8 min-h-0 rounded-[8px] p-0',
+  md: 'h-9 w-9 min-h-0 rounded-[9px] p-0',
+  lg: 'h-10 w-10 min-h-0 rounded-[10px] p-0',
 }
 
 export interface IconButtonProps extends Omit<ButtonProps, 'size' | 'variant'> {

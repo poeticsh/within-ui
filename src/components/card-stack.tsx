@@ -56,8 +56,8 @@ export function LayeredCard({
       }
       onDragEnd={isDraggable ? (e) => { e.currentTarget.removeAttribute('data-dragging'); onDragPayloadEnd?.() } : undefined}
       className={cn(
-        'group flex flex-col overflow-hidden rounded-xl border border-transparent bg-surface text-left shadow-card transition-[box-shadow,transform,opacity] duration-200 ease-(--poetic-ease) data-dragging:opacity-55',
-        interactive && 'cursor-pointer hover:shadow-card-hover',
+        'group flex flex-col overflow-hidden rounded-xl border border-border bg-surface text-left transition-[border-color,transform,opacity] duration-150 ease-(--poetic-ease) data-dragging:opacity-55',
+        interactive && 'cursor-pointer hover:border-border-strong',
         isDraggable && 'cursor-grab active:cursor-grabbing',
         className,
       )}
@@ -66,7 +66,7 @@ export function LayeredCard({
       <div className={cn('relative h-40 w-full overflow-hidden bg-well/65', stageClassName)} style={stageBackground ? { background: stageBackground } : undefined}>
         {layers >= 3 && <div aria-hidden="true" className="pointer-events-none absolute inset-x-7 top-1.5 bottom-0 rounded-t-[10px] border border-b-0 border-border bg-surface-subtle opacity-70 transition-transform duration-200 ease-(--poetic-ease) group-hover:-translate-y-0.5 motion-reduce:transition-none" />}
         {layers >= 2 && <div aria-hidden="true" className="pointer-events-none absolute top-2.5 right-3.5 left-6 bottom-0 rounded-t-[10px] border border-b-0 border-border bg-surface-subtle transition-transform duration-200 ease-(--poetic-ease) group-hover:-translate-y-0.5 motion-reduce:transition-none" />}
-        <div className={cn('absolute top-4 right-5 left-3.5 bottom-0 flex flex-col overflow-hidden rounded-t-[10px] border border-b-0 border-border bg-surface-raised p-3 shadow-control transition-transform duration-200 ease-(--poetic-ease) group-hover:-translate-y-1 motion-reduce:transition-none', sheetClassName)}>
+        <div className={cn('absolute top-4 right-5 left-3.5 bottom-0 flex flex-col overflow-hidden rounded-t-[10px] border border-b-0 border-border bg-surface-raised p-3 transition-transform duration-200 ease-(--poetic-ease) group-hover:-translate-y-1 motion-reduce:transition-none', sheetClassName)}>
           {children}
         </div>
       </div>
@@ -244,8 +244,8 @@ export function CardStack<T>({
               ...(isTop ? { touchAction: 'none', WebkitUserSelect: 'none', userSelect: 'none' } : {}),
             }}
             className={cn(
-              'absolute inset-0 rounded-2xl border border-transparent bg-surface p-4 text-ink shadow-card outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
-              isTop && 'cursor-grab bg-surface-raised shadow-card-hover active:cursor-grabbing',
+              'absolute inset-0 rounded-2xl border border-border bg-surface p-4 text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
+              isTop && 'cursor-grab bg-surface-raised active:cursor-grabbing',
               isTop && dragging && 'shadow-overlay',
               !dragging && 'transition-[transform,opacity,box-shadow] duration-260 ease-(--poetic-ease) motion-reduce:transition-none',
               cardClassName,

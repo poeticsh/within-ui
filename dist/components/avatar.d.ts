@@ -1,6 +1,6 @@
 import { Avatar as SdkAvatar, AvatarFallback as SdkAvatarFallback, AvatarImage as SdkAvatarImage } from '@ui-sdk/react/avatar';
 import type { ComponentProps, ReactNode } from 'react';
-import { type DewTone } from '../lib/dew';
+import type { DewTone } from '../lib/dew';
 export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg';
 export declare function avatarInitials(name?: string | undefined): string;
 export declare function avatarToneClass(seed?: string | undefined): string;

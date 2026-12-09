@@ -1,2 +1,14 @@
-@import "../src/styles/tokens.css";
 @import "tailwindcss";
+@source "../src";
+@import "../src/styles/tokens.css";
+
+/* Real wildflower meadow photo from the Poetic Figma file (keeps tokens.css gradient as package fallback) */
+.poetic-bokeh-meadow {
+  background-color: #263111;
+  background-image:
+    linear-gradient(180deg, rgba(16, 22, 8, 0.22) 0%, rgba(16, 22, 8, 0.12) 50%, rgba(16, 22, 8, 0.34) 100%),
+    url("/brand/poetic-meadow.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}

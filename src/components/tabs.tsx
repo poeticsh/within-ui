@@ -10,7 +10,6 @@ import {
 } from '@ui-sdk/react/tabs'
 import { useCallback, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '../lib/cn'
-import { DewLayers } from '../lib/dew'
 
 export { createTabsController }
 
@@ -69,7 +68,7 @@ export function TabsList({ className, children, ref: fwdRef, onPointerOver, onPo
       onFocus={(e) => { moveHoverTo(e.target); onFocus?.(e) }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hideHover(); onBlur?.(e) }}
       className={cn(
-        'poetic-dew-well inline-flex flex-wrap items-center gap-0.5 rounded-[12px] p-[3px] data-[orientation=vertical]:flex data-[orientation=vertical]:flex-col data-[orientation=vertical]:flex-nowrap data-[orientation=vertical]:items-stretch data-[orientation=vertical]:gap-0.5 data-[orientation=vertical]:rounded-none data-[orientation=vertical]:bg-transparent data-[orientation=vertical]:p-0 data-[orientation=vertical]:shadow-none',
+        'inline-flex flex-wrap items-center gap-0.5 rounded-[10px] border border-border/70 bg-well p-[3px] data-[orientation=vertical]:flex data-[orientation=vertical]:flex-col data-[orientation=vertical]:flex-nowrap data-[orientation=vertical]:items-stretch data-[orientation=vertical]:gap-0.5 data-[orientation=vertical]:rounded-none data-[orientation=vertical]:border-0 data-[orientation=vertical]:bg-transparent data-[orientation=vertical]:p-0',
         className,
       )}
       {...props}
@@ -79,7 +78,7 @@ export function TabsList({ className, children, ref: fwdRef, onPointerOver, onPo
         data-tabs-hover-pill=""
         data-visible={rect.visible ? '' : undefined}
         data-instant={rect.instant ? '' : undefined}
-        className="poetic-tabs-hover-pill pointer-events-none absolute inset-x-0 top-0 z-[-2] rounded-[10px] bg-well/55"
+        className="poetic-tabs-hover-pill pointer-events-none absolute inset-x-0 top-0 z-[-2] rounded-[8px] bg-well/65"
         style={{ transform: `translateY(${rect.top}px)`, height: `${rect.height}px`, opacity: rect.visible ? 1 : 0 }}
       />
       {children}
@@ -91,9 +90,7 @@ export function TabsList({ className, children, ref: fwdRef, onPointerOver, onPo
 export interface TabsIndicatorProps extends Omit<ComponentProps<typeof SdkTabsIndicator>, 'className'> { className?: string | undefined }
 export function TabsIndicator({ className, ...props }: TabsIndicatorProps) {
   return (
-    <SdkTabsIndicator data-dew-tone="white" className={cn('poetic-dew rounded-[9px] [--poetic-dew-drop:light-dark(oklch(0.2_0.03_265/0.12),oklch(0_0_0/0.65))] data-[orientation=vertical]:rounded-[10px]', className)} {...props}>
-      <DewLayers />
-    </SdkTabsIndicator>
+    <SdkTabsIndicator className={cn('rounded-[7px] bg-surface-raised shadow-thumb data-[orientation=vertical]:rounded-[8px]', className)} {...props} />
   )
 }
 
@@ -101,7 +98,7 @@ export interface TabsTabProps extends Omit<ComponentProps<typeof SdkTabsTab>, 'c
 export function TabsTab({ className, ...props }: TabsTabProps) {
   return (
     <SdkTabsTab
-      className={cn('group inline-flex min-h-8 cursor-pointer items-center gap-2 rounded-[9px] px-3 text-[13px] font-medium tracking-[-0.01em] text-ink-muted transition-colors duration-150 select-none hover:text-ink data-selected:text-ink data-[orientation=vertical]:w-full data-[orientation=vertical]:justify-start data-[orientation=vertical]:rounded-[10px] data-[orientation=vertical]:px-2.5 data-disabled:cursor-not-allowed data-disabled:opacity-45', className)}
+      className={cn('group inline-flex min-h-8 cursor-pointer items-center gap-2 rounded-[7px] px-3 text-[13px] font-medium tracking-[-0.01em] text-ink-muted transition-colors duration-150 select-none hover:text-ink data-selected:text-ink data-[orientation=vertical]:w-full data-[orientation=vertical]:justify-start data-[orientation=vertical]:rounded-[8px] data-[orientation=vertical]:px-2.5 data-disabled:cursor-not-allowed data-disabled:opacity-45', className)}
       {...props}
     />
   )

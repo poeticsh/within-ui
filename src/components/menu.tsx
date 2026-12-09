@@ -65,14 +65,14 @@ export function MenuRadioGroup<T extends string = string>({ value, defaultValue,
 }
 
 const ITEM_BASE =
-  'group relative flex w-full cursor-pointer items-center gap-2 rounded-[9px] px-2.5 py-1.5 text-left text-[13.5px] font-medium tracking-[-0.01em] text-ink outline-none transition-colors duration-100 select-none data-highlighted:text-ink data-disabled:cursor-not-allowed data-disabled:opacity-40'
+  'group relative flex w-full cursor-pointer items-center gap-2 rounded-[8px] px-2.5 py-1.5 text-left text-[13.5px] font-medium tracking-[-0.01em] text-ink outline-none transition-colors duration-100 select-none data-highlighted:text-ink data-disabled:cursor-not-allowed data-disabled:opacity-40'
 const CONTENT_CLS =
-  'isolate z-50 max-h-(--available-height) min-w-44 overscroll-contain overflow-y-auto rounded-[14px] border border-transparent bg-overlay/97 p-[5px] text-ink shadow-overlay backdrop-blur-md backdrop-saturate-150 outline-none'
+  'isolate z-50 max-h-(--available-height) min-w-44 overscroll-contain overflow-y-auto rounded-[12px] border border-border bg-overlay p-[4px] text-ink shadow-overlay outline-none'
 
 function withPill<S>(children: ReactNode | ((state: S) => ReactNode)) {
   return typeof children === 'function'
-    ? (state: S) => <><HighlightPill className="rounded-[9px]" />{children(state)}</>
-    : <><HighlightPill className="rounded-[9px]" />{children}</>
+    ? (state: S) => <><HighlightPill className="rounded-[8px]" />{children(state)}</>
+    : <><HighlightPill className="rounded-[8px]" />{children}</>
 }
 
 export interface MenuContentProps extends Omit<ComponentProps<typeof SdkMenuContent>, 'className'> { className?: string | undefined }

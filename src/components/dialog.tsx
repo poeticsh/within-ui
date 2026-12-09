@@ -28,7 +28,7 @@ export interface DialogBackdropProps
 export function DialogBackdrop({ className, ...props }: DialogBackdropProps) {
   return (
     <SdkDialogBackdrop
-      className={cn('fixed inset-0 bg-backdrop backdrop-blur-[2px]', className)}
+      className={cn('fixed inset-0 bg-backdrop backdrop-blur-[8px]', className)}
       {...props}
     />
   )
@@ -43,7 +43,7 @@ export function DialogContent({ className, ...props }: DialogContentProps) {
   return (
     <SdkDialogContent
       className={cn(
-        'fixed top-1/2 left-1/2 max-h-[85vh] w-[min(92vw,32rem)] -translate-x-1/2 -translate-y-1/2 overscroll-contain overflow-y-auto rounded-[20px] border-0 bg-overlay p-5 text-ink shadow-overlay',
+        'fixed top-1/2 left-1/2 max-h-[85vh] w-[min(92vw,32rem)] -translate-x-1/2 -translate-y-1/2 overscroll-contain overflow-y-auto rounded-[22px] border border-border bg-overlay p-7 text-ink shadow-overlay',
         className,
       )}
       {...props}

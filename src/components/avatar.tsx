@@ -7,7 +7,7 @@ import {
 } from '@ui-sdk/react/avatar'
 import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '../lib/cn'
-import { DewLayers, type DewTone } from '../lib/dew'
+import type { DewTone } from '../lib/dew'
 
 export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg'
 
@@ -18,12 +18,21 @@ const AVATAR_SIZES: Record<AvatarSize, string> = {
   lg: 'h-12 w-12 text-base',
 }
 
+const TONE_CLASSES: Record<DewTone, string> = {
+  white: 'bg-well text-ink',
+  accent: 'bg-accent-soft text-accent-ink',
+  info: 'bg-info-soft text-info-ink',
+  success: 'bg-success-soft text-success-ink',
+  warning: 'bg-warning-soft text-warning-ink',
+  danger: 'bg-danger-soft text-danger-ink',
+}
+
 const DETERMINISTIC_TONES = [
-  'bg-well text-ink',
-  'bg-info-soft text-info-ink',
-  'bg-success-soft text-success-ink',
-  'bg-warning-soft text-warning-ink',
-  'bg-danger-soft text-danger-ink',
+  TONE_CLASSES.white,
+  TONE_CLASSES.info,
+  TONE_CLASSES.success,
+  TONE_CLASSES.warning,
+  TONE_CLASSES.danger,
 ] as const
 
 const DETERMINISTIC_DEW_TONES: readonly DewTone[] = [
@@ -88,19 +97,19 @@ export function Avatar({
 
   return (
     <SdkAvatar
-      data-dew-tone={resolvedTone}
+      data-tone={resolvedTone}
       className={cn(
-        'poetic-dew relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full select-none [--poetic-dew-drop:transparent]',
+        'relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-border/60 select-none',
+        TONE_CLASSES[resolvedTone],
         AVATAR_SIZES[size],
         className,
       )}
       {...props}
     >
-      <DewLayers />
       {children ?? (
         <>
           {src && <AvatarImage src={src} alt={label} />}
-          <AvatarFallback className="poetic-dew-ink bg-transparent text-inherit">
+          <AvatarFallback className="bg-transparent text-inherit">
             <span aria-hidden="true">{resolvedInitials}</span>
             {label && <span className="sr-only">{label}</span>}
           </AvatarFallback>

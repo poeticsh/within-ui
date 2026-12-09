@@ -27,6 +27,7 @@ export const GROUPS = [
   'Data Display',
   'Feedback & Status',
   'Workspace & Drag-and-Drop',
+  'Blocks',
 ]
 
 const metas = import.meta.glob<DemoMeta>('./demos/*/meta.ts', { eager: true, import: 'default' })

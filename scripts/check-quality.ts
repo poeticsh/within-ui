@@ -53,12 +53,15 @@ const ENTRY_FILES = [
   'src/agent.ts',
   'src/icons.ts',
   'src/lib/dither/index.ts',
+  'src/glass.ts',
+  'src/blocks.ts',
 ]
 const entryContents = ENTRY_FILES.map((p) => readFileSync(join(ROOT, p), 'utf8')).join('\n')
 const allContents = new Map(files.map((f) => [f, readFileSync(f, 'utf8')]))
 for (const f of prodFiles) {
   const rel = relative(ROOT, f)
   if (ENTRY_FILES.includes(rel)) continue
+  if (rel.startsWith('src/lib/glass/')) continue
   const src = allContents.get(f)!
   for (const m of src.matchAll(/^export\s+(?:async\s+)?(?:function|const|class)\s+([A-Za-z0-9_$]+)/gm)) {
     const sym = m[1]!
@@ -80,7 +83,7 @@ for (const dep of Object.keys(pkg.dependencies ?? {})) {
   }
 }
 const rootIndex = readFileSync(join(ROOT, 'src/index.ts'), 'utf8')
-for (const banned of ['rich-editor', 'bar-chart', 'heatmap', 'cartesian-chart', 'sortable-tree', 'tide-field']) {
+for (const banned of ['rich-editor', 'bar-chart', 'heatmap', 'cartesian-chart', 'sortable-tree', 'tide-field', 'lib/glass']) {
   if (rootIndex.includes(banned)) {
     errors.push(`Core entrypoint src/index.ts must not re-export heavy subpath "${banned}"`)
   }

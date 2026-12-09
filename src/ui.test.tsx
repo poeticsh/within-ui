@@ -1412,20 +1412,21 @@ describe('@poetic/ui', () => {
       </div>,
     )
 
-    expect(container.querySelector('[data-slot="toolbar-handle"]')?.className).toContain('poetic-tl-handle')
+    expect(container.querySelector('[data-slot="toolbar-handle"]')?.className).toContain('poetic-bar-handle')
     const toolbar = screen.getByRole('toolbar', { name: 'Studio dock' })
     expect(toolbar.className).toContain('rounded-s-[16px]')
     expect(toolbar.className).toContain('rounded-e-[24px]')
-    expect(screen.getByRole('button', { name: 'Draw' }).className).toContain('poetic-tl-selected')
-    expect(container.querySelector('.poetic-tl-divider-dashed')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Draw' }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: 'Draw' }).hasAttribute('data-selected')).toBe(true)
+    expect(container.querySelector('.poetic-divider-dashed')).toBeTruthy()
 
     const action = screen.getByRole('button', { name: 'Record' })
-    expect(action.className).toContain('poetic-tl-well')
+    expect(action.className).toContain('rounded-full')
     await user.click(action)
     expect(committed).toBe(1)
   })
 
-  test('Dew controls render 5-layer beads, StatBar renders flush metrics with Flow, and EmptyState has no dashed border', () => {
+  test('2D controls render flat surfaces without decorative bead layers, StatBar renders flush metrics with Flow, and EmptyState has no dashed border', () => {
     const { container } = render(
       <div>
         <Button variant="accent">Ship</Button>
@@ -1443,11 +1444,11 @@ describe('@poetic/ui', () => {
     )
 
     const ship = screen.getByRole('button', { name: 'Ship' })
-    expect(ship.getAttribute('data-dew-tone')).toBe('accent')
-    expect(ship.querySelectorAll('.poetic-dew-l').length).toBe(4)
+    expect(ship.className).toContain('bg-accent')
+    expect(ship.querySelectorAll('.poetic-dew-l').length).toBe(0)
 
     const primary = screen.getByRole('button', { name: 'Primary' })
-    expect(primary.className).toContain('poetic-tl-primary')
+    expect(primary.className).toContain('bg-primary')
 
     const empty = screen.getByText('Start your first deck')
     expect(empty.className).not.toContain('border-dashed')
@@ -1456,7 +1457,7 @@ describe('@poetic/ui', () => {
     expect(screen.getByText('-62%')).toBeTruthy()
     expect(screen.getByText('This week against last week')).toBeTruthy()
     expect(screen.getByText('418')).toBeTruthy()
-    expect(container.querySelectorAll('.poetic-dew-face').length).toBeGreaterThan(2)
+    expect(container.querySelectorAll('.poetic-dew-face').length).toBe(0)
   })
 
   test('ProgressBar surges with a single SVG Bayer mask, StatusBanner uses Poetic banner motion without dither, and ToastRegion stacks and expands on hover', async () => {
@@ -1502,5 +1503,48 @@ describe('@poetic/ui', () => {
     act(() => {
       toaster.dismiss()
     })
+  })
+
+  test('Glass subpath renders static refractive Glass and asChild host with cursor interaction disabled', async () => {
+    const { DEFAULT_GLASS_OPTICS, Glass, GlassLayer } = await import('./glass')
+    const user = userEvent.setup()
+    let clicks = 0
+
+    expect(DEFAULT_GLASS_OPTICS.cursorLight).toBe(false)
+    expect(DEFAULT_GLASS_OPTICS.pointerLight).toBe(false)
+    expect(DEFAULT_GLASS_OPTICS.bendMode).toBe('bezel')
+
+    render(
+      <div>
+        <Glass className="rounded-[14px] px-4 py-2">
+          <span>Make it yours</span>
+        </Glass>
+        <Glass asChild>
+          <button
+            type="button"
+            onClick={() => {
+              clicks += 1
+            }}
+          >
+            A colour per space
+          </button>
+        </Glass>
+        <div data-glass-host="">
+          <GlassLayer blur={8} tint={0.18} />
+          <span>Raw layer</span>
+        </div>
+      </div>,
+    )
+
+    const pill = screen.getByText('Make it yours').closest('[data-glass-host]')
+    expect(pill).toBeTruthy()
+    expect(pill?.querySelector('canvas')).toBeTruthy()
+
+    const button = screen.getByRole('button', { name: 'A colour per space' })
+    expect(button.hasAttribute('data-glass-host')).toBe(true)
+    await user.click(button)
+    expect(clicks).toBe(1)
+
+    expect(screen.getByText('Raw layer')).toBeTruthy()
   })
 })

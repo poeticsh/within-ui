@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { SECOND_HUE_OFFSET, seedChromaLimits } from '../lib/seed'
+import { normalizePaletteSeed, type PoeticPaletteSeed, SECOND_HUE_OFFSET, seedChromaLimits } from '../lib/seed'
 import { SegmentedControl, SegmentedControlItem } from './segmented-control'
 
 export type PoeticTheme = 'paper' | 'ink'
@@ -54,24 +54,57 @@ export function applyPoeticThemePreference(pref: PoeticThemePreference) {
 
 export const applyPoeticTheme = (theme: PoeticTheme) => applyPoeticThemePreference(theme)
 
-const HUE_PROPS = ['--poetic-hue-accent', '--poetic-hue-ink', '--poetic-hue-stock'] as const
+const SEED_PROPS = [
+  '--poetic-hue-accent',
+  '--poetic-hue-accent-2',
+  '--poetic-hue-ink',
+  '--poetic-hue-stock',
+  '--poetic-seed-chroma',
+  '--poetic-accent-scale',
+  '--poetic-surface-tint',
+] as const
 const LIMIT_PROPS = Object.keys(seedChromaLimits(0, 'srgb'))
 const wrapHue = (h: number) => ((h % 360) + 360) % 360
 
-export interface PoeticSeed { hue: number; hue2: number; chroma: number }
+export interface PoeticSeed {
+  hue: number
+  hue2: number
+  chroma: number
+  stockHue?: number
+  inkHue?: number
+  accentChroma?: number
+  surfaceTint?: number
+}
+
+function toPaletteSeed(seed: PoeticSeed): PoeticPaletteSeed {
+  return normalizePaletteSeed({
+    accentHue: seed.hue,
+    accent2Hue: seed.hue2,
+    stockHue: seed.stockHue ?? seed.hue,
+    inkHue: seed.inkHue ?? seed.hue,
+    chroma: seed.chroma,
+    accentChroma: seed.accentChroma ?? 1,
+    surfaceTint: seed.surfaceTint ?? 1,
+  })
+}
 
 function paintSeed(seed: PoeticSeed | null) {
   const root = document.documentElement, { style } = root
   root.toggleAttribute('data-poetic-seed', seed !== null)
   if (!seed) {
-    for (const p of [...HUE_PROPS, '--poetic-hue-accent-2', '--poetic-seed-chroma', ...LIMIT_PROPS]) style.removeProperty(p)
+    for (const p of [...SEED_PROPS, ...LIMIT_PROPS]) style.removeProperty(p)
     return
   }
-  for (const p of HUE_PROPS) style.setProperty(p, String(seed.hue))
-  style.setProperty('--poetic-hue-accent-2', String(seed.hue2))
-  style.setProperty('--poetic-seed-chroma', String(seed.chroma))
+  const pal = toPaletteSeed(seed)
+  style.setProperty('--poetic-hue-accent', String(pal.accentHue))
+  style.setProperty('--poetic-hue-accent-2', String(pal.accent2Hue))
+  style.setProperty('--poetic-hue-ink', String(pal.inkHue))
+  style.setProperty('--poetic-hue-stock', String(pal.stockHue))
+  style.setProperty('--poetic-seed-chroma', String(pal.chroma))
+  style.setProperty('--poetic-accent-scale', String(Math.round(pal.chroma * pal.accentChroma * 1000) / 1000))
+  style.setProperty('--poetic-surface-tint', String(Math.round(pal.chroma * pal.surfaceTint * 1000) / 1000))
   const gamut = window.matchMedia?.('(color-gamut: p3)').matches ? 'p3' : 'srgb'
-  for (const [p, max] of Object.entries(seedChromaLimits(seed.hue, gamut, seed.hue2))) style.setProperty(p, String(max))
+  for (const [p, max] of Object.entries(seedChromaLimits(pal.accentHue, gamut, pal.accent2Hue, pal.inkHue))) style.setProperty(p, String(max))
 }
 
 export function readPoeticSeed(): PoeticSeed | null {
@@ -79,24 +112,66 @@ export function readPoeticSeed(): PoeticSeed | null {
   try {
     const raw: unknown = JSON.parse(window.localStorage.getItem(SEED_KEY) ?? 'null')
     if (!raw || typeof raw !== 'object') return null
-    const { hue, hue2, chroma } = raw as Record<string, unknown>
-    if (typeof hue !== 'number' || typeof chroma !== 'number' || !Number.isFinite(hue) || !Number.isFinite(chroma)) return null
-    return {
+    const rec = raw as Record<string, unknown>
+    const hue = typeof rec.hue === 'number' ? rec.hue : typeof rec.accentHue === 'number' ? rec.accentHue : NaN
+    const chroma = typeof rec.chroma === 'number' ? rec.chroma : NaN
+    if (!Number.isFinite(hue) || !Number.isFinite(chroma)) return null
+    const hue2Raw = typeof rec.hue2 === 'number' ? rec.hue2 : typeof rec.accent2Hue === 'number' ? rec.accent2Hue : hue + SECOND_HUE_OFFSET
+    const out: PoeticSeed = {
       hue: wrapHue(hue),
-      hue2: wrapHue(typeof hue2 === 'number' && Number.isFinite(hue2) ? hue2 : hue + SECOND_HUE_OFFSET),
+      hue2: wrapHue(Number.isFinite(hue2Raw) ? hue2Raw : hue + SECOND_HUE_OFFSET),
       chroma: Math.min(1, Math.max(0, chroma)),
     }
+    if (typeof rec.stockHue === 'number' && Number.isFinite(rec.stockHue)) out.stockHue = wrapHue(rec.stockHue)
+    if (typeof rec.inkHue === 'number' && Number.isFinite(rec.inkHue)) out.inkHue = wrapHue(rec.inkHue)
+    if (typeof rec.accentChroma === 'number' && Number.isFinite(rec.accentChroma)) out.accentChroma = Math.min(1, Math.max(0.3, rec.accentChroma))
+    if (typeof rec.surfaceTint === 'number' && Number.isFinite(rec.surfaceTint)) out.surfaceTint = Math.min(1.5, Math.max(0.5, rec.surfaceTint))
+    return out
   } catch { return null }
 }
 
-export function applyPoeticSeed(hue: number | null, options: { chroma?: number; hue2?: number | undefined } = {}): number | null {
-  if (typeof document === 'undefined') return hue
-  const seed = hue === null ? null : { hue: wrapHue(hue), hue2: wrapHue(options.hue2 ?? hue + SECOND_HUE_OFFSET), chroma: Math.min(1, Math.max(0, options.chroma ?? 1)) }
+export function applyPoeticPalette(palette: PoeticPaletteSeed | null): PoeticPaletteSeed | null {
+  if (typeof document === 'undefined') return palette
+  const normalized = palette ? normalizePaletteSeed(palette) : null
+  const seed: PoeticSeed | null = normalized
+    ? {
+        hue: normalized.accentHue,
+        hue2: normalized.accent2Hue,
+        chroma: normalized.chroma,
+        ...(normalized.stockHue !== normalized.accentHue ? { stockHue: normalized.stockHue } : {}),
+        ...(normalized.inkHue !== normalized.accentHue ? { inkHue: normalized.inkHue } : {}),
+        ...(normalized.accentChroma !== 1 ? { accentChroma: normalized.accentChroma } : {}),
+        ...(normalized.surfaceTint !== 1 ? { surfaceTint: normalized.surfaceTint } : {}),
+      }
+    : null
   paintSeed(seed)
   try {
     if (seed) window.localStorage.setItem(SEED_KEY, JSON.stringify(seed))
     else window.localStorage.removeItem(SEED_KEY)
   } catch {}
+  return normalized
+}
+
+export function applyPoeticSeed(
+  hue: number | null,
+  options: { chroma?: number; hue2?: number | undefined; stockHue?: number; inkHue?: number; accentChroma?: number; surfaceTint?: number } = {},
+): number | null {
+  if (typeof document === 'undefined') return hue
+  if (hue === null) {
+    applyPoeticPalette(null)
+    return null
+  }
+  applyPoeticPalette(
+    normalizePaletteSeed({
+      accentHue: hue,
+      accent2Hue: options.hue2 ?? hue + SECOND_HUE_OFFSET,
+      stockHue: options.stockHue ?? hue,
+      inkHue: options.inkHue ?? hue,
+      chroma: options.chroma ?? 1,
+      accentChroma: options.accentChroma ?? 1,
+      surfaceTint: options.surfaceTint ?? 1,
+    }),
+  )
   return hue
 }
 

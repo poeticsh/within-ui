@@ -1,6 +1,6 @@
 import { Checkbox as SdkCheckbox, CheckboxGroup as SdkCheckboxGroup, CheckboxIndicator as SdkCheckboxIndicator, createCheckboxController, createCheckboxGroupController } from '@ui-sdk/react/checkbox';
 import type { ComponentProps, ReactNode } from 'react';
-import { type DewTone } from '../lib/dew';
+import type { DewTone } from '../lib/dew';
 export { createCheckboxController, createCheckboxGroupController };
 export type CheckboxTone = Exclude<DewTone, 'white'>;
 export interface CheckboxProps extends Omit<ComponentProps<typeof SdkCheckbox>, 'className' | 'children'> {

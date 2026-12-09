@@ -28,7 +28,7 @@ export function SelectTrigger({ className, children, ...props }: SelectTriggerPr
   return (
     <SdkSelectTrigger
       className={cn(
-        'poetic-tl-secondary group inline-flex min-h-8 cursor-pointer items-center justify-between gap-2 rounded-[10px] px-3 text-[13.5px] font-medium tracking-[-0.01em] transition-[box-shadow,background-color,scale] duration-150 ease-out will-change-[scale] enabled:active:scale-(--poetic-press-scale) enabled:active:duration-100 motion-reduce:active:scale-100 data-disabled:cursor-not-allowed data-disabled:opacity-45',
+        'poetic-control group inline-flex min-h-8 cursor-pointer items-center justify-between gap-2 rounded-[8px] px-3 text-[13.5px] font-medium tracking-[-0.01em] transition-[border-color,background-color,scale] duration-150 ease-out will-change-[scale] enabled:active:scale-(--poetic-press-scale) enabled:active:duration-100 motion-reduce:active:scale-100 data-disabled:cursor-not-allowed data-disabled:opacity-45',
         className,
       )}
       {...props}
@@ -45,12 +45,12 @@ export interface SelectContentProps extends Omit<ComponentProps<typeof SdkSelect
 export function SelectContent({ className, children, ...props }: SelectContentProps) {
   return (
     <SdkSelectContent
-      className={cn('isolate z-50 max-h-72 min-w-(--anchor-width) overscroll-contain overflow-y-auto rounded-[14px] border border-transparent bg-overlay/97 p-[5px] text-[13.5px] text-ink shadow-overlay backdrop-blur-md backdrop-saturate-150', className)}
+      className={cn('isolate z-50 max-h-72 min-w-(--anchor-width) overscroll-contain overflow-y-auto rounded-[12px] border border-border bg-overlay p-[4px] text-[13.5px] text-ink shadow-overlay', className)}
       {...props}
     >
       {typeof children === 'function'
-        ? (state) => <><HighlightPill className="rounded-[9px]" />{children(state)}</>
-        : <><HighlightPill className="rounded-[9px]" />{children}</>}
+        ? (state) => <><HighlightPill className="rounded-[8px]" />{children(state)}</>
+        : <><HighlightPill className="rounded-[8px]" />{children}</>}
     </SdkSelectContent>
   )
 }

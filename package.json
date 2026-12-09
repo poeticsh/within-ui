@@ -40,6 +40,14 @@
       "types": "./dist/lib/dither/index.d.ts",
       "default": "./dist/lib/dither/index.js"
     },
+    "./glass": {
+      "types": "./dist/glass.d.ts",
+      "default": "./dist/glass.js"
+    },
+    "./blocks": {
+      "types": "./dist/blocks.d.ts",
+      "default": "./dist/blocks.js"
+    },
     "./tokens.css": "./dist/styles/tokens.css"
   },
   "sideEffects": [

@@ -1,6 +1,6 @@
 import { Switch as SdkSwitch, SwitchThumb as SdkSwitchThumb } from '@ui-sdk/react/switch';
 import type { ComponentProps } from 'react';
-import { type DewTone } from '../lib/dew';
+import type { DewTone } from '../lib/dew';
 export type SwitchTone = Exclude<DewTone, 'white'>;
 export interface SwitchProps extends Omit<ComponentProps<typeof SdkSwitch>, 'className' | 'children'> {
     tone?: SwitchTone | undefined;
